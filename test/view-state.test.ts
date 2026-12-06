@@ -3,6 +3,7 @@ import test from "node:test";
 import type { MapTree, Model, RawIssue, Ticket } from "../src/model";
 import {
   groupTicketsByActionability,
+  isGraphMode,
   parseViewMode,
   projectView,
   type ViewFilters,
@@ -102,9 +103,18 @@ test("parseViewMode accepts every view mode and rejects malformed values", () =>
   assert.equal(parseViewMode("tree"), "tree");
   assert.equal(parseViewMode("list"), "list");
   assert.equal(parseViewMode("hybrid"), "hybrid");
+  assert.equal(parseViewMode("aquarium"), "aquarium");
   assert.equal(parseViewMode("TREE"), null);
   assert.equal(parseViewMode("grid"), null);
   assert.equal(parseViewMode(null), null);
+});
+
+test("the aquarium draws the graph; tree and list do not", () => {
+  assert.equal(isGraphMode("aquarium"), true);
+  assert.equal(isGraphMode("graph"), true);
+  assert.equal(isGraphMode("hybrid"), true);
+  assert.equal(isGraphMode("tree"), false);
+  assert.equal(isGraphMode("list"), false);
 });
 
 test("projectView filters completed maps without changing canonical order or tallies", () => {

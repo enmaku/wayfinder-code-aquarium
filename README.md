@@ -10,7 +10,7 @@
 > Hover shows the ticket summary, click opens the detail modal, and right-click gives
 > copy/open/unpin. Drag a ticket to pin it, or drag a map to push it somewhere and let it settle
 > back. Drag the background to pan (this pauses the auto-fit), scroll to zoom, and press Fit to
-> resume auto-fit. Hybrid mode is the graph plus the actionability list.
+> resume auto-fit. Hybrid mode is the graph plus the actionability list. Code Aquarium mode is the same graph as a living tank: a slowly changing current carries the maps along while their tails trail behind, and maps swim now and then (gravity is gentler and the camera calmer than in the other modes).
 >
 > The basic force-directed graph is a separate pull request to the original project
 > ([ocuclaw/obsidian-wayfinder#2](https://github.com/ocuclaw/obsidian-wayfinder/pull/2)); this

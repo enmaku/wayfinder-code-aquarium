@@ -106,3 +106,15 @@ test("no frame (view not laid out), no push", () => {
   edgeRepulsion(() => [h], () => null)(1);
   assert.equal(h.vx, 0);
 });
+
+test("a scale of one is the classic pull, and half of it is half the pull", () => {
+  const run = (scale?: () => number): number => {
+    const a = hub(-500, 0);
+    const b = hub(500, 0);
+    mapGravity(() => [{ hub: a, mass: 10 }, { hub: b, mass: 10 }], middle(), scale)(1);
+    return a.vx!;
+  };
+  const classic = run();
+  assert.equal(run(() => 1), classic);
+  assert.ok(Math.abs(run(() => 0.5) - classic / 2) < 1e-9);
+});

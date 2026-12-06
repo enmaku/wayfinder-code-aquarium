@@ -28,6 +28,8 @@ import { Celebrations, newlyCompleted } from "./graph-celebration";
 import { planPlayback, playbackFrame, type PlaybackStep, type Pulse } from "./graph-playback";
 import type { HoverCards } from "./hover";
 import { packCircles } from "./map-packing";
+import { aquariumCurrent, DEFAULT_AQUARIUM } from "./aquarium-current";
+import { sameMapRelief } from "./map-cohesion";
 import { edgeRepulsion, mapGravity } from "./map-gravity";
 import type WayfinderPlugin from "./main";
 import { TicketModal } from "./modal";
@@ -46,6 +48,22 @@ const DISC_PAD = 60;
 const CHARGE_REACH = 500;
 /** Repulsion reach while tickets relax after their maps are packed, so maps don't shove each other. */
 const CHARGE_REACH_SETTLE = 160;
+/**
+ * How the canvas behaves. Dependency graph and Hybrid use CLASSIC; the Code Aquarium uses AQUARIUM.
+ * Nothing in CLASSIC may change when tuning the aquarium.
+ */
+interface GraphProfile {
+  /** Scales map gravity (1 = full). */
+  gravityScale: number;
+  /** Share of the repulsion between nodes of the same map that is cancelled, so tails follow loosely. */
+  sameMapRelief: number;
+  /** A slow, double-smoothed auto-fit camera that never hurries to keep every node on screen. */
+  calmCamera: boolean;
+  /** The aquarium's current and swims. */
+  current: boolean;
+}
+const CLASSIC: GraphProfile = { gravityScale: 1, sameMapRelief: 0, calmCamera: false, current: false };
+const AQUARIUM: GraphProfile = { gravityScale: 0.5, sameMapRelief: 0.65, calmCamera: true, current: true };
 /** Clear space between packed maps' discs. */
 const MAP_GAP = 30;
 /**
@@ -86,6 +104,10 @@ const HEAT_DOWN = 2500;
 const LIVE_MARGIN = 40;
 const AUTOFIT_TAU_OUT = 150;
 const AUTOFIT_TAU_IN = 1400;
+/** Calm camera (aquarium): one slow rate for every move. */
+const CALM_TAU = 5000;
+/** The calm camera's fit target itself is low-passed twice in a row (this long each), so the camera starts and stops gently, acceleration is smooth, and jitter in the graph's bounds never reaches it. */
+const CALM_TARGET_TAU = 1800;
 /** A newly placed map's tickets spread out for this long; the fit makes room for most of its disc meanwhile. */
 const GROW_MS = 3000;
 const GROW_REACH = 0.8;
@@ -225,6 +247,8 @@ export interface GraphMountOptions {
   celebrated?(mapId: string): void;
   /** Ease the view to fit a non-sync render that drops nodes, instead of jumping. */
   smoothFit?: boolean;
+  /** Code Aquarium: a current and swimming maps, gentler gravity, loose tails, a calm camera. */
+  aquarium?: boolean;
 }
 
 interface Gesture {
@@ -274,6 +298,8 @@ export class GraphCanvas {
   /** A gentle reheat in progress: the alpha target eases up, then back down (see heat). */
   private pulse: { t0: number; up: number; down: number; peak: number; from: number } | null = null;
   private lastTickAt = 0;
+  /** Auto-fit target after one and two low-pass stages (x/y/lk, then x2/y2/lk2): centre in graph coordinates and log zoom. */
+  private fitSmooth: { x: number; y: number; lk: number; x2: number; y2: number; lk2: number } | null = null;
   private sim: Simulation<SimNode, SimLink> = forceSimulation<SimNode, SimLink>()
     .stop()
     .on("tick", () => this.onTick());
@@ -311,6 +337,7 @@ export class GraphCanvas {
    * a map fades out onTick sets it again so the map's repulsion fades with it.
    */
   private chargeStrength = (node: SimNode): number => -340 * this.weightOf(node);
+  private profile: GraphProfile = CLASSIC;
   private chargeForce = forceManyBody<SimNode>().strength(this.chargeStrength).distanceMax(CHARGE_REACH);
   private measuredDiscs = new Map<string, { r: number; dx: number; dy: number }>();
   private playback: {
@@ -326,9 +353,26 @@ export class GraphCanvas {
   /** An eased re-fit in progress; its target is recomputed each frame as nodes settle. */
   private tween: { from: { x: number; y: number; k: number }; start: number } | null = null;
 
+  /** Switch between the classic and aquarium behaviours; the aquarium's current force exists only while it is on. */
+  private setProfile(profile: GraphProfile): void {
+    if (profile === this.profile) return;
+    this.profile = profile;
+    this.sim.force(
+      "current",
+      profile.current
+        ? aquariumCurrent<SimNode>({
+            isHub: (node) => node.data.kind === "map",
+            mapOf: (node) => (node.data.kind === "map" ? node.id : node.data.mapId),
+            settings: () => DEFAULT_AQUARIUM,
+          })
+        : null,
+    );
+  }
+
   /** Render `maps`/`orphans` into `host`, keeping layout state from earlier mounts. */
   mount(host: HTMLElement, maps: MapTree[], orphans: Ticket[], options: GraphMountOptions): void {
     this.options = options;
+    this.setProfile(options.aquarium ? AQUARIUM : CLASSIC);
     const graph = buildGraph(maps, orphans);
     this.targetMaps = new Map(graph.nodes.flatMap((node) => (node.kind === "map" && node.map ? [[node.id, node.map]] : [])));
     // Pulses are read now: the view's "changed since last render" moves on right after this call.
@@ -746,17 +790,43 @@ export class GraphCanvas {
    * grown, slow when it has shrunk.
    */
   private stepAutoFit(dt: number): void {
-    if (!this.motion || !this.placed || this.userMoved || this.tween || this.gesture) return;
+    if (!this.motion || !this.placed || this.userMoved || this.tween || this.gesture) {
+      this.fitSmooth = null; // restart from the real target when auto-fit resumes
+      return;
+    }
     const rect = this.svg?.getBoundingClientRect();
     const target = this.fitTarget(true);
     if (!rect || !target) return;
-    const tau = target.overflow || target.view.k < this.view.k ? AUTOFIT_TAU_OUT : AUTOFIT_TAU_IN;
-    const a = 1 - Math.exp(-dt / tau);
     const cx = (rect.width / 2 - this.view.x) / this.view.k;
     const cy = (rect.height / 2 - this.view.y) / this.view.k;
-    const tx = (rect.width / 2 - target.view.x) / target.view.k;
-    const ty = (rect.height / 2 - target.view.y) / target.view.k;
-    const k = Math.exp(Math.log(this.view.k) + (Math.log(target.view.k) - Math.log(this.view.k)) * a);
+    const rawX = (rect.width / 2 - target.view.x) / target.view.k;
+    const rawY = (rect.height / 2 - target.view.y) / target.view.k;
+    let tx = rawX;
+    let ty = rawY;
+    let tlk = Math.log(target.view.k);
+    let a: number;
+    if (this.profile.calmCamera) {
+      // One slow rate for every move: a calm camera matters more than keeping every node on screen.
+      a = 1 - Math.exp(-dt / CALM_TAU);
+      // Smooth the target (centre in graph coords, zoom geometrically) twice before chasing it.
+      const lk0 = tlk;
+      const sm = this.fitSmooth ?? { x: rawX, y: rawY, lk: lk0, x2: rawX, y2: rawY, lk2: lk0 };
+      const b = 1 - Math.exp(-dt / CALM_TARGET_TAU);
+      sm.x += (rawX - sm.x) * b;
+      sm.y += (rawY - sm.y) * b;
+      sm.lk += (lk0 - sm.lk) * b;
+      sm.x2 += (sm.x - sm.x2) * b;
+      sm.y2 += (sm.y - sm.y2) * b;
+      sm.lk2 += (sm.lk - sm.lk2) * b;
+      this.fitSmooth = sm;
+      tx = sm.x2;
+      ty = sm.y2;
+      tlk = sm.lk2;
+    } else {
+      const tau = target.overflow || target.view.k < this.view.k ? AUTOFIT_TAU_OUT : AUTOFIT_TAU_IN;
+      a = 1 - Math.exp(-dt / tau);
+    }
+    const k = Math.exp(Math.log(this.view.k) + (tlk - Math.log(this.view.k)) * a);
     const x = cx + (tx - cx) * a;
     const y = cy + (ty - cy) * a;
     this.view = { k, x: rect.width / 2 - x * k, y: rect.height / 2 - y * k };
@@ -892,6 +962,15 @@ export class GraphCanvas {
       )
       .force("radial", radialLayers(() => this.simNodes))
       .force("charge", this.chargeForce)
+      .force(
+        "cohesion",
+        sameMapRelief<SimNode>({
+          mapOf: (node) => (node.data.kind === "map" ? node.id : node.data.mapId),
+          charge: this.chargeStrength,
+          relief: () => this.profile.sameMapRelief,
+          reach: () => this.chargeForce.distanceMax(),
+        }),
+      )
       .force("collide", boxCollide((node) => this.weightOf(node)))
       // Hubs only: tickets feel no gravity. Their repulsion is what keeps maps apart.
       .force(
@@ -899,6 +978,7 @@ export class GraphCanvas {
         mapGravity(
           () => this.gravityMaps(),
           () => this.viewCentre(),
+          () => this.profile.gravityScale,
         ),
       )
       .force(

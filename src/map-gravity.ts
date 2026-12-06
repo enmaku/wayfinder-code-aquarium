@@ -55,8 +55,11 @@ const CENTRE_EASE = 300;
 export function mapGravity<N extends GravityNode>(
   maps: () => GravityMap<N>[],
   centre: () => { x: number; y: number; aspect: number },
+  /** Scales both pulls (1 = full). The Code Aquarium runs gravity at half. */
+  scale: () => number = () => 1,
 ): (alpha: number) => void {
   return (alpha) => {
+    const gs = scale();
     const all = maps();
     const { x: cx, y: cy, aspect } = centre();
     for (const a of all) {
@@ -71,7 +74,7 @@ export function mapGravity<N extends GravityNode>(
         const dy = (b.hub.y ?? 0) - ay0;
         const d = Math.hypot(dx, dy) || 1;
         const pair = a.mass + b.mass > 0 ? (2 * a.mass * b.mass) / (a.mass + b.mass) : 0;
-        const f = MAP_GRAVITY * pair * Math.min(GROW_CAP, d / REF);
+        const f = MAP_GRAVITY * gs * pair * Math.min(GROW_CAP, d / REF);
         fx += (dx / d) * f;
         fy += (dy / d) * f;
       }
@@ -80,7 +83,7 @@ export function mapGravity<N extends GravityNode>(
       const u = dx / aspect;
       const dn = (u ** 4 + dy ** 4) ** 0.25;
       if (dn > 1) {
-        const f = CENTRE_GRAVITY * a.mass * Math.min(1, dn / CENTRE_EASE);
+        const f = CENTRE_GRAVITY * gs * a.mass * Math.min(1, dn / CENTRE_EASE);
         const k = dn ** 3;
         fx += ((Math.sign(u) * Math.abs(u) ** 3) / aspect / k) * f;
         fy += ((Math.sign(dy) * Math.abs(dy) ** 3) / k) * f;

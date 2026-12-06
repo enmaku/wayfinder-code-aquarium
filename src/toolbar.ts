@@ -191,7 +191,8 @@ function renderDesktopControls(right: HTMLElement, controls: ToolbarControls): v
     setIcon(selectBtn, "list-checks");
     selectBtn.createSpan({ text: controls.selectionMode ? "Selecting" : "Select" });
     selectBtn.addEventListener("click", controls.toggleSelectionMode);
-  } else {
+  } else if (controls.mode !== "aquarium") {
+    // The aquarium is always animated, so it has no animation toggle.
     const animBtn = right.createEl("button", {
       cls: `wf-refresh wf-anim-toggle${controls.animate ? " is-active" : ""}`,
       attr: {
@@ -253,7 +254,7 @@ function renderDesktopControls(right: HTMLElement, controls: ToolbarControls): v
 
 function showModeMenu(event: MouseEvent, controls: ToolbarControls): void {
   const menu = new Menu();
-  for (const mode of ["graph", "tree", "list", "hybrid"] as const) {
+  for (const mode of ["graph", "tree", "list", "hybrid", "aquarium"] as const) {
     menu.addItem((item) =>
       item
         .setTitle(modeLabel(mode))
@@ -269,6 +270,7 @@ function modeLabel(mode: ViewMode): string {
   if (mode === "graph") return "Dependency graph";
   if (mode === "tree") return "Dependency tree";
   if (mode === "list") return "Actionability list";
+  if (mode === "aquarium") return "Code Aquarium";
   return "Hybrid";
 }
 
@@ -276,6 +278,7 @@ function modeIcon(mode: ViewMode): string {
   if (mode === "graph") return "network";
   if (mode === "tree") return "git-fork";
   if (mode === "list") return "list";
+  if (mode === "aquarium") return "fish";
   return "columns-2";
 }
 

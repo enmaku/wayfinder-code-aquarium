@@ -88,6 +88,7 @@ function mount(): void {
     hoverCards: { attachLive() {}, clear() {}, clearIfDetached() {} } as never,
     selectionMode: false,
     animate: true,
+    aquarium: new URLSearchParams(location.search).has("aquarium"),
     fromSync: false,
     selected: () => false,
     changed: () => false,

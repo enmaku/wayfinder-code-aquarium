@@ -57,6 +57,7 @@ export class WayfinderView extends ItemView {
 
   /** Per-device: graph wave motion and glow animations (off unless explicitly enabled). */
   private get graphAnimate(): boolean {
+    if (this.mode === "aquarium") return true; // the aquarium is always in motion
     return window.localStorage.getItem(GRAPH_ANIMATE_KEY) === "true";
   }
 
@@ -583,6 +584,7 @@ export class WayfinderView extends ItemView {
       hoverCards: this.hoverCards,
       selectionMode: this.selectionMode,
       animate: this.graphAnimate,
+      aquarium: this.mode === "aquarium",
       fromSync: this.renderingSync,
       selected: (ticket) => this.selectedIssues.has(issueKey(ticket.repo, ticket.issue.number)),
       changed: (node) => {

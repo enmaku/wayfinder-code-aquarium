@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>PROTOTYPE · map swim</title>
+<style>
+/*__STYLES__*/
+:root, .wayfinder-view { --background-primary:#1e1e1e; --background-primary-alt:#161616; --background-modifier-border:#363636;
+ --text-normal:#dcddde; --text-muted:#9a9a9a; --text-faint:#5c5c5c; --interactive-accent:#7f6df2;
+ --font-monospace: ui-monospace, Menlo, monospace; --font-interface: -apple-system, system-ui, sans-serif; }
+html, body { margin:0; height:100%; background:#161616; }
+#host { position:absolute; inset:0; }
+#bar { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:9999; background:#fff; color:#111;
+ border-radius:14px; box-shadow:0 4px 24px #000a; padding:8px 14px; font:13px system-ui; display:flex; flex-direction:column; gap:6px; align-items:center; min-width:420px }
+#bar .row { display:flex; gap:12px; align-items:center }
+#bar button { border:0; background:#111; color:#fff; border-radius:8px; width:30px; height:26px; cursor:pointer; font-size:14px }
+#label { font-weight:600; min-width:200px; text-align:center }
+#blurb { color:#555; font-size:12px; text-align:center; max-width:420px }
+#bar label { font-size:12px; color:#333; display:flex; gap:6px; align-items:center }
+</style></head>
+<body><div class="wayfinder-view" style="padding:0;height:100%"><div id="host" class="wf-graph-host"></div></div>
+<canvas id="fieldcv" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5"></canvas>
+<div id="bar">
+  <div class="row"><button id="prev">←</button><span id="label"></span><button id="next">→</button></div>
+  <div id="blurb"></div>
+  <div class="row">
+    <label><input id="swimon" type="checkbox" checked> swims</label>
+    <label>duration s <input id="swimdur" type="range" min="0.5" max="10" step="0.5"><span id="swimdur-v"></span></label>
+    <label>per min <input id="swimfreq" type="range" min="1" max="30" step="1"><span id="swimfreq-v"></span></label>
+    <label><input id="balance" type="checkbox" checked> balance</label>
+    <label>tail current % (reversed) <input id="tailpct" type="range" min="0" max="100" step="1"><span id="tailpct-v"></span></label>
+    <label>wiggle <input id="wiggle" type="range" min="0" max="100" step="1"><span id="wiggle-v"></span></label>
+    <label>swim tail trail % <input id="swimtrail" type="range" min="0" max="400" step="10"><span id="swimtrail-v"></span></label>
+    <label>swim strength <input id="swimstr" type="range" min="0" max="500" step="5"><span id="swimstr-v"></span></label>
+  </div>
+  <div class="row">
+    <label>strength <input id="strength" type="range" min="5" max="70" step="1"><span id="strength-v"></span></label>
+    <label>evolution period s <input id="interval" type="range" min="5" max="120" step="5"><span id="interval-v"></span></label>
+    <label>rotate every s <input id="rotate" type="range" min="5" max="120" step="5"><span id="rotate-v"></span></label>
+    <label>tail looseness <input id="loose" type="range" min="0" max="1" step="0.05"><span id="loose-v"></span></label>
+    <button id="scatter" style="width:auto;padding:0 10px">Scatter maps</button>
+    <label><input id="showfield" type="checkbox"> show field</label>
+  </div>
+</div>
+<script>
+/*__SCRIPT__*/
+</script></body></html>

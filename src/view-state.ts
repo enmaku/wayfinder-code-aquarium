@@ -1,10 +1,13 @@
 import { issueKey, type Model, type Ticket } from "./model";
 
-export type ViewMode = "graph" | "tree" | "list" | "hybrid";
+export type ViewMode = "graph" | "tree" | "list" | "hybrid" | "aquarium";
 
-/** Modes that draw the force-directed graph (hybrid = graph + actionability list). */
+/**
+ * Modes that draw the force-directed graph (hybrid = graph + actionability list; aquarium = the
+ * same graph with a current and swimming maps, always animated).
+ */
 export function isGraphMode(mode: ViewMode): boolean {
-  return mode === "graph" || mode === "hybrid";
+  return mode === "graph" || mode === "hybrid" || mode === "aquarium";
 }
 
 export interface ViewFilters {
@@ -26,7 +29,11 @@ export interface ActionabilityGroup {
 }
 
 export function parseViewMode(value: string | null): ViewMode | null {
-  return value === "graph" || value === "tree" || value === "list" || value === "hybrid"
+  return value === "graph" ||
+    value === "tree" ||
+    value === "list" ||
+    value === "hybrid" ||
+    value === "aquarium"
     ? value
     : null;
 }
