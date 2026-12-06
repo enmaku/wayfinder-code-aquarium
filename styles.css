@@ -66,13 +66,15 @@ body.theme-light .wayfinder-view {
   outline: 2px solid var(--interactive-accent); outline-offset: 1px;
 }
 .wf-stat {
-  display: inline-flex; align-items: baseline; gap: 0.35rem;
+  /* swatch on the left, count over label on the right */
+  display: inline-grid; grid-template-columns: auto auto; column-gap: 0.4rem; align-items: center;
+  justify-items: center; line-height: 1.15;
   background: var(--background-secondary);
   border: 1px solid var(--background-modifier-border);
   border-radius: 6px; padding: 0.28rem 0.55rem;
 }
-.wf-swatch { width: 8px; height: 8px; border-radius: 50%; background: var(--tc); align-self: center; }
-.wf-stat-num { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 0.9em; }
+.wf-swatch { grid-row: 1 / 3; width: 8px; height: 8px; border-radius: 50%; background: var(--tc); }
+.wf-stat-num { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 0.8em; }
 .wf-stat-lbl { font-size: 0.72em; color: var(--text-muted); }
 .wf-tally-right {
   margin-left: auto; display: inline-flex; align-items: center; gap: 0.5rem;
@@ -411,7 +413,15 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
 .wf-gnode-map .wf-gnode-label {
   font-family: var(--font-interface); font-size: 11px; font-weight: 600; fill: var(--text-normal);
 }
-.wf-gnode-closed { opacity: 0.7; }
+/* Completed nodes are smaller (R_CLOSED) but keep their colour and a glow. The glow is a
+   translucent ring painted behind the dot, not a CSS filter: filters on hundreds of moving
+   SVG nodes made Obsidian crawl. */
+.wf-gnode-closed .wf-gnode-dot {
+  paint-order: stroke; stroke: color-mix(in srgb, var(--tc) 40%, transparent); stroke-width: 7;
+}
+.wf-gnode-map.wf-gnode-closed .wf-gnode-dot {
+  stroke: color-mix(in srgb, var(--wf-map) 40%, transparent); stroke-width: 11;
+}
 /* A just-closed map fading off a graph that hides completed maps (FADE_MS in graph.ts). */
 .wf-gnode.wf-fading, .wf-gedge.wf-fading {
   opacity: 0; transition: opacity 0.85s ease-in; pointer-events: none;
@@ -491,3 +501,15 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
 
 /* Graph animation toggle off: freeze glow, pulse and flag animations. */
 .wf-graph-still .wf-graph-svg * { animation: none !important; }
+
+/* Code Aquarium food: tiny glowing graphs that float on the water (see aquarium-food.ts). */
+.wf-graph-food { pointer-events: none; }
+.wf-food-c0 { --fc: var(--wf-spec); }
+.wf-food-c1 { --fc: var(--wf-impl); }
+.wf-food-c2 { --fc: var(--text-normal); }
+.wf-food-c3 { --fc: var(--wf-hitl); }
+.wf-food { filter: drop-shadow(0 0 3px var(--fc)) drop-shadow(0 0 7px var(--fc)); }
+.wf-food-edge { fill: none; stroke: var(--fc); stroke-width: 1; stroke-opacity: 0.8; }
+.wf-food-dot, .wf-food-crumb { fill: var(--fc); }
+.wf-food-ring { fill: none; stroke: var(--fc); stroke-width: 1.2; }
+.wf-food-ring, .wf-food-crumb { filter: drop-shadow(0 0 3px var(--fc)); }

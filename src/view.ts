@@ -1,68 +1,38 @@
-import { ItemView, Notice, Platform, WorkspaceLeaf, setIcon } from "obsidian";
-import { addIconActions, type TicketCardOptions } from "./cards";
+import { ItemView, Platform, WorkspaceLeaf } from "obsidian";
 import { HoverCards, relativeTime } from "./hover";
-import { renderList } from "./list";
 import type WayfinderPlugin from "./main";
-import type { TakeableVerification } from "./main";
-import { TicketModal } from "./modal";
 import {
   buildModel,
-  commandFor,
-  commandName,
   issueKey,
   mergeModels,
-  type MapTree,
   type Model,
   type RawIssue,
-  type Ticket,
 } from "./model";
 import { renderToolbar, type MapChoice, type ToolbarControls } from "./toolbar";
 import { GraphCanvas } from "./graph";
 import { newlyCompleted } from "./graph-celebration";
-import { drawAllEdges, renderTree } from "./tree";
-import { isGraphMode, parseViewMode, projectView, type ViewMode } from "./view-state";
+import { parseViewMode, projectView, type ViewMode } from "./view-state";
 
 export const VIEW_TYPE_WAYFINDER = "wayfinder-code-aquarium-view";
 
 const MODE_KEY = "wayfinder-view-mode";
 const GRAPH_ANIMATE_KEY = "wayfinder-graph-animate";
-const ZOOM_KEY = "wayfinder-zoom";
 const HIDDEN_REPOS_KEY = "wayfinder-hidden-repos";
 const SELECTED_MAP_KEY = "wayfinder-selected-map";
 const SHOW_COMPLETED_MAPS_KEY = "wayfinder-show-completed-maps";
-const INCOMPLETE_TICKETS_ONLY_KEY = "wayfinder-incomplete-tickets-only";
-/** One-time switch of existing desktop installs to the graph view. */
-const GRAPH_DEFAULT_KEY = "wayfinder-graph-default-applied";
 /** Longest a just-closed map stays on a graph that hides completed maps, if its celebration never ends. */
 const LINGER_MAX_MS = 20_000;
-const ZOOM_MIN = 0.5;
-const ZOOM_MAX = 2;
 
 export class WayfinderView extends ItemView {
-  /** Per-map collapse override; default is expanded for open maps, collapsed for closed. */
-  private collapsedOverride = new Map<string, boolean>();
-  /** View-local delegation selection; never persisted. */
-  private selectionMode = false;
-  private selectedIssues = new Set<string>();
-
-  /**
-   * Per-device (localStorage, not synced): phones default to list, desktops to
-   * graph. The graph is desktop-only, so phones fall back to list.
-   */
+  /** Per-device (localStorage, not synced). */
   private get mode(): ViewMode {
-    const stored = parseViewMode(window.localStorage.getItem(MODE_KEY));
-    if (Platform.isMobile) return stored && !isGraphMode(stored) ? stored : "list";
-    return stored ?? "graph";
+    return parseViewMode(window.localStorage.getItem(MODE_KEY)) ?? "graph";
   }
 
   /** Per-device: graph wave motion and glow animations (off unless explicitly enabled). */
   private get graphAnimate(): boolean {
     if (this.mode === "aquarium") return true; // the aquarium is always in motion
     return window.localStorage.getItem(GRAPH_ANIMATE_KEY) === "true";
-  }
-
-  private get graphMode(): boolean {
-    return isGraphMode(this.mode);
   }
 
   private set mode(m: ViewMode) {
@@ -77,26 +47,6 @@ export class WayfinderView extends ItemView {
     return storedBoolean(SHOW_COMPLETED_MAPS_KEY, true);
   }
 
-  private get incompleteTicketsOnly(): boolean {
-    return storedBoolean(INCOMPLETE_TICKETS_ONLY_KEY, false);
-  }
-
-  /** Per-device zoom factor for the map area (CSS zoom, so layout reflows). */
-  private get zoom(): number {
-    const v = parseFloat(window.localStorage.getItem(ZOOM_KEY) ?? "");
-    return Number.isFinite(v) ? Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, v)) : 1;
-  }
-
-  private setZoom(z: number): void {
-    if (this.graphMode) return;
-    const clamped = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(z * 100) / 100));
-    window.localStorage.setItem(ZOOM_KEY, String(clamped));
-    const wrap = this.contentEl.querySelector<HTMLElement>(".wf-zoom");
-    if (wrap) wrap.setCssStyles({ zoom: String(clamped) });
-    const label = this.contentEl.querySelector<HTMLElement>(".wf-zoom-label");
-    if (label) label.setText(`${Math.round(clamped * 100)}%`);
-    this.scheduleEdges();
-  }
   private hoverCards = new HoverCards();
   private graph = new GraphCanvas();
   private resizeObserver: ResizeObserver | null = null;
@@ -119,12 +69,11 @@ export class WayfinderView extends ItemView {
 
   private pollTimer: number | null = null;
   private lastRenderKey: string | null = null;
-  private edgeRaf = 0;
   /** updated_at per issue as of the previous render — drives change flashes. */
   private prevUpdated: Map<string, string> | null = null;
   /**
-   * The graph canvas (graph mode) or canvas + sidebar split (hybrid), kept in the DOM
-   * across data re-renders so the canvas updates in place instead of being rebuilt.
+   * The graph canvas, kept in the DOM across data re-renders so the canvas updates in
+   * place instead of being rebuilt.
    */
   private graphArea: HTMLElement | null = null;
   /** Takeable (frontier) tickets as of the previous render — drives claim pulses. */
@@ -143,10 +92,6 @@ export class WayfinderView extends ItemView {
   private renderingFade = false;
 
   async onOpen(): Promise<void> {
-    if (!Platform.isMobile && window.localStorage.getItem(GRAPH_DEFAULT_KEY) === null) {
-      window.localStorage.setItem(GRAPH_DEFAULT_KEY, "true");
-      this.mode = "graph";
-    }
     this.registerEvent(this.plugin.events.on("wayfinder:updated", () => this.onDataUpdated()));
     this.registerEvent(
       this.plugin.events.on("wayfinder:settings", () => {
@@ -155,7 +100,6 @@ export class WayfinderView extends ItemView {
       }),
     );
     this.startPolling();
-    this.registerZoomGestures();
     // Coming back from sleep/background: sync immediately if data is stale.
     this.registerDomEvent(window, "focus", () => {
       const fetchedAt = this.configuredRepos
@@ -170,57 +114,10 @@ export class WayfinderView extends ItemView {
     void this.plugin.sync(false);
   }
 
-  /** Ctrl/Cmd+wheel (also trackpad pinch) on desktop; two-finger pinch on touch. */
-  private registerZoomGestures(): void {
-    this.registerDomEvent(
-      this.contentEl,
-      "wheel",
-      (e: WheelEvent) => {
-        if (!e.ctrlKey && !e.metaKey) return;
-        if (this.graphMode) return; // the graph canvas handles its own zoom
-        e.preventDefault();
-        this.setZoom(this.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08));
-      },
-      { passive: false },
-    );
-
-    const touches = new Map<number, { x: number; y: number }>();
-    let pinchBase: { dist: number; zoom: number } | null = null;
-    const dist = (): number => {
-      const [a, b] = [...touches.values()];
-      return Math.hypot(a.x - b.x, a.y - b.y);
-    };
-    this.registerDomEvent(this.contentEl, "pointerdown", (e: PointerEvent) => {
-      if (e.pointerType !== "touch") return;
-      touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      pinchBase = touches.size === 2 ? { dist: dist(), zoom: this.zoom } : null;
-    });
-    this.registerDomEvent(
-      this.contentEl,
-      "pointermove",
-      (e: PointerEvent) => {
-        if (e.pointerType !== "touch" || !touches.has(e.pointerId)) return;
-        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (pinchBase && touches.size === 2) {
-          e.preventDefault();
-          this.setZoom((pinchBase.zoom * dist()) / pinchBase.dist);
-        }
-      },
-      { passive: false },
-    );
-    const endTouch = (e: PointerEvent): void => {
-      touches.delete(e.pointerId);
-      if (touches.size < 2) pinchBase = null;
-    };
-    this.registerDomEvent(this.contentEl, "pointerup", endTouch);
-    this.registerDomEvent(this.contentEl, "pointercancel", endTouch);
-  }
-
   async onClose(): Promise<void> {
     if (this.pollTimer !== null) window.clearInterval(this.pollTimer);
     for (const timer of this.lingeringMaps.values()) window.clearTimeout(timer);
     this.lingeringMaps.clear();
-    window.cancelAnimationFrame(this.edgeRaf);
     this.hoverCards.clear();
     this.resizeObserver?.disconnect();
     this.graph.destroy();
@@ -357,13 +254,6 @@ export class WayfinderView extends ItemView {
     this.contentEl
       .querySelector(".wf-refresh-now")
       ?.toggleClass("is-syncing", this.plugin.syncing);
-  }
-
-  private scheduleEdges(): void {
-    window.cancelAnimationFrame(this.edgeRaf);
-    this.edgeRaf = window.requestAnimationFrame(() =>
-      drawAllEdges(this.contentEl, this.plugin.snapshots),
-    );
   }
 
   /** Make a card keyboard-operable: tabbable, Enter/Space activates. */

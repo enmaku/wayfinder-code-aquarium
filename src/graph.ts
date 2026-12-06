@@ -29,6 +29,9 @@ import { planPlayback, playbackFrame, type PlaybackStep, type Pulse } from "./gr
 import type { HoverCards } from "./hover";
 import { packCircles } from "./map-packing";
 import { aquariumCurrent, DEFAULT_AQUARIUM } from "./aquarium-current";
+import { createAquariumFood } from "./aquarium-food";
+import { FoodView } from "./aquarium-food-view";
+import { confineToFrame } from "./aquarium-tank";
 import { sameMapRelief } from "./map-cohesion";
 import { edgeRepulsion, mapGravity } from "./map-gravity";
 import type WayfinderPlugin from "./main";
@@ -57,13 +60,18 @@ interface GraphProfile {
   gravityScale: number;
   /** Share of the repulsion between nodes of the same map that is cancelled, so tails follow loosely. */
   sameMapRelief: number;
-  /** A slow, double-smoothed auto-fit camera that never hurries to keep every node on screen. */
-  calmCamera: boolean;
+  /**
+   * The camera follows the graph (continuous fit, re-fits on arrivals and resizes). Off, it never moves
+   * by itself after the first fit: only the user pans and zooms, and the view's edges are a wall.
+   */
+  autoCamera: boolean;
   /** The aquarium's current and swims. */
   current: boolean;
+  /** Clicking empty water feeds the maps (see aquarium-food.ts). */
+  food: boolean;
 }
-const CLASSIC: GraphProfile = { gravityScale: 1, sameMapRelief: 0, calmCamera: false, current: false };
-const AQUARIUM: GraphProfile = { gravityScale: 0.5, sameMapRelief: 0.65, calmCamera: true, current: true };
+const CLASSIC: GraphProfile = { gravityScale: 1, sameMapRelief: 0, autoCamera: true, current: false, food: false };
+const AQUARIUM: GraphProfile = { gravityScale: 0.5, sameMapRelief: 0.65, autoCamera: false, current: true, food: true };
 /** Clear space between packed maps' discs. */
 const MAP_GAP = 30;
 /**
@@ -86,7 +94,7 @@ const STEP_GAP = 100;
 const OFFSCREEN_WATCH = 2000;
 /** Margin kept around the graph when fitting, in graph units. */
 const FIT_PAD = 16;
-const FIT_TWEEN = 650;
+const FIT_TWEEN = 1800;
 /**
  * The layout never fully cools: gravity needs a live simulation, so alpha is held at
  * this floor (every force then runs at this share of full strength).
@@ -94,6 +102,10 @@ const FIT_TWEEN = 650;
 const SIMMER = 0.02;
 /** Simulation ticks per animation frame: same forces and path, reached sooner. */
 const TICKS_PER_FRAME = 5;
+/** The graph and hybrid modes simmer at half that pace (fractional, carried between frames). */
+const CLASSIC_TICK_SCALE = 0.25;
+/** ...and at a lower temperature: the simmer floor and every reheat peak are scaled by this. */
+const CLASSIC_HEAT_SCALE = 0.5;
 /** ...but no more than this many node-ticks per frame, so a big graph stays smooth. */
 const TICK_BUDGET = 3000;
 /** Heat (alpha target) a reshaped layout eases up to, and how long it takes to come up and cool. */
@@ -102,12 +114,10 @@ const HEAT_UP = 400;
 const HEAT_DOWN = 2500;
 /** Auto-fit: screen margin kept round the graph, and how fast the view catches up (ms time constants). */
 const LIVE_MARGIN = 40;
-const AUTOFIT_TAU_OUT = 150;
-const AUTOFIT_TAU_IN = 1400;
-/** Calm camera (aquarium): one slow rate for every move. */
-const CALM_TAU = 5000;
-/** The calm camera's fit target itself is low-passed twice in a row (this long each), so the camera starts and stops gently, acceleration is smooth, and jitter in the graph's bounds never reaches it. */
-const CALM_TARGET_TAU = 1800;
+const AUTOFIT_TAU_OUT = 700;
+const AUTOFIT_TAU_IN = 3200;
+/** Screen px kept clear of the walls where food may lie, so a hub (dot, label and all) can reach it. */
+const FOOD_WALL_INSET = 70;
 /** A newly placed map's tickets spread out for this long; the fit makes room for most of its disc meanwhile. */
 const GROW_MS = 3000;
 const GROW_REACH = 0.8;
@@ -247,7 +257,7 @@ export interface GraphMountOptions {
   celebrated?(mapId: string): void;
   /** Ease the view to fit a non-sync render that drops nodes, instead of jumping. */
   smoothFit?: boolean;
-  /** Code Aquarium: a current and swimming maps, gentler gravity, loose tails, a calm camera. */
+  /** Code Aquarium: a current and swimming maps, gentler gravity, loose tails, a camera that only the user moves, and the view as a wall. */
   aquarium?: boolean;
 }
 
@@ -269,6 +279,19 @@ export class GraphCanvas {
   /** Whether each map issue was closed at the last render, to spot maps that just closed. */
   private mapClosed: Map<string, boolean> | null = null;
   private fxGroup: SVGGElement | null = null;
+  /** The aquarium's food: its state and force, and the SVG layer that draws it. */
+  private food = createAquariumFood<SimNode>({
+    isHub: (node) => node.data.kind === "map",
+    mapOf: (node) => (node.data.kind === "map" ? node.id : node.data.mapId),
+    // The view is the tank (see confine): food stays in the water a hub can actually reach.
+    area: () => {
+      const f = this.edgeFrame();
+      const inset = FOOD_WALL_INSET / (f?.k ?? 1);
+      return f ? { l: f.l + inset, t: f.t + inset, r: f.r - inset, b: f.b - inset } : null;
+    },
+  });
+  private foodView: FoodView<SimNode> | null = null;
+  private foodDrawnAt = 0;
   private fx = new Celebrations<SimNode>({
     nodes: () => this.simNodes,
     links: () => this.links,
@@ -298,8 +321,6 @@ export class GraphCanvas {
   /** A gentle reheat in progress: the alpha target eases up, then back down (see heat). */
   private pulse: { t0: number; up: number; down: number; peak: number; from: number } | null = null;
   private lastTickAt = 0;
-  /** Auto-fit target after one and two low-pass stages (x/y/lk, then x2/y2/lk2): centre in graph coordinates and log zoom. */
-  private fitSmooth: { x: number; y: number; lk: number; x2: number; y2: number; lk2: number } | null = null;
   private sim: Simulation<SimNode, SimLink> = forceSimulation<SimNode, SimLink>()
     .stop()
     .on("tick", () => this.onTick());
@@ -350,6 +371,9 @@ export class GraphCanvas {
   } | null = null;
   /** Newly created nodes being watched for leaving the view, until the given time. */
   private offscreenWatch = new Map<string, number>();
+  /** Fractional simulation ticks carried between frames. */
+  private tickDebt = 0;
+
   /** An eased re-fit in progress; its target is recomputed each frame as nodes settle. */
   private tween: { from: { x: number; y: number; k: number }; start: number } | null = null;
 
@@ -357,6 +381,14 @@ export class GraphCanvas {
   private setProfile(profile: GraphProfile): void {
     if (profile === this.profile) return;
     this.profile = profile;
+    // One canvas serves every mode: leaving the aquarium, drop the speed its swimming built up.
+    // The classic camera follows the graph again from here.
+    for (const node of this.simNodes.values()) {
+      node.vx = 0;
+      node.vy = 0;
+    }
+    this.tickDebt = 0;
+    if (profile.autoCamera) this.userMoved = false;
     this.sim.force(
       "current",
       profile.current
@@ -367,6 +399,11 @@ export class GraphCanvas {
           })
         : null,
     );
+    this.sim.force("feed", profile.food ? this.food.force : null);
+    if (!profile.food) {
+      this.food.clear();
+      this.foodView?.reset();
+    }
   }
 
   /** Render `maps`/`orphans` into `host`, keeping layout state from earlier mounts. */
@@ -386,6 +423,10 @@ export class GraphCanvas {
     if (host !== this.host || !this.svg?.isConnected) this.buildScaffold(host);
     const motion = options.animate && !prefersReducedMotion();
     this.motion = motion;
+    if (!motion) {
+      this.food.clear();
+      this.foodView?.reset();
+    }
     if (!this.pulse && !this.draggingNode()) this.sim.alphaTarget(this.baseTarget());
     if (motion) this.startWaves();
     else {
@@ -519,7 +560,10 @@ export class GraphCanvas {
       this.releaseHubs();
       const until = performance.now() + GROW_MS;
       for (const node of fresh) this.growing.set(node.id, until);
-      if (smoothFit && !initial) this.smoothFit();
+      // The aquarium's camera never moves by itself: only the very first layout is fitted.
+      if (!this.profile.autoCamera && this.placed) {
+        // arrivals are placed inside the view; the view stays put
+      } else if (smoothFit && !initial) this.smoothFit();
       else this.fit();
     } else if (reshaped) {
       this.heat(HEAT_RESHAPE);
@@ -790,43 +834,17 @@ export class GraphCanvas {
    * grown, slow when it has shrunk.
    */
   private stepAutoFit(dt: number): void {
-    if (!this.motion || !this.placed || this.userMoved || this.tween || this.gesture) {
-      this.fitSmooth = null; // restart from the real target when auto-fit resumes
-      return;
-    }
+    if (!this.profile.autoCamera || !this.motion || !this.placed || this.userMoved || this.tween || this.gesture) return;
     const rect = this.svg?.getBoundingClientRect();
     const target = this.fitTarget(true);
     if (!rect || !target) return;
     const cx = (rect.width / 2 - this.view.x) / this.view.k;
     const cy = (rect.height / 2 - this.view.y) / this.view.k;
-    const rawX = (rect.width / 2 - target.view.x) / target.view.k;
-    const rawY = (rect.height / 2 - target.view.y) / target.view.k;
-    let tx = rawX;
-    let ty = rawY;
-    let tlk = Math.log(target.view.k);
-    let a: number;
-    if (this.profile.calmCamera) {
-      // One slow rate for every move: a calm camera matters more than keeping every node on screen.
-      a = 1 - Math.exp(-dt / CALM_TAU);
-      // Smooth the target (centre in graph coords, zoom geometrically) twice before chasing it.
-      const lk0 = tlk;
-      const sm = this.fitSmooth ?? { x: rawX, y: rawY, lk: lk0, x2: rawX, y2: rawY, lk2: lk0 };
-      const b = 1 - Math.exp(-dt / CALM_TARGET_TAU);
-      sm.x += (rawX - sm.x) * b;
-      sm.y += (rawY - sm.y) * b;
-      sm.lk += (lk0 - sm.lk) * b;
-      sm.x2 += (sm.x - sm.x2) * b;
-      sm.y2 += (sm.y - sm.y2) * b;
-      sm.lk2 += (sm.lk - sm.lk2) * b;
-      this.fitSmooth = sm;
-      tx = sm.x2;
-      ty = sm.y2;
-      tlk = sm.lk2;
-    } else {
-      const tau = target.overflow || target.view.k < this.view.k ? AUTOFIT_TAU_OUT : AUTOFIT_TAU_IN;
-      a = 1 - Math.exp(-dt / tau);
-    }
-    const k = Math.exp(Math.log(this.view.k) + (tlk - Math.log(this.view.k)) * a);
+    const tx = (rect.width / 2 - target.view.x) / target.view.k;
+    const ty = (rect.height / 2 - target.view.y) / target.view.k;
+    const tau = target.overflow || target.view.k < this.view.k ? AUTOFIT_TAU_OUT : AUTOFIT_TAU_IN;
+    const a = 1 - Math.exp(-dt / tau);
+    const k = Math.exp(Math.log(this.view.k) + (Math.log(target.view.k) - Math.log(this.view.k)) * a);
     const x = cx + (tx - cx) * a;
     const y = cy + (ty - cy) * a;
     this.view = { k, x: rect.width / 2 - x * k, y: rect.height / 2 - y * k };
@@ -867,7 +885,7 @@ export class GraphCanvas {
 
   /** Re-fit when a node created by a sync has strayed outside the view. */
   private checkOffscreen(): void {
-    if (this.offscreenWatch.size === 0 || this.tween || this.gesture) return;
+    if (!this.profile.autoCamera || this.offscreenWatch.size === 0 || this.tween || this.gesture) return;
     const rect = this.svg?.getBoundingClientRect();
     if (!rect || rect.width === 0) return;
     const now = performance.now();
@@ -1045,7 +1063,11 @@ export class GraphCanvas {
 
   /** The alpha the simulation settles at: the simmer floor, or nothing with animation off. */
   private baseTarget(): number {
-    return this.motion ? SIMMER : 0;
+    return this.motion ? SIMMER * this.heatScale() : 0;
+  }
+
+  private heatScale(): number {
+    return this.profile.autoCamera ? CLASSIC_HEAT_SCALE : 1;
   }
 
   private draggingNode(): boolean {
@@ -1059,7 +1081,7 @@ export class GraphCanvas {
    */
   private heat(peak: number, up = HEAT_UP): void {
     // Start from wherever the alpha target is now, so a reheat during a reheat doesn't dip.
-    this.pulse = { t0: performance.now(), up, down: HEAT_DOWN, peak, from: this.sim.alphaTarget() };
+    this.pulse = { t0: performance.now(), up, down: HEAT_DOWN, peak: peak * this.heatScale(), from: this.sim.alphaTarget() };
     this.sim.restart();
   }
 
@@ -1087,11 +1109,18 @@ export class GraphCanvas {
     this.lastTickAt = now;
     this.stepHeat(now);
     if (this.fading.size > 0) this.chargeForce.strength(this.chargeStrength);
-    const perFrame = this.motion
-      ? Math.min(TICKS_PER_FRAME, Math.max(1, Math.floor(TICK_BUDGET / Math.max(1, this.simNodes.size))))
-      : 1;
+    let perFrame = 1;
+    if (this.motion) {
+      const cap = Math.min(TICKS_PER_FRAME, Math.max(1, Math.floor(TICK_BUDGET / Math.max(1, this.simNodes.size))));
+      if (this.profile.autoCamera) {
+        this.tickDebt += cap * CLASSIC_TICK_SCALE;
+        perFrame = Math.max(1, Math.floor(this.tickDebt));
+        this.tickDebt = Math.max(0, this.tickDebt - perFrame);
+      } else perFrame = cap;
+    }
     for (let i = 1; i < perFrame; i++) this.sim.tick();
     this.stepAutoFit(dt);
+    this.confine();
     this.draw();
   }
 
@@ -1110,6 +1139,7 @@ export class GraphCanvas {
     this.viewport = viewport;
     this.edgesGroup = svgEl(viewport, "g", "wf-graph-edges");
     this.nodesGroup = svgEl(viewport, "g", "wf-graph-nodes");
+    this.foodView = new FoodView(svgEl(viewport, "g", "wf-graph-food"), this.food);
     this.fxGroup = svgEl(viewport, "g", "wf-graph-fx");
     this.nodeEls = new Map();
     this.nodeSigs = new Map();
@@ -1123,7 +1153,7 @@ export class GraphCanvas {
       const sameSize = box.width === this.lastSize.width && box.height === this.lastSize.height;
       this.lastSize = { width: box.width, height: box.height };
       if (sameSize && this.placed) return;
-      if (!this.placed || !this.userMoved) this.fit();
+      if (!this.placed || (this.profile.autoCamera && !this.userMoved)) this.fit();
     });
     this.resizeObserver.observe(host);
   }
@@ -1345,6 +1375,38 @@ export class GraphCanvas {
       el.setAttr("y2", String(round((target.y ?? 0) + ty)));
     }
     this.checkOffscreen();
+    this.drawFood();
+  }
+
+  /** The aquarium's walls: the edges of the view hold every node inside (see aquarium-tank.ts). */
+  private confine(): void {
+    if (this.profile.autoCamera || !this.placed || this.tween) return;
+    const frame = this.edgeFrame();
+    if (frame) confineToFrame(this.simNodes.values(), frame, nodeBox);
+  }
+
+  /** Redraw the food, at most once per ~frame: draw() runs after every simulation tick. */
+  private drawFood(): void {
+    const now = performance.now();
+    if (!this.foodView || now - this.foodDrawnAt < 8) return;
+    this.foodDrawnAt = now;
+    this.foodView.render(now);
+  }
+
+  /** A click on empty water: drop food there, about half a pellet per map on screen. */
+  private feed(event: PointerEvent): void {
+    const rect = this.svg?.getBoundingClientRect();
+    const frame = this.edgeFrame();
+    if (!this.profile.food || !this.motion || !rect || !frame) return;
+    const { x, y, k } = this.view;
+    let maps = 0;
+    for (const node of this.simNodes.values()) {
+      const nx = node.x ?? 0;
+      const ny = node.y ?? 0;
+      if (node.data.kind === "map" && nx >= frame.l && nx <= frame.r && ny >= frame.t && ny <= frame.b) maps++;
+    }
+    this.food.drop((event.clientX - rect.left - x) / k, (event.clientY - rect.top - y) / k, maps, k);
+    this.sim.alpha(Math.max(this.sim.alpha(), 0.3)).restart();
   }
 
   private applyView(): void {
@@ -1442,6 +1504,8 @@ export class GraphCanvas {
         this.sim.alphaTarget(this.baseTarget());
       } else if (gesture.node && !cancelled) {
         this.activate(gesture.node);
+      } else if (!gesture.node && !gesture.moved && !cancelled) {
+        this.feed(event);
       }
     };
     svg.addEventListener("pointerup", (event: PointerEvent) => end(event, false));
