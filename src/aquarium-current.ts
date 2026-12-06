@@ -4,7 +4,7 @@
  *
  * What it does, per tick, to every node of every free map:
  *  - Current: a flow field (meandering streams, wandering gyres, or "water", rotating between
- *    them with an occasional pause) pushes map hubs along it. Tail nodes (a map's tickets) feel
+ *    them) pushes map hubs along it. Tail nodes (a map's tickets) feel
  *    it flipped 180°, so the tail trails behind its hub. "Balance" boosts the hub by the tail's
  *    total reversed push, otherwise the many tickets outvote the one hub and the whole map
  *    drifts upstream.
@@ -46,7 +46,7 @@ export interface AquariumSettings {
   tailPct: number;
   /** Boost hubs by the tail's reversed push so maps are still carried downstream. */
   balance: boolean;
-  /** Seconds each current lasts before the next one fades in (varied ±50%); pauses last 3-10s. */
+  /** Seconds each current lasts before the next one fades in (varied ±50%). */
   rotate: number;
 }
 
@@ -159,7 +159,6 @@ function makeCurrents(rand: () => number): Current[] {
         return [u * 0.5, v * 0.5];
       },
     },
-    { name: "still", field: () => [0, 0] },
   ];
 }
 
@@ -194,8 +193,7 @@ export function aquariumCurrent<N extends AquariumNode>(opts: AquariumOptions<N>
   const smooth = (x: number): number => x * x * (3 - 2 * x);
 
   const currents = makeCurrents(rand);
-  const first = 0; // start on a real current, not on the pause
-  const stillIdx = currents.findIndex((c) => c.name === "still");
+  const first = 0;
 
   // Field clock: advances with wall time scaled by the period, so changing the period never jumps the field.
   let clock = 0;
@@ -208,20 +206,19 @@ export function aquariumCurrent<N extends AquariumNode>(opts: AquariumOptions<N>
     return clock;
   };
 
-  // The rotation: each phase's length is drawn when it starts (the setting ±50%; the pause 3-10s).
-  const drawMs = (i: number, rotate: number): number =>
-    i === stillIdx ? 3000 + rand() * 7000 : rotate * 1000 * (0.5 + rand());
+  // The rotation: each phase's length is drawn when it starts (the setting ±50%).
+  const drawMs = (rotate: number): number => rotate * 1000 * (0.5 + rand());
   const rot = { cur: first, prev: first, at: now(), dur: 0, drawn: false };
   const blend = (ms: number, rotate: number): number => {
     if (!rot.drawn) {
-      rot.dur = drawMs(rot.cur, rotate);
+      rot.dur = drawMs(rotate);
       rot.drawn = true;
     }
     if (ms - rot.at >= rot.dur) {
       rot.prev = rot.cur;
       rot.cur = (rot.cur + 1) % currents.length;
       rot.at = ms;
-      rot.dur = drawMs(rot.cur, rotate);
+      rot.dur = drawMs(rotate);
     }
     return smooth(Math.min(1, (ms - rot.at) / Math.min(4000, rot.dur * 0.3)));
   };
