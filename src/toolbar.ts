@@ -9,30 +9,22 @@ export interface MapChoice {
 
 export interface ToolbarControls {
   syncStatusText: string;
-  selectionMode: boolean;
   mode: ViewMode;
-  /** Graph or hybrid: zoom drives the graph canvas; tree-only controls hide. */
-  graphMode: boolean;
   animate: boolean;
-  zoom: number;
-  anyExpanded: boolean;
   mapChoices: MapChoice[];
   selectedMapKey: string | null;
   showCompletedMaps: boolean;
-  incompleteTicketsOnly: boolean;
   repos: { repo: string; shown: boolean }[];
   syncing: boolean;
-  toggleSelectionMode: () => void;
   toggleAnimate: () => void;
-  toggleAllMaps: (anyExpanded: boolean) => void;
-  setZoom: (zoom: number) => void;
+  /** Fit the whole graph to the view. */
+  fit: () => void;
   adjustZoom: (factor: number) => void;
   /** Graph: lay the visible maps out afresh, dropping where their hubs were dragged. */
   respreadMaps: () => void;
   setMode: (mode: ViewMode) => void;
   setSelectedMap: (key: string | null) => void;
   setShowCompletedMaps: (show: boolean) => void;
-  setIncompleteTicketsOnly: (onlyIncomplete: boolean) => void;
   toggleRepo: (repo: string) => void;
   showAllRepos: () => void;
   refresh: () => void;
@@ -162,36 +154,7 @@ function renderDesktopControls(right: HTMLElement, controls: ToolbarControls): v
     controls.setShowCompletedMaps(!controls.showCompletedMaps),
   );
 
-  // The graph always shows resolved tickets, so this filter is tree/list only.
-  if (!controls.graphMode) {
-    const incompleteBtn = right.createEl("button", {
-      cls: `wf-refresh wf-filter-toggle${controls.incompleteTicketsOnly ? " is-active" : ""}`,
-      text: "Incomplete tickets",
-      attr: {
-        "aria-label": controls.incompleteTicketsOnly
-          ? "Show all tickets"
-          : "Show only incomplete tickets",
-        "aria-pressed": String(controls.incompleteTicketsOnly),
-      },
-    });
-    incompleteBtn.addEventListener("click", () =>
-      controls.setIncompleteTicketsOnly(!controls.incompleteTicketsOnly),
-    );
-  }
-
-  // Ticket selection does not work on graph nodes, so graph modes omit it.
-  if (!controls.graphMode) {
-    const selectBtn = right.createEl("button", {
-      cls: `wf-refresh wf-select-toggle${controls.selectionMode ? " is-active" : ""}`,
-      attr: {
-        "aria-label": controls.selectionMode ? "Leave ticket selection mode" : "Select tickets",
-        "aria-pressed": String(controls.selectionMode),
-      },
-    });
-    setIcon(selectBtn, "list-checks");
-    selectBtn.createSpan({ text: controls.selectionMode ? "Selecting" : "Select" });
-    selectBtn.addEventListener("click", controls.toggleSelectionMode);
-  } else if (controls.mode !== "aquarium") {
+  if (controls.mode !== "aquarium") {
     // The aquarium is always animated, so it has no animation toggle.
     const animBtn = right.createEl("button", {
       cls: `wf-refresh wf-anim-toggle${controls.animate ? " is-active" : ""}`,
@@ -204,15 +167,6 @@ function renderDesktopControls(right: HTMLElement, controls: ToolbarControls): v
     animBtn.addEventListener("click", controls.toggleAnimate);
   }
 
-  if (!controls.graphMode) {
-    const foldBtn = right.createEl("button", {
-      cls: "wf-refresh",
-      attr: { "aria-label": controls.anyExpanded ? "Collapse all maps" : "Expand all maps" },
-    });
-    setIcon(foldBtn, controls.anyExpanded ? "chevrons-down-up" : "chevrons-up-down");
-    foldBtn.addEventListener("click", () => controls.toggleAllMaps(controls.anyExpanded));
-  }
-
   const zoomOut = right.createEl("button", {
     cls: "wf-refresh",
     attr: { "aria-label": "Zoom out" },
@@ -221,24 +175,22 @@ function renderDesktopControls(right: HTMLElement, controls: ToolbarControls): v
   zoomOut.addEventListener("click", () => controls.adjustZoom(1 / 1.15));
   const zoomLabel = right.createEl("button", {
     cls: "wf-refresh wf-zoom-label",
-    text: controls.graphMode ? "Fit" : `${Math.round(controls.zoom * 100)}%`,
-    attr: { "aria-label": controls.graphMode ? "Fit graph to view" : "Reset zoom" },
+    text: "Fit",
+    attr: { "aria-label": "Fit graph to view" },
   });
-  zoomLabel.addEventListener("click", () => controls.setZoom(1));
+  zoomLabel.addEventListener("click", controls.fit);
   const zoomIn = right.createEl("button", {
     cls: "wf-refresh",
     attr: { "aria-label": "Zoom in" },
   });
   setIcon(zoomIn, "zoom-in");
   zoomIn.addEventListener("click", () => controls.adjustZoom(1.15));
-  if (controls.graphMode) {
-    const respread = right.createEl("button", {
-      cls: "wf-refresh",
-      attr: { "aria-label": "Spread maps out again (resets moved map hubs)" },
-    });
-    setIcon(respread, "orbit");
-    respread.addEventListener("click", controls.respreadMaps);
-  }
+  const respread = right.createEl("button", {
+    cls: "wf-refresh",
+    attr: { "aria-label": "Spread maps out again (resets moved map hubs)" },
+  });
+  setIcon(respread, "orbit");
+  respread.addEventListener("click", controls.respreadMaps);
 
   const modeBtn = right.createEl("button", {
     cls: "wf-refresh wf-mode-picker",
@@ -254,7 +206,7 @@ function renderDesktopControls(right: HTMLElement, controls: ToolbarControls): v
 
 function showModeMenu(event: MouseEvent, controls: ToolbarControls): void {
   const menu = new Menu();
-  for (const mode of ["graph", "tree", "list", "hybrid", "aquarium"] as const) {
+  for (const mode of ["graph", "hybrid", "aquarium"] as const) {
     menu.addItem((item) =>
       item
         .setTitle(modeLabel(mode))
@@ -267,32 +219,20 @@ function showModeMenu(event: MouseEvent, controls: ToolbarControls): void {
 }
 
 function modeLabel(mode: ViewMode): string {
-  if (mode === "graph") return "Dependency graph";
-  if (mode === "tree") return "Dependency tree";
-  if (mode === "list") return "Actionability list";
   if (mode === "aquarium") return "Code Aquarium";
-  return "Hybrid";
+  if (mode === "hybrid") return "Hybrid";
+  return "Dependency graph";
 }
 
 function modeIcon(mode: ViewMode): string {
-  if (mode === "graph") return "network";
-  if (mode === "tree") return "git-fork";
-  if (mode === "list") return "list";
   if (mode === "aquarium") return "fish";
-  return "columns-2";
+  if (mode === "hybrid") return "columns-2";
+  return "network";
 }
 
 function showMobileMenu(event: MouseEvent, model: Model, controls: ToolbarControls): void {
   const menu = new Menu();
-  menu.addItem((item) =>
-    item
-      .setTitle(controls.selectionMode ? "Done selecting tickets" : "Select tickets")
-      .setIcon("list-checks")
-      .onClick(controls.toggleSelectionMode),
-  );
-  menu.addSeparator();
-  // Graph and hybrid (graph + list) are desktop-only.
-  for (const mode of ["tree", "list"] as const) {
+  for (const mode of ["graph", "hybrid", "aquarium"] as const) {
     menu.addItem((item) =>
       item
         .setTitle(modeLabel(mode))
@@ -310,19 +250,6 @@ function showMobileMenu(event: MouseEvent, model: Model, controls: ToolbarContro
   );
   menu.addItem((item) =>
     item
-      .setTitle("Show only incomplete tickets")
-      .setChecked(controls.incompleteTicketsOnly)
-      .onClick(() => controls.setIncompleteTicketsOnly(!controls.incompleteTicketsOnly)),
-  );
-  menu.addSeparator();
-  menu.addItem((item) =>
-    item
-      .setTitle(controls.anyExpanded ? "Collapse all maps" : "Expand all maps")
-      .setIcon(controls.anyExpanded ? "chevrons-down-up" : "chevrons-up-down")
-      .onClick(() => controls.toggleAllMaps(controls.anyExpanded)),
-  );
-  menu.addItem((item) =>
-    item
       .setTitle("Zoom in")
       .setIcon("zoom-in")
       .onClick(() => controls.adjustZoom(1.15)),
@@ -334,7 +261,7 @@ function showMobileMenu(event: MouseEvent, model: Model, controls: ToolbarContro
       .onClick(() => controls.adjustZoom(1 / 1.15)),
   );
   menu.addItem((item) =>
-    item.setTitle("Reset zoom").setIcon("rotate-ccw").onClick(() => controls.setZoom(1)),
+    item.setTitle("Fit graph to view").setIcon("rotate-ccw").onClick(controls.fit),
   );
   menu.addSeparator();
   for (const { type, tally } of model.tallies) {

@@ -15,7 +15,6 @@
   overflow-y: auto;
   touch-action: pan-x pan-y; /* leave panning native; pinch is ours */
 }
-.wayfinder-view.wf-selecting { padding-bottom: 5.5rem; }
 body.theme-light .wayfinder-view {
   --wf-grilling: #1a7f37;
   --wf-research: #0969da;
@@ -93,9 +92,8 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
 .wf-refresh:hover { color: var(--text-normal); border-color: var(--text-faint); }
 .wf-refresh svg { width: 15px; height: 15px; }
 .wf-repo-filter { gap: 0.3rem; }
-.wf-select-toggle { gap: 0.3rem; }
 .wf-filter-toggle, .wf-mode-picker { gap: 0.3rem; white-space: nowrap; }
-.wf-select-toggle.is-active, .wf-filter-toggle.is-active, .wf-anim-toggle.is-active {
+.wf-filter-toggle.is-active, .wf-anim-toggle.is-active {
   color: var(--text-on-accent); background: var(--interactive-accent);
   border-color: var(--interactive-accent);
 }
@@ -107,55 +105,31 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
 .wf-t-afk .wf-stat-num { color: var(--wf-afk); }
 .wf-t-either { --tc: var(--text-faint); }
 
-/* ── orphans ── */
-.wf-orphans {
-  border: 1px solid color-mix(in srgb, var(--wf-orphan) 50%, transparent); border-radius: 7px;
-  padding: 0.5rem 0.7rem; margin-bottom: 1rem; font-size: 0.82em;
-}
-.wf-orphans-title { font-weight: 600; color: var(--wf-orphan); margin-bottom: 0.3rem; }
-.wf-orphan-row { padding: 0.15rem 0; cursor: pointer; }
-.wf-orphan-main { display: flex; gap: 0.5rem; align-items: baseline; width: 100%; }
-.wf-orphan-row:hover { color: var(--text-normal); }
-.wf-orphan-why { color: var(--text-faint); margin-left: auto; font-size: 0.9em; }
-
-/* ── map section ── */
-.wf-map-section { margin-bottom: 1.6rem; }
-.wf-mapcard {
-  display: flex; align-items: flex-start; gap: 0.5rem;
-  background: color-mix(in srgb, var(--wf-map) 12%, var(--background-secondary));
-  border: 1px solid color-mix(in srgb, var(--wf-map) 40%, var(--background-modifier-border));
-  border-radius: 8px; padding: 0.55rem 0.7rem; cursor: pointer;
-  max-width: 560px;
-}
-.wf-chevron {
-  color: var(--text-muted); cursor: pointer;
-  padding: 0.25rem; margin: -0.15rem; border-radius: 4px;
-  display: inline-flex; align-items: center;
-  appearance: none; height: auto;
-  background: transparent; border: none; box-shadow: none;
-}
-.wf-chevron:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
-.wf-chevron svg { width: 14px; height: 14px; }
-.wf-mapcard-main { flex: 1; display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
-.wf-map-title { font-weight: 600; font-size: 0.95em; }
-.wf-map-done { font-size: 0.7em; color: var(--wf-grilling); font-weight: 700; }
 .wf-progress { display: flex; align-items: center; gap: 0.5rem; font-size: 0.72em; color: var(--text-muted); }
 .wf-bar { flex: 1; max-width: 180px; height: 5px; border-radius: 3px; background: var(--background-modifier-border); overflow: hidden; }
 .wf-bar-fill { height: 100%; background: var(--wf-map); border-radius: 3px; }
-.wf-map-stats { font-size: 0.68em; color: var(--text-faint); }
-.wf-no-tickets { color: var(--text-faint); font-size: 0.8em; padding: 0.5rem 0.2rem; }
-
-/* ── tree ── */
-.wf-tree-scroll { overflow-x: auto; padding: 1.1rem 0.2rem 0.4rem; }
-.wf-tree {
-  position: relative; display: flex; flex-direction: column; gap: 2rem;
-  align-items: center; width: max-content; min-width: 100%;
+/* ── badges ── */
+.wf-row1 { display: flex; align-items: center; gap: 0.35rem; }
+.wf-num {
+  font-family: var(--font-monospace); font-size: 0.72em; color: var(--text-muted);
 }
-.wf-edges { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.wf-edge-frontier { stroke: var(--wf-grilling); stroke-width: 1.8; }
-.wf-edge-open { stroke: var(--text-faint); stroke-width: 1.2; }
-.wf-edge-closed { stroke: var(--background-modifier-border); stroke-width: 1.2; }
-.wf-layer { display: flex; gap: 1rem; justify-content: center; position: relative; z-index: 1; }
+.wf-type {
+  font-size: 0.62em; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--tc, var(--text-muted));
+  background: color-mix(in srgb, var(--tc, transparent) 14%, transparent);
+  border-radius: 3px; padding: 0.08rem 0.3rem;
+}
+.wf-mode {
+  margin-left: auto; font-size: 0.58em; font-weight: 700; letter-spacing: 0.07em;
+  border: 1px solid var(--background-modifier-border); border-radius: 3px;
+  padding: 0.05rem 0.28rem; color: var(--text-muted);
+}
+.wf-mode-afk { color: var(--wf-afk); border-color: color-mix(in srgb, var(--wf-afk) 40%, transparent); }
+.wf-mode-hitl { color: var(--wf-hitl); border-color: color-mix(in srgb, var(--wf-hitl) 40%, transparent); }
+@media (max-width: 700px) {
+  .wf-map-picker { flex: 1 1 11rem; max-width: 100%; }
+  .wf-tally-right { margin-left: 0; }
+}
 
 /* ── ticket cards ── */
 .wf-ticket {
@@ -195,8 +169,8 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
   display: inline-flex; gap: 0.15rem;
   opacity: 0; transition: opacity 120ms ease;
 }
-.wf-ticket:hover .wf-actions, .wf-mapcard:hover .wf-actions,
-.wf-ticket:focus-within .wf-actions, .wf-mapcard:focus-within .wf-actions { opacity: 1; }
+.wf-ticket:hover .wf-actions,
+.wf-ticket:focus-within .wf-actions { opacity: 1; }
 .wf-iconbtn {
   display: inline-flex; align-items: center; padding: 0.32rem;
   background: var(--background-secondary); border: none; border-radius: 5px;
@@ -204,7 +178,6 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
 }
 .wf-iconbtn:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
 .wf-iconbtn svg { width: 16px; height: 16px; }
-.wf-mapcard .wf-actions { position: static; margin-left: auto; align-self: flex-start; }
 /* touch devices: no hover — keep actions visible and give them finger-sized targets */
 @media (hover: none) {
   .wf-actions { opacity: 1; gap: 0.3rem; }
@@ -225,50 +198,11 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
 .wf-ticket-row .wf-ticket-title { font-size: 0.85em; }
 .wf-ticket-row .wf-actions { bottom: auto; top: 0.35rem; }
 
-/* ── hybrid mode ── */
-.wf-hybrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
-  gap: 1rem; padding-top: 0.8rem;
-}
-.wf-hybrid-pane {
-  min-width: 0; padding: 0.2rem 0.65rem 0.65rem;
-  border: 1px solid var(--background-modifier-border); border-radius: 7px;
-  background: var(--background-primary-alt, var(--background-primary));
-}
 .wf-pane-heading {
   padding: 0.35rem 0 0.15rem;
   color: var(--text-muted); font-size: 0.68em; font-weight: 700;
   letter-spacing: 0.12em; text-transform: uppercase;
 }
-
-@media (max-width: 700px) {
-  .wf-map-picker { flex: 1 1 11rem; max-width: 100%; }
-  .wf-tally-right { margin-left: 0; }
-}
-
-/* ── modal ── */
-.wf-modal .wf-modal-title { font-weight: 700; font-size: 1.05em; margin-top: 0.3rem; }
-.wf-modal-head { margin-bottom: 0.6rem; }
-.wf-modal-state { margin-left: auto; font-size: 0.72em; color: var(--text-muted); }
-.wf-modal-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.4rem 0 0.8rem; }
-.wf-modal-progress { margin-bottom: 0.6rem; }
-.wf-modal-desc {
-  border: 1px solid var(--background-modifier-border); border-radius: 7px;
-  padding: 0.2rem 0.8rem; margin: 0.6rem 0; max-height: 40vh; overflow-y: auto;
-  font-size: 0.9em;
-}
-.wf-modal-comments { margin-top: 0.8rem; }
-.wf-comments-h {
-  font-size: 0.7em; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
-  color: var(--text-muted); margin-bottom: 0.4rem;
-}
-.wf-comment {
-  border-left: 2px solid var(--background-modifier-border);
-  padding: 0.1rem 0 0.1rem 0.7rem; margin-bottom: 0.7rem; font-size: 0.88em;
-}
-.wf-comment-meta { font-size: 0.78em; color: var(--text-faint); margin-bottom: 0.15rem; }
-.wf-blocker-link { margin-right: 0.55em; }
 
 /* ── change flash + keyboard focus ── */
 @keyframes wf-flash {
@@ -295,28 +229,29 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
   background: var(--tc); color: var(--background-primary);
   border-radius: 3px; padding: 0.08rem 0.32rem;
 }
-.wf-selected {
-  outline: 2px solid var(--interactive-accent);
-  outline-offset: 2px;
+/* ── modal ── */
+.wf-modal .wf-modal-title { font-weight: 700; font-size: 1.05em; margin-top: 0.3rem; }
+.wf-modal-head { margin-bottom: 0.6rem; }
+.wf-modal-state { margin-left: auto; font-size: 0.72em; color: var(--text-muted); }
+.wf-modal-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 0.4rem 0 0.8rem; }
+.wf-modal-progress { margin-bottom: 0.6rem; }
+.wf-modal-desc {
+  border: 1px solid var(--background-modifier-border); border-radius: 7px;
+  padding: 0.2rem 0.8rem; margin: 0.6rem 0; max-height: 40vh; overflow-y: auto;
+  font-size: 0.9em;
 }
-.wf-selected::before {
-  content: "✓"; position: absolute; top: -9px; left: -8px; z-index: 3;
-  width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;
-  border-radius: 50%; background: var(--interactive-accent); color: var(--text-on-accent);
-  font-size: 0.7em; font-weight: 800;
+.wf-modal-comments { margin-top: 0.8rem; }
+.wf-comments-h {
+  font-size: 0.7em; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 0.4rem;
 }
+.wf-comment {
+  border-left: 2px solid var(--background-modifier-border);
+  padding: 0.1rem 0 0.1rem 0.7rem; margin-bottom: 0.7rem; font-size: 0.88em;
+}
+.wf-comment-meta { font-size: 0.78em; color: var(--text-faint); margin-bottom: 0.15rem; }
+.wf-blocker-link { margin-right: 0.55em; }
 
-/* ── delegation selection ── */
-.wf-selectbar {
-  position: fixed; z-index: 5; transform: translateX(-50%);
-  width: max-content;
-  display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem;
-  background: var(--background-primary);
-  border: 1px solid var(--background-modifier-border); border-radius: 8px;
-  box-shadow: var(--shadow-s), 0 8px 24px rgba(0, 0, 0, 0.28);
-  padding: 0.5rem 0.8rem;
-}
-.wf-select-count { font-size: 0.82em; font-weight: 600; margin-right: 0.2rem; }
 .wf-notice-btn {
   display: inline-flex; align-items: center; margin-left: 0.35rem;
   padding: 0.18rem 0.42rem; min-height: 0; height: auto;
@@ -444,7 +379,6 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
 .wf-gnode-pinned .wf-gnode-dot { stroke: var(--text-muted); }
 /* claimed (assigned) open ticket: a user glyph on the dot */
 .wf-gnode-claimed { color: var(--background-primary); stroke-width: 2.5; pointer-events: none; }
-.wf-gnode-sel { fill: none; stroke: var(--interactive-accent); stroke-width: 2.5; }
 .wf-gnode-pulse { fill: none; stroke: var(--tc); stroke-width: 2; opacity: 0; }
 .wf-gnode-pulse-claimed { stroke: var(--wf-grilling); }
 @media (prefers-reduced-motion: no-preference) {

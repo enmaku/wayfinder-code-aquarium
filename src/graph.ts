@@ -240,7 +240,6 @@ export interface GraphMountOptions {
   app: App;
   plugin: WayfinderPlugin;
   hoverCards: HoverCards;
-  selectionMode: boolean;
   /** Wave motion and map-complete celebrations on/off (CSS glow animations are toggled by the view). */
   animate: boolean;
   /**
@@ -248,11 +247,9 @@ export interface GraphMountOptions {
    * (animation on), and new nodes that land outside the view re-fit it.
    */
   fromSync: boolean;
-  selected(ticket: Ticket): boolean;
   changed(node: GraphNode): boolean;
   /** Takeable at the previous render, claimed now. */
   claimedSinceLastRender(ticket: Ticket): boolean;
-  select(ticket: Ticket): void;
   /** A map's completion celebration has finished playing. */
   celebrated?(mapId: string): void;
   /** Ease the view to fit a non-sync render that drops nodes, instead of jumping. */
@@ -1235,8 +1232,6 @@ export class GraphCanvas {
     if (ticket && !data.closed && (ticket.openBlockers.length > 0 || ticket.unverified)) {
       classes.push("wf-gnode-blocked");
     }
-    const selected = options.selectionMode && ticket?.frontier && options.selected(ticket);
-    if (selected) classes.push("wf-gnode-selected");
 
     const g = document.createElementNS(SVG_NS, "g");
     g.setAttribute("class", classes.join(" "));
@@ -1259,7 +1254,6 @@ export class GraphCanvas {
     if (ticket?.frontier || data.kind === "ticket") {
       svgEl(g, "circle", "wf-gnode-halo").setAttr("r", String(node.r + 3));
     }
-    if (selected) svgEl(g, "circle", "wf-gnode-sel").setAttr("r", String(node.r + 6));
     svgEl(g, "circle", "wf-gnode-dot").setAttr("r", String(node.r));
     if (ticket && !data.closed && ticket.issue.assignees.length > 0) {
       const icon = getIcon("user");
@@ -1518,10 +1512,6 @@ export class GraphCanvas {
     options.hoverCards.clear();
     const { ticket, map } = node.data;
     if (ticket) {
-      if (options.selectionMode && ticket.frontier) {
-        options.select(ticket);
-        return;
-      }
       new TicketModal(options.app, options.plugin, ticket, map).open();
     } else if (map) {
       new TicketModal(options.app, options.plugin, null, map).open();

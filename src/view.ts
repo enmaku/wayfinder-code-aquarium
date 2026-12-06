@@ -1,5 +1,7 @@
 import { ItemView, Platform, WorkspaceLeaf } from "obsidian";
+import { type TicketCardOptions } from "./cards";
 import { HoverCards, relativeTime } from "./hover";
+import { renderList } from "./list";
 import type WayfinderPlugin from "./main";
 import {
   buildModel,
@@ -49,7 +51,6 @@ export class WayfinderView extends ItemView {
 
   private hoverCards = new HoverCards();
   private graph = new GraphCanvas();
-  private resizeObserver: ResizeObserver | null = null;
 
   constructor(leaf: WorkspaceLeaf, private plugin: WayfinderPlugin) {
     super(leaf);
@@ -72,8 +73,8 @@ export class WayfinderView extends ItemView {
   /** updated_at per issue as of the previous render — drives change flashes. */
   private prevUpdated: Map<string, string> | null = null;
   /**
-   * The graph canvas, kept in the DOM across data re-renders so the canvas updates in
-   * place instead of being rebuilt.
+   * The graph canvas (or canvas + sidebar split in hybrid), kept in the DOM across data
+   * re-renders so the canvas updates in place instead of being rebuilt.
    */
   private graphArea: HTMLElement | null = null;
   /** Takeable (frontier) tickets as of the previous render — drives claim pulses. */
@@ -119,7 +120,6 @@ export class WayfinderView extends ItemView {
     for (const timer of this.lingeringMaps.values()) window.clearTimeout(timer);
     this.lingeringMaps.clear();
     this.hoverCards.clear();
-    this.resizeObserver?.disconnect();
     this.graph.destroy();
   }
 
@@ -275,33 +275,16 @@ export class WayfinderView extends ItemView {
 
   private render(): void {
     const root = this.contentEl;
-    const scrollTop = root.scrollTop;
     const sideScrollTop = root.querySelector<HTMLElement>(".wf-graph-side")?.scrollTop ?? 0;
-    const graphMode = this.graphMode;
-    const mapScrollLeft = new Map<string, number>();
-    for (const scroller of Array.from(root.querySelectorAll<HTMLElement>(".wf-tree-scroll"))) {
-      const mapKey = scroller.dataset.mapKey;
-      if (mapKey) mapScrollLeft.set(mapKey, scroller.scrollLeft);
-    }
-    // Ticket selection is not available on graph nodes.
-    if (graphMode) this.selectionMode = false;
     this.lastRenderKey = this.snapshotKey();
     // Everything is rebuilt except a graph area of the same mode, which stays put.
-    const keptArea =
-      graphMode && this.graphArea?.dataset.mode === this.mode ? this.graphArea : null;
+    const keptArea = this.graphArea?.dataset.mode === this.mode ? this.graphArea : null;
     for (const child of Array.from(root.childNodes)) if (child !== keptArea) child.remove();
     this.graphArea = keptArea;
     root.addClass("wayfinder-view");
-    root.classList.toggle("wf-selecting", this.selectionMode);
-    root.classList.toggle("wf-graph-mode", graphMode);
-    root.classList.toggle("wf-graph-still", graphMode && !this.graphAnimate);
+    root.addClass("wf-graph-mode");
+    root.classList.toggle("wf-graph-still", !this.graphAnimate);
     this.hoverCards.clearIfDetached();
-    this.resizeObserver?.disconnect();
-    this.resizeObserver = new ResizeObserver(() => {
-      this.scheduleEdges();
-      this.positionSelectBar();
-    });
-    this.resizeObserver.observe(root);
 
     const configuredRepos = this.configuredRepos;
     const configuredSnapshots = configuredRepos.filter((repo) => this.plugin.snapshots[repo]);
@@ -337,68 +320,24 @@ export class WayfinderView extends ItemView {
     }
 
     const model = this.shownModel();
-    this.trackClosedMaps(model, graphMode);
+    this.trackClosedMaps(model);
     const requestedMapKey = this.selectedMapKey;
     const projection = projectView(model, {
       selectedMapKey: requestedMapKey,
       showCompletedMaps: this.showCompletedMaps,
       keepMaps: new Set(this.lingeringMaps.keys()),
-      // The graph always shows resolved tickets: they are the hubs' inner ring.
-      incompleteTicketsOnly: graphMode ? false : this.incompleteTicketsOnly,
     });
     if (requestedMapKey !== null && projection.selectedMapKey === null) {
       window.localStorage.removeItem(SELECTED_MAP_KEY);
     }
     const visibleModel = projection.model;
-    if (
-      projection.selectedMapKey !== null &&
-      !this.collapsedOverride.has(projection.selectedMapKey)
-    ) {
-      this.collapsedOverride.set(projection.selectedMapKey, false);
-    }
-    this.pruneSelection(visibleModel);
-    const anyExpanded = visibleModel.maps.some(
-      (map) =>
-        !(this.collapsedOverride.get(issueKey(map.repo, map.issue.number)) ??
-          map.issue.state === "closed"),
-    );
-    renderToolbar(
-      root,
-      model,
-      this.toolbarControls(model, visibleModel, projection.selectedMapKey, anyExpanded),
-    );
+    renderToolbar(root, model, this.toolbarControls(model, projection.selectedMapKey));
     if (this.plugin.configError) {
       root.createDiv({ text: this.plugin.configError, cls: "wf-error" });
     }
     for (const error of this.errorLines()) root.createDiv({ text: error, cls: "wf-error" });
-    if (graphMode) {
-      this.renderGraph(root, visibleModel, sideScrollTop);
-      if (this.selectionMode) this.renderSelectBar(root, visibleModel);
-      this.rememberUpdated(model);
-      return;
-    }
-    const zoomWrap = root.createDiv({ cls: "wf-zoom" });
-    zoomWrap.setCssStyles({ zoom: String(this.zoom) });
-    if (visibleModel.orphans.length > 0) this.renderOrphans(zoomWrap, visibleModel.orphans);
-    for (const map of visibleModel.maps) this.renderMap(zoomWrap, map);
-    if (visibleModel.maps.length === 0) {
-      zoomWrap.createDiv({
-        cls: "wf-empty",
-        text: this.showCompletedMaps
-          ? "No maps found."
-          : "No active maps. Show completed maps to view completed work.",
-      });
-    }
-    if (this.selectionMode) this.renderSelectBar(root, visibleModel);
-
-    root.scrollTop = scrollTop;
-    for (const scroller of Array.from(root.querySelectorAll<HTMLElement>(".wf-tree-scroll"))) {
-      const scrollLeft = mapScrollLeft.get(scroller.dataset.mapKey ?? "");
-      if (scrollLeft !== undefined) scroller.scrollLeft = scrollLeft;
-    }
+    this.renderGraph(root, visibleModel, sideScrollTop);
     this.rememberUpdated(model);
-    // Edges need final geometry — draw after layout settles.
-    this.scheduleEdges();
   }
 
   private rememberUpdated(model: Model): void {
@@ -472,11 +411,9 @@ export class WayfinderView extends ItemView {
       app: this.app,
       plugin: this.plugin,
       hoverCards: this.hoverCards,
-      selectionMode: this.selectionMode,
       animate: this.graphAnimate,
       aquarium: this.mode === "aquarium",
       fromSync: this.renderingSync,
-      selected: (ticket) => this.selectedIssues.has(issueKey(ticket.repo, ticket.issue.number)),
       changed: (node) => {
         const issue = node.ticket ? node.ticket.issue : node.map?.issue;
         return issue ? this.changedSinceLastRender(node.repo, issue) : false;
@@ -485,7 +422,6 @@ export class WayfinderView extends ItemView {
         ticket.issue.state === "open" &&
         ticket.issue.assignees.length > 0 &&
         (this.prevFrontier?.has(issueKey(ticket.repo, ticket.issue.number)) ?? false),
-      select: (ticket) => this.toggleTicketSelection(ticket),
       celebrated: (mapId) => this.onMapCelebrated(mapId),
       smoothFit: this.renderingFade,
     });
@@ -496,12 +432,11 @@ export class WayfinderView extends ItemView {
    * just-closed map would vanish before the graph could celebrate it, so it is
    * kept until the celebration has played and it has faded out.
    */
-  private trackClosedMaps(model: Model, graphMode: boolean): void {
+  private trackClosedMaps(model: Model): void {
     const closed = new Map(
       model.maps.map((map) => [issueKey(map.repo, map.issue.number), map.issue.state === "closed"]),
     );
     const celebrating =
-      graphMode &&
       !this.showCompletedMaps &&
       this.graphAnimate &&
       !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -540,45 +475,23 @@ export class WayfinderView extends ItemView {
     return this.prevUpdated.get(issueKey(repo, issue.number)) !== issue.updated_at;
   }
 
-  private toggleAllMaps(model: Model, anyExpanded: boolean): void {
-    for (const map of model.maps) {
-      this.collapsedOverride.set(issueKey(map.repo, map.issue.number), anyExpanded);
-    }
-    this.render();
-  }
-
-  private toolbarControls(
-    model: Model,
-    visibleModel = model,
-    selectedMapKey: string | null = null,
-    anyExpanded = false,
-  ): ToolbarControls {
+  private toolbarControls(model: Model, selectedMapKey: string | null = null): ToolbarControls {
     const shown = new Set(this.shownRepos);
     return {
       syncStatusText: this.syncStatusText(model, shown.size),
-      selectionMode: this.selectionMode,
       mode: this.mode,
-      graphMode: this.graphMode,
       animate: this.graphAnimate,
-      zoom: this.zoom,
-      anyExpanded,
       mapChoices: this.mapChoices(model),
       selectedMapKey,
       showCompletedMaps: this.showCompletedMaps,
-      incompleteTicketsOnly: this.incompleteTicketsOnly,
       repos: this.configuredRepos.map((repo) => ({ repo, shown: shown.has(repo) })),
-      toggleSelectionMode: () => this.toggleSelectionMode(),
       toggleAnimate: () => this.toggleGraphAnimate(),
-      toggleAllMaps: (expanded: boolean) => this.toggleAllMaps(visibleModel, expanded),
-      setZoom: (zoom: number) => (this.graphMode ? this.graph.fit() : this.setZoom(zoom)),
+      fit: () => this.graph.fit(),
       respreadMaps: () => this.graph.respread(),
-      adjustZoom: (factor: number) =>
-        this.graphMode ? this.graph.zoomBy(factor) : this.setZoom(this.zoom * factor),
+      adjustZoom: (factor: number) => this.graph.zoomBy(factor),
       setMode: (mode: ViewMode) => this.setViewMode(mode),
       setSelectedMap: (key: string | null) => this.setSelectedMap(key),
       setShowCompletedMaps: (show: boolean) => this.setShowCompletedMaps(show),
-      setIncompleteTicketsOnly: (onlyIncomplete: boolean) =>
-        this.setIncompleteTicketsOnly(onlyIncomplete),
       toggleRepo: (repo: string) => this.toggleRepo(repo),
       showAllRepos: () => this.showAllRepos(),
       syncing: this.plugin.syncing,
@@ -612,10 +525,19 @@ export class WayfinderView extends ItemView {
     this.render();
   }
 
+  private ticketCardOptions(): Omit<TicketCardOptions, "asRow"> {
+    return {
+      app: this.app,
+      plugin: this.plugin,
+      changed: (ticket) => this.changedSinceLastRender(ticket.repo, ticket.issue),
+      makeInteractive: (element, activate) => this.makeInteractive(element, activate),
+      attachHover: (element, ticket, map) => this.hoverCards.attach(element, ticket, map),
+    };
+  }
+
   private setSelectedMap(key: string | null): void {
     if (key) {
       window.localStorage.setItem(SELECTED_MAP_KEY, key);
-      this.collapsedOverride.set(key, false);
     } else {
       window.localStorage.removeItem(SELECTED_MAP_KEY);
     }
@@ -627,273 +549,10 @@ export class WayfinderView extends ItemView {
     this.render();
   }
 
-  private setIncompleteTicketsOnly(onlyIncomplete: boolean): void {
-    window.localStorage.setItem(INCOMPLETE_TICKETS_ONLY_KEY, String(onlyIncomplete));
-    this.render();
-  }
-
   private toggleGraphAnimate(): void {
     window.localStorage.setItem(GRAPH_ANIMATE_KEY, String(!this.graphAnimate));
     this.render();
   }
-
-  private toggleSelectionMode(): void {
-    this.selectionMode = !this.selectionMode;
-    this.render();
-  }
-
-  private pruneSelection(model: Model): void {
-    const frontier = new Set(
-      model.maps.flatMap((map) =>
-        map.tickets
-          .filter((ticket) => ticket.frontier)
-          .map((ticket) => issueKey(ticket.repo, ticket.issue.number)),
-      ),
-    );
-    for (const key of this.selectedIssues) {
-      if (!frontier.has(key)) this.selectedIssues.delete(key);
-    }
-  }
-
-  private selectedTickets(model: Model): Ticket[] {
-    return model.maps.flatMap((map) =>
-      map.tickets.filter(
-        (ticket) =>
-          ticket.frontier && this.selectedIssues.has(issueKey(ticket.repo, ticket.issue.number)),
-      ),
-    );
-  }
-
-  private toggleTicketSelection(ticket: Ticket): void {
-    const key = issueKey(ticket.repo, ticket.issue.number);
-    if (this.selectedIssues.has(key)) {
-      this.selectedIssues.delete(key);
-    } else {
-      this.selectedIssues.add(key);
-    }
-    this.render();
-  }
-
-  private renderSelectBar(root: HTMLElement, model: Model): void {
-    const selected = this.selectedTickets(model);
-    const bar = root.createDiv({ cls: "wf-selectbar" });
-    bar.createSpan({ cls: "wf-select-count", text: `${selected.length} selected` });
-
-    const commands = bar.createEl("button", { text: "Copy commands", cls: "mod-cta" });
-    commands.disabled = selected.length === 0;
-    commands.addEventListener("click", () => {
-      void this.preflightAndCopy(
-        selected,
-        [commands, checklist],
-        (ticket) =>
-          commandFor(ticket.type, ticket.issue.html_url, this.plugin.settings.copyTemplate),
-      );
-    });
-
-    const checklist = bar.createEl("button", { text: "Copy checklist" });
-    checklist.disabled = selected.length === 0;
-    checklist.addEventListener("click", () => {
-      void this.preflightAndCopy(
-        selected,
-        [commands, checklist],
-        (ticket) =>
-          `- [ ] ${commandName(ticket.type)} ${ticket.issue.html_url} — #${ticket.issue.number} ${ticket.issue.title} (${ticket.type}, ${ticket.mode})`,
-      );
-    });
-
-    const clear = bar.createEl("button", { text: "Clear" });
-    clear.disabled = selected.length === 0;
-    clear.addEventListener("click", () => {
-      this.selectedIssues.clear();
-      this.render();
-    });
-
-    const done = bar.createEl("button", { text: "Done" });
-    done.addEventListener("click", () => this.toggleSelectionMode());
-    this.positionSelectBar();
-  }
-
-  private async preflightAndCopy(
-    selected: Ticket[],
-    buttons: HTMLButtonElement[],
-    lineFor: (ticket: Ticket) => string,
-  ): Promise<void> {
-    for (const button of buttons) button.disabled = true;
-    try {
-      const results = new Array<{ ticket: Ticket; result: TakeableVerification }>(selected.length);
-      let next = 0;
-      const workers = Array.from({ length: Math.min(5, selected.length) }, async () => {
-        for (let index = next++; index < selected.length; index = next++) {
-          const ticket = selected[index];
-          results[index] = {
-            ticket,
-            result: await this.plugin.verifyTakeable(ticket.repo, ticket.issue.number),
-          };
-        }
-      });
-      await Promise.all(workers);
-
-      const verified = results.filter(({ result }) => result.status === "ok");
-      const excluded = results
-        .filter(({ result }) => result.status !== "ok")
-        .map(({ ticket, result }) => {
-          const reason =
-            result.status === "lost"
-              ? result.warning
-                  .replace(/^#\d+ was /, "")
-                  .replace(/ since the last sync$/, "")
-              : "couldn't verify";
-          return `#${ticket.issue.number} (${reason})`;
-        });
-      const suffix = excluded.length > 0 ? ` · excluded ${excluded.join(", ")}` : "";
-      if (verified.length === 0) {
-        new Notice(`Nothing copied${suffix}`);
-        return;
-      }
-
-      const text = verified.map(({ ticket }) => lineFor(ticket)).join("\n");
-      await navigator.clipboard.writeText(text).then(
-        () => new Notice(`Copied ${verified.length}${suffix}`),
-        () => new Notice("Copy failed — clipboard unavailable"),
-      );
-    } finally {
-      for (const button of buttons) button.disabled = selected.length === 0;
-    }
-  }
-
-  private positionSelectBar(): void {
-    const bar = this.contentEl.querySelector<HTMLElement>(".wf-selectbar");
-    if (!bar) return;
-    const rect = this.contentEl.getBoundingClientRect();
-    bar.setCssStyles({
-      left: `${rect.left + rect.width / 2}px`,
-      bottom: `${Math.max(8, window.innerHeight - rect.bottom + 12)}px`,
-      maxWidth: `${Math.max(0, rect.width - 32)}px`,
-    });
-  }
-
-  // ── orphans ──────────────────────────────────────────────────────────────
-
-  private renderOrphans(root: HTMLElement, orphans: Ticket[]): void {
-    const box = root.createDiv({ cls: "wf-orphans" });
-    box.createDiv({
-      cls: "wf-orphans-title",
-      text: `⚠ ${orphans.length} wayfinder ticket(s) not attached to any map`,
-    });
-    for (const t of orphans) {
-      const row = box.createDiv({ cls: "wf-orphan-row" });
-      const main = row.createDiv({ cls: "wf-card-main wf-orphan-main" });
-      main.setAttr("aria-label", `#${t.issue.number} ${t.issue.title}`);
-      main.createSpan({ cls: "wf-num", text: `#${t.issue.number}` });
-      main.createSpan({ text: t.issue.title });
-      main.createSpan({
-        cls: "wf-orphan-why",
-        text: t.parent === null ? "no “Part of #N” line" : `parent #${t.parent} is not a map`,
-      });
-      this.makeInteractive(main, () => new TicketModal(this.app, this.plugin, t, null).open());
-    }
-  }
-
-  // ── map + tree ───────────────────────────────────────────────────────────
-
-  private renderMap(root: HTMLElement, map: MapTree): void {
-    const isClosed = map.issue.state === "closed";
-    const mapKey = issueKey(map.repo, map.issue.number);
-    const collapsed = this.collapsedOverride.get(mapKey) ?? isClosed;
-    const expanded = !collapsed;
-    const section = root.createDiv({ cls: "wf-map-section" });
-
-    const head = section.createDiv({ cls: "wf-mapcard" });
-    const chevron = head.createEl("button", {
-      cls: "wf-chevron",
-      attr: { "aria-label": expanded ? "Collapse map" : "Expand map" },
-    });
-    setIcon(chevron, expanded ? "chevron-down" : "chevron-right");
-    chevron.addEventListener("click", (e) => {
-      e.stopPropagation();
-      this.collapsedOverride.set(mapKey, expanded);
-      this.render();
-    });
-
-    const headMain = head.createDiv({ cls: "wf-card-main wf-mapcard-main" });
-    headMain.setAttr("aria-label", `#${map.issue.number} ${map.issue.title}`);
-    const row1 = headMain.createDiv({ cls: "wf-row1" });
-    row1.createSpan({ cls: "wf-num", text: `#${map.issue.number}` });
-    row1.createSpan({ cls: "wf-type wf-type-map", text: "map" });
-    if (isClosed) row1.createSpan({ cls: "wf-map-done", text: "✓ complete" });
-    headMain.createDiv({ cls: "wf-map-title", text: map.issue.title });
-    const prog = headMain.createDiv({ cls: "wf-progress" });
-    prog.createSpan({ text: `${map.resolved} / ${map.total} resolved` });
-    const bar = prog.createDiv({ cls: "wf-bar" });
-    const pct = map.total ? Math.round((map.resolved / map.total) * 100) : 0;
-    bar.createDiv({ cls: "wf-bar-fill" }).setCssStyles({ width: `${pct}%` });
-    const openTickets = map.tickets.filter((ticket) => ticket.issue.state === "open");
-    if (!isClosed && openTickets.length > 0) {
-      const takeable = openTickets.filter((ticket) => ticket.frontier).length;
-      const blocked = openTickets.filter(
-        (ticket) => ticket.unverified || ticket.openBlockers.length > 0,
-      ).length;
-      const claimed = openTickets.filter(
-        (ticket) =>
-          !ticket.unverified &&
-          ticket.openBlockers.length === 0 &&
-          ticket.issue.assignees.length > 0,
-      ).length;
-      const stats = [
-        takeable > 0 ? `${takeable} takeable` : "",
-        blocked > 0 ? `${blocked} blocked` : "",
-        claimed > 0 ? `${claimed} claimed` : "",
-      ].filter(Boolean);
-      if (stats.length > 0) {
-        headMain.createDiv({ cls: "wf-map-stats", text: stats.join(" · ") });
-      }
-    }
-
-    if (this.changedSinceLastRender(map.repo, map.issue)) head.addClass("wf-changed");
-    addIconActions(head, map.repo, map.issue, this.plugin, () =>
-      new TicketModal(this.app, this.plugin, null, map).open(),
-    );
-    this.makeInteractive(headMain, () => {
-      this.collapsedOverride.set(mapKey, expanded);
-      this.render();
-    });
-    this.hoverCards.attach(head, null, map);
-
-    if (!expanded) return;
-    if (map.tickets.length === 0) {
-      section.createDiv({
-        cls: "wf-no-tickets",
-        text:
-          this.incompleteTicketsOnly && map.total > 0
-            ? "No incomplete tickets."
-            : "No tickets attached yet.",
-      });
-      return;
-    }
-
-    if (this.mode === "list") {
-      renderList(section, map, this.ticketCardOptions());
-      return;
-    }
-
-    // Graph and hybrid render through renderGraph; only tree reaches here.
-    const tree = renderTree(section, map, this.ticketCardOptions());
-    this.resizeObserver?.observe(tree);
-  }
-
-  private ticketCardOptions(): Omit<TicketCardOptions, "asRow"> {
-    return {
-      app: this.app,
-      plugin: this.plugin,
-      selectionMode: this.selectionMode,
-      selected: (ticket) => this.selectedIssues.has(issueKey(ticket.repo, ticket.issue.number)),
-      changed: (ticket) => this.changedSinceLastRender(ticket.repo, ticket.issue),
-      makeInteractive: (element, activate) => this.makeInteractive(element, activate),
-      attachHover: (element, ticket, map) => this.hoverCards.attach(element, ticket, map),
-      select: (ticket) => this.toggleTicketSelection(ticket),
-    };
-  }
-
 }
 
 function storedBoolean(key: string, fallback: boolean): boolean {

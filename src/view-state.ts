@@ -1,19 +1,14 @@
 import { issueKey, type Model, type Ticket } from "./model";
 
-export type ViewMode = "graph" | "tree" | "list" | "hybrid" | "aquarium";
-
 /**
- * Modes that draw the force-directed graph (hybrid = graph + actionability list; aquarium = the
- * same graph with a current and swimming maps, always animated).
+ * All modes draw the force-directed graph: hybrid adds the actionability list beside it;
+ * aquarium is the same graph with a current and swimming maps, always animated.
  */
-export function isGraphMode(mode: ViewMode): boolean {
-  return mode === "graph" || mode === "hybrid" || mode === "aquarium";
-}
+export type ViewMode = "graph" | "hybrid" | "aquarium";
 
 export interface ViewFilters {
   selectedMapKey: string | null;
   showCompletedMaps: boolean;
-  incompleteTicketsOnly: boolean;
   /** Closed maps to show even when completed maps are hidden (a just-closed map's send-off). */
   keepMaps?: ReadonlySet<string>;
 }
@@ -29,13 +24,7 @@ export interface ActionabilityGroup {
 }
 
 export function parseViewMode(value: string | null): ViewMode | null {
-  return value === "graph" ||
-    value === "tree" ||
-    value === "list" ||
-    value === "hybrid" ||
-    value === "aquarium"
-    ? value
-    : null;
+  return value === "graph" || value === "hybrid" || value === "aquarium" ? value : null;
 }
 
 export function projectView(model: Model, filters: ViewFilters): ViewProjection {
@@ -55,20 +44,8 @@ export function projectView(model: Model, filters: ViewFilters): ViewProjection 
     ? issueKey(focusedMap.repo, focusedMap.issue.number)
     : null;
   const visibleMaps = focusedMap ? [focusedMap] : eligibleMaps;
-  const maps = filters.incompleteTicketsOnly
-    ? visibleMaps.map((map) => ({
-        ...map,
-        tickets: map.tickets.filter((ticket) => ticket.issue.state === "open"),
-        layers: map.layers
-          .map((layer) => layer.filter((ticket) => ticket.issue.state === "open"))
-          .filter((layer) => layer.length > 0),
-      }))
-    : [...visibleMaps];
-  const orphans = selectedMapKey
-    ? []
-    : filters.incompleteTicketsOnly
-      ? model.orphans.filter((ticket) => ticket.issue.state === "open")
-      : [...model.orphans];
+  const maps = [...visibleMaps];
+  const orphans = selectedMapKey ? [] : [...model.orphans];
 
   return {
     selectedMapKey,

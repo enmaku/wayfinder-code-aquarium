@@ -3,7 +3,6 @@ import test from "node:test";
 import type { MapTree, Model, RawIssue, Ticket } from "../src/model";
 import {
   groupTicketsByActionability,
-  isGraphMode,
   parseViewMode,
   projectView,
   type ViewFilters,
@@ -95,26 +94,17 @@ function model(): Model {
 const defaults: ViewFilters = {
   selectedMapKey: null,
   showCompletedMaps: true,
-  incompleteTicketsOnly: false,
 };
 
 test("parseViewMode accepts every view mode and rejects malformed values", () => {
   assert.equal(parseViewMode("graph"), "graph");
-  assert.equal(parseViewMode("tree"), "tree");
-  assert.equal(parseViewMode("list"), "list");
   assert.equal(parseViewMode("hybrid"), "hybrid");
   assert.equal(parseViewMode("aquarium"), "aquarium");
-  assert.equal(parseViewMode("TREE"), null);
+  assert.equal(parseViewMode("tree"), null);
+  assert.equal(parseViewMode("list"), null);
+  assert.equal(parseViewMode("AQUARIUM"), null);
   assert.equal(parseViewMode("grid"), null);
   assert.equal(parseViewMode(null), null);
-});
-
-test("the aquarium draws the graph; tree and list do not", () => {
-  assert.equal(isGraphMode("aquarium"), true);
-  assert.equal(isGraphMode("graph"), true);
-  assert.equal(isGraphMode("hybrid"), true);
-  assert.equal(isGraphMode("tree"), false);
-  assert.equal(isGraphMode("list"), false);
 });
 
 test("projectView filters completed maps without changing canonical order or tallies", () => {
@@ -165,41 +155,18 @@ test("missing, hidden-repository, and completed-filtered focus falls back to All
   );
 });
 
-test("incomplete projection filters tickets, layers, and orphans while preserving order", () => {
-  const projected = projectView(model(), {
-    ...defaults,
-    incompleteTicketsOnly: true,
-  }).model;
-  const first = projected.maps[0];
-
-  assert.deepEqual(first.tickets.map((candidate) => candidate.issue.number), [101, 103]);
-  assert.deepEqual(
-    first.layers.map((layer) => layer.map((candidate) => candidate.issue.number)),
-    [[101], [103]],
-  );
-  assert.deepEqual(projected.orphans.map((candidate) => candidate.issue.number), [401]);
-  assert.equal(first.resolved, 2);
-  assert.equal(first.total, 4);
-});
-
 test("projectView never mutates source models, maps, tickets, or arrays", () => {
   const source = model();
   const before = structuredClone(source);
   const sourceMaps = source.maps;
   const sourceTickets = source.maps[0].tickets;
-  const sourceLayers = source.maps[0].layers;
-  const projection = projectView(source, {
-    ...defaults,
-    incompleteTicketsOnly: true,
-  });
+  const projection = projectView(source, { ...defaults, showCompletedMaps: false });
 
   assert.deepEqual(source, before);
   assert.strictEqual(source.maps, sourceMaps);
   assert.strictEqual(source.maps[0].tickets, sourceTickets);
-  assert.strictEqual(source.maps[0].layers, sourceLayers);
   assert.notStrictEqual(projection.model.maps, sourceMaps);
-  assert.notStrictEqual(projection.model.maps[0].tickets, sourceTickets);
-  assert.strictEqual(projection.model.maps[0].tickets[0], sourceTickets[0]);
+  assert.strictEqual(projection.model.maps[0].tickets, sourceTickets);
 });
 
 test("actionability grouping preserves fail-closed unverified behavior", () => {
@@ -222,18 +189,6 @@ test("actionability grouping preserves fail-closed unverified behavior", () => {
       ["Resolved", [5]],
     ],
   );
-});
-
-test("incomplete projection leaves no tickets in the Resolved group", () => {
-  const projected = projectView(model(), {
-    ...defaults,
-    incompleteTicketsOnly: true,
-  }).model;
-  const resolved = groupTicketsByActionability(projected.maps[0].tickets).find(
-    (group) => group.label === "Resolved",
-  );
-
-  assert.deepEqual(resolved?.tickets, []);
 });
 
 test("open specs get their own group; closed specs count as resolved", () => {
