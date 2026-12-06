@@ -21,14 +21,20 @@ function issue(number: number, state: "open" | "closed" = "open"): RawIssue {
 function ticket(
   number: number,
   blockedBy: number[] = [],
-  options: { state?: "open" | "closed"; layer?: number; repo?: string } = {},
+  options: {
+    state?: "open" | "closed";
+    layer?: number;
+    repo?: string;
+    type?: Ticket["type"];
+    parent?: number;
+  } = {},
 ): Ticket {
   return {
     repo: options.repo ?? REPO,
     issue: issue(number, options.state),
-    type: "task",
+    type: options.type ?? "task",
     mode: "either",
-    parent: 1,
+    parent: options.parent ?? 1,
     blockers: blockedBy.map((n) => ({ number: n })),
     blockedBy,
     openBlockers: [],
@@ -125,4 +131,33 @@ test("topologyKey ignores close/reopen but changes on new ticket or dependency",
 
   assert.notEqual(topologyKey(buildGraph([map(1, [...base(), ticket(12)])], [])), key);
   assert.notEqual(topologyKey(buildGraph([map(1, [ticket(10), ticket(11, [10])])], [])), key);
+});
+
+test("a spec hangs off its map and its root impl tickets hang off the spec", () => {
+  const graph = buildGraph(
+    [
+      map(1, [
+        ticket(10, [], { type: "spec" }),
+        ticket(11, [], { type: "impl", parent: 10, layer: 1 }),
+        ticket(12, [11], { type: "impl", parent: 10, layer: 2 }),
+      ]),
+    ],
+    [],
+  );
+
+  assert.deepEqual(linkIds(graph), new Set([
+    `${REPO}#1>${REPO}#10`,
+    `${REPO}#10>${REPO}#11`,
+    `${REPO}#11>${REPO}#12`,
+  ]));
+  assert.equal(graph.links.find((link) => link.target === `${REPO}#11`)?.kind, "root");
+});
+
+test("impl tickets fall back to the map hub when their spec is filtered out", () => {
+  const graph = buildGraph(
+    [map(1, [ticket(11, [], { type: "impl", parent: 10, layer: 1 })])],
+    [],
+  );
+
+  assert.deepEqual(linkIds(graph), new Set([`${REPO}#1>${REPO}#11`]));
 });

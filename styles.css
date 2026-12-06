@@ -5,6 +5,8 @@
   --wf-prototype: #e3b341;
   --wf-task: #f85149;
   --wf-map: #a371f7;
+  --wf-spec: #39c5bb;
+  --wf-impl: #e45bbd;
   --wf-afk: #7ec8ff;
   --wf-hitl: #ffb680;
   --wf-orphan: #e3b341;
@@ -20,6 +22,8 @@ body.theme-light .wayfinder-view {
   --wf-prototype: #9a6700;
   --wf-task: #cf222e;
   --wf-map: #8250df;
+  --wf-spec: #0f7b76;
+  --wf-impl: #b1309a;
   --wf-afk: #0969da;
   --wf-hitl: #bc4c00;
   --wf-orphan: #9a6700;
@@ -35,6 +39,8 @@ body.theme-light .wayfinder-view {
 .wf-t-prototype { --tc: var(--wf-prototype, #e3b341); }
 .wf-t-task { --tc: var(--wf-task, #f85149); }
 .wf-t-map { --tc: var(--wf-map, #a371f7); }
+.wf-t-spec { --tc: var(--wf-spec, #39c5bb); }
+.wf-t-impl { --tc: var(--wf-impl, #e45bbd); }
 
 .wf-empty { color: var(--text-muted); padding: 2rem 0.5rem; display: flex; flex-direction: column; gap: 0.8rem; align-items: flex-start; }
 .wf-sync-now { cursor: pointer; }
@@ -349,6 +355,8 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
 .wf-hc-grilling { color: var(--wf-grilling); }
 .wf-hc-research { color: var(--wf-research); }
 .wf-hc-prototype { color: var(--wf-prototype); }
+.wf-hc-spec { color: var(--wf-spec); }
+.wf-hc-impl { color: var(--wf-impl); }
 .wf-hc-task { color: var(--wf-task); }
 .wf-hc-map { color: var(--wf-map); }
 
@@ -404,6 +412,10 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
   font-family: var(--font-interface); font-size: 11px; font-weight: 600; fill: var(--text-normal);
 }
 .wf-gnode-closed { opacity: 0.7; }
+/* A just-closed map fading off a graph that hides completed maps (FADE_MS in graph.ts). */
+.wf-gnode.wf-fading, .wf-gedge.wf-fading {
+  opacity: 0; transition: opacity 0.85s ease-in; pointer-events: none;
+}
 .wf-gnode-closed .wf-gnode-label { fill: var(--text-muted); }
 .wf-gnode-track { fill: none; stroke: var(--background-modifier-border); stroke-width: 3; }
 .wf-gnode-progress { fill: none; stroke: var(--wf-map); stroke-width: 3; stroke-linecap: round; }

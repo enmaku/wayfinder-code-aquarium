@@ -208,6 +208,7 @@ test("actionability grouping preserves fail-closed unverified behavior", () => {
       ["Takeable", [1]],
       ["Claimed", [2]],
       ["Blocked", [3, 4]],
+      ["Specs", []],
       ["Resolved", [5]],
     ],
   );
@@ -223,4 +224,36 @@ test("incomplete projection leaves no tickets in the Resolved group", () => {
   );
 
   assert.deepEqual(resolved?.tickets, []);
+});
+
+test("open specs get their own group; closed specs count as resolved", () => {
+  const openSpec = { ...ticket("owner/one", 1), type: "spec" as const };
+  const closedSpec = { ...ticket("owner/one", 2, { state: "closed" }), type: "spec" as const };
+  const groups = groupTicketsByActionability([openSpec, closedSpec, ticket("owner/one", 3, { frontier: true })]);
+
+  assert.deepEqual(
+    groups.map((group) => [group.label, group.tickets.map((item) => item.issue.number)]),
+    [
+      ["Takeable", [3]],
+      ["Claimed", []],
+      ["Blocked", []],
+      ["Specs", [1]],
+      ["Resolved", [2]],
+    ],
+  );
+});
+
+test("a kept closed map stays visible while completed maps are hidden", () => {
+  const hidden = projectView(model(), { ...defaults, showCompletedMaps: false }).model;
+  const kept = projectView(model(), {
+    ...defaults,
+    showCompletedMaps: false,
+    keepMaps: new Set(["owner/one#30"]),
+  }).model;
+
+  assert.deepEqual(hidden.maps.map((m) => `${m.repo}#${m.issue.number}`), ["owner/one#10", "owner/two#10"]);
+  assert.deepEqual(
+    kept.maps.map((m) => `${m.repo}#${m.issue.number}`),
+    ["owner/one#10", "owner/two#10", "owner/one#30"],
+  );
 });

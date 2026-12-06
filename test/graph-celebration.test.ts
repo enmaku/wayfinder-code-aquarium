@@ -1,33 +1,31 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { blastPlan, newlyCompleted, type MapProgress } from "../src/graph-celebration";
+import { blastPlan, newlyCompleted } from "../src/graph-celebration";
 
-const progress = (entries: [string, number, number][]): Map<string, MapProgress> =>
-  new Map(entries.map(([id, resolved, total]) => [id, { resolved, total }]));
+const closed = (entries: [string, boolean][]): Map<string, boolean> => new Map(entries);
 
-test("a map whose last ticket just closed is newly completed", () => {
-  const before = progress([["a", 2, 3], ["b", 1, 4]]);
-  const after = progress([["a", 3, 3], ["b", 2, 4]]);
+test("a map whose issue just closed is newly completed", () => {
+  const before = closed([["a", false], ["b", false]]);
+  const after = closed([["a", true], ["b", false]]);
   assert.deepEqual(newlyCompleted(before, after), ["a"]);
 });
 
 test("nothing to compare on the first render", () => {
-  assert.deepEqual(newlyCompleted(null, progress([["a", 3, 3]])), []);
+  assert.deepEqual(newlyCompleted(null, closed([["a", true]])), []);
 });
 
-test("a map that was already complete, or first appears complete, isn't celebrated", () => {
-  const before = progress([["a", 3, 3]]);
-  const after = progress([["a", 3, 3], ["new", 2, 2]]);
+test("a map that was already closed, or first appears closed, isn't celebrated", () => {
+  const before = closed([["a", true]]);
+  const after = closed([["a", true], ["new", true]]);
   assert.deepEqual(newlyCompleted(before, after), []);
 });
 
-test("an empty map is never complete", () => {
-  assert.deepEqual(newlyCompleted(progress([["a", 0, 1]]), progress([["a", 0, 0]])), []);
+test("resolving every ticket doesn't complete a map whose issue is still open", () => {
+  assert.deepEqual(newlyCompleted(closed([["a", false]]), closed([["a", false]])), []);
 });
 
-test("only a change from incomplete to complete counts, whatever the ticket count did", () => {
-  assert.deepEqual(newlyCompleted(progress([["a", 3, 3]]), progress([["a", 4, 4]])), []);
-  assert.deepEqual(newlyCompleted(progress([["a", 2, 3]]), progress([["a", 4, 4]])), ["a"]);
+test("a reopened map isn't celebrated", () => {
+  assert.deepEqual(newlyCompleted(closed([["a", true]]), closed([["a", false]])), []);
 });
 
 test("blasts grow with map size: a small pop, a big map's wave reaches far past its edge", () => {

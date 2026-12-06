@@ -7,7 +7,13 @@ import {
   type WayfinderSettings,
 } from "./config";
 import { GitHubClient, fetchSnapshot, type Http, type IssueComment } from "./github";
-import { buildModel, type RawIssue, type Snapshot } from "./model";
+import {
+  buildModel,
+  commandFor,
+  type RawIssue,
+  type Snapshot,
+  type TicketType,
+} from "./model";
 import { WayfinderSettingTab } from "./settings";
 import { VIEW_TYPE_WAYFINDER, WayfinderView } from "./view";
 
@@ -129,7 +135,7 @@ export default class WayfinderPlugin extends Plugin {
         ticket.issue.number > newest.issue.number ? ticket : newest,
       );
       void this.guardedAction(config.repo, pick.issue.number, () => {
-        this.copyCommand(pick.issue.html_url);
+        this.copyCommand(pick.issue.html_url, pick.type);
         new Notice(`Next takeable: #${pick.issue.number} ${pick.issue.title}`);
       });
       return;
@@ -137,8 +143,11 @@ export default class WayfinderPlugin extends Plugin {
     new Notice("Wayfinder: no takeable tickets right now.");
   }
 
-  copyCommand(url: string): void {
-    const text = this.settings.copyTemplate.replace("{url}", url);
+  /** Copy the command for an issue: by ticket type, else the /wayfinder template. */
+  copyCommand(url: string, type: TicketType | null = null): void {
+    const text = type
+      ? commandFor(type, url, this.settings.copyTemplate)
+      : this.settings.copyTemplate.replace("{url}", url);
     void navigator.clipboard.writeText(text).then(
       () => new Notice(`Copied: ${text}`),
       () => new Notice("Copy failed — clipboard unavailable"),

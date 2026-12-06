@@ -47,6 +47,8 @@ export function renderToolbar(
   renderMapPicker(bar, controls);
   if (!Platform.isMobile) {
     for (const { type, tally } of model.tallies) {
+      // Spec/impl only appear once a repo has specs under its maps.
+      if ((type === "spec" || type === "impl") && tally.total === 0) continue;
       const stat = bar.createDiv({ cls: `wf-stat wf-t-${type}` });
       stat.createSpan({ cls: "wf-swatch" });
       stat.createSpan({ cls: "wf-stat-num", text: `${tally.open}/${tally.total}` });

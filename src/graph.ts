@@ -24,14 +24,14 @@ import {
   type GraphLink,
   type GraphNode,
 } from "./graph-model";
-import { Celebrations, newlyCompleted, type MapProgress } from "./graph-celebration";
+import { Celebrations, newlyCompleted } from "./graph-celebration";
 import { planPlayback, playbackFrame, type PlaybackStep, type Pulse } from "./graph-playback";
 import type { HoverCards } from "./hover";
 import { packCircles } from "./map-packing";
-import { mapSeparation } from "./map-separation";
+import { edgeRepulsion, mapGravity } from "./map-gravity";
 import type WayfinderPlugin from "./main";
 import { TicketModal } from "./modal";
-import type { MapTree, Ticket } from "./model";
+import { commandName, type MapTree, type Ticket } from "./model";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const WAVE_AMP = 1.6;
@@ -43,7 +43,7 @@ const RING_BASE = 110;
 const RING_STEP = 85;
 /** Map disc margin past its outermost ring, for dots, labels and ring spread. */
 const DISC_PAD = 60;
-const CHARGE_REACH = 450;
+const CHARGE_REACH = 500;
 /** Repulsion reach while tickets relax after their maps are packed, so maps don't shove each other. */
 const CHARGE_REACH_SETTLE = 160;
 /** Clear space between packed maps' discs. */
@@ -60,6 +60,8 @@ const DRAG_THRESHOLD = 4;
 const HOVER_CTA = "Click for details + comments · right-click for actions";
 /** Let the last ticket's close pulse land before a map's celebration starts. */
 const CELEBRATE_DELAY = 600;
+/** How long a closed map takes to fade off the graph (matches .wf-fading in styles.css). */
+const FADE_MS = 900;
 /** A sync's changes play back one at a time, this far apart (animation on). */
 const STEP_GAP = 100;
 /** How long a newly created node is watched for leaving the view while the layout places it. */
@@ -67,6 +69,26 @@ const OFFSCREEN_WATCH = 2000;
 /** Margin kept around the graph when fitting, in graph units. */
 const FIT_PAD = 16;
 const FIT_TWEEN = 650;
+/**
+ * The layout never fully cools: gravity needs a live simulation, so alpha is held at
+ * this floor (every force then runs at this share of full strength).
+ */
+const SIMMER = 0.02;
+/** Simulation ticks per animation frame: same forces and path, reached sooner. */
+const TICKS_PER_FRAME = 5;
+/** ...but no more than this many node-ticks per frame, so a big graph stays smooth. */
+const TICK_BUDGET = 3000;
+/** Heat (alpha target) a reshaped layout eases up to, and how long it takes to come up and cool. */
+const HEAT_RESHAPE = 0.12;
+const HEAT_UP = 400;
+const HEAT_DOWN = 2500;
+/** Auto-fit: screen margin kept round the graph, and how fast the view catches up (ms time constants). */
+const LIVE_MARGIN = 40;
+const AUTOFIT_TAU_OUT = 150;
+const AUTOFIT_TAU_IN = 1400;
+/** A newly placed map's tickets spread out for this long; the fit makes room for most of its disc meanwhile. */
+const GROW_MS = 3000;
+const GROW_REACH = 0.8;
 
 interface SimNode extends SimulationNodeDatum {
   id: string;
@@ -94,7 +116,9 @@ function nodeBox(node: SimNode): Box {
 }
 
 /** Rectangular collision force so labels repel each other and other nodes. */
-function boxCollide(): ((alpha: number) => void) & { initialize: (nodes: SimNode[]) => void } {
+function boxCollide(
+  weightOf: (node: SimNode) => number,
+): ((alpha: number) => void) & { initialize: (nodes: SimNode[]) => void } {
   let nodes: SimNode[] = [];
   let boxes: Box[] = [];
   const force = (alpha: number): void => {
@@ -113,7 +137,8 @@ function boxCollide(): ((alpha: number) => void) & { initialize: (nodes: SimNode
         const bFixed = b.fx != null;
         if (aFixed && bFixed) continue;
         const share = aFixed || bFixed ? 1 : 0.5;
-        const k = Math.max(0.3, alpha) * 0.9;
+        // A node of a map that is fading out stops colliding as it fades.
+        const k = Math.max(0.3, alpha) * 0.9 * weightOf(a) * weightOf(b);
         if (ox < oy) {
           const dir = (ax + (ba.l + ba.r) / 2) <= (bx + (bb.l + bb.r) / 2) ? -1 : 1;
           const push = ox * share * k;
@@ -137,7 +162,8 @@ function boxCollide(): ((alpha: number) => void) & { initialize: (nodes: SimNode
 /**
  * Radial layering: each ticket is pulled to a ring around its map hub whose
  * radius grows with its dependency layer, so blockers sit inside what they
- * block and chains fan outward instead of folding back through the hub.
+ * block and chains fan outward instead of folding back through the hub. The
+ * pull also acts back on the hub (see below).
  */
 function radialLayers(byId: () => Map<string, SimNode>): ((alpha: number) => void) & {
   initialize: (nodes: SimNode[]) => void;
@@ -159,6 +185,13 @@ function radialLayers(byId: () => Map<string, SimNode>): ((alpha: number) => voi
       const pull = (target - dist) * 0.12 * alpha;
       node.vx = (node.vx ?? 0) + (dx / dist) * pull;
       node.vy = (node.vy ?? 0) + (dy / dist) * pull;
+      // The pull is mutual: each ticket pulled toward its ring pulls its hub back by the
+      // same amount, so a hub that gravity moves tows its whole map with it. A held hub
+      // (settling at a layout, or being dragged) is left alone.
+      if (hub.fx == null) {
+        hub.vx = (hub.vx ?? 0) - (dx / dist) * pull;
+        hub.vy = (hub.vy ?? 0) - (dy / dist) * pull;
+      }
     }
   };
   force.initialize = (n: SimNode[]): void => {
@@ -188,6 +221,10 @@ export interface GraphMountOptions {
   /** Takeable at the previous render, claimed now. */
   claimedSinceLastRender(ticket: Ticket): boolean;
   select(ticket: Ticket): void;
+  /** A map's completion celebration has finished playing. */
+  celebrated?(mapId: string): void;
+  /** Ease the view to fit a non-sync render that drops nodes, instead of jumping. */
+  smoothFit?: boolean;
 }
 
 interface Gesture {
@@ -205,8 +242,8 @@ export class GraphCanvas {
   private waving = false;
   /** One animation-frame loop serves both wave motion and celebrations. */
   private frameId: number | null = null;
-  /** Each map's resolved/total at the last mount, to spot maps that just completed. */
-  private mapProgress: Map<string, MapProgress> | null = null;
+  /** Whether each map issue was closed at the last render, to spot maps that just closed. */
+  private mapClosed: Map<string, boolean> | null = null;
   private fxGroup: SVGGElement | null = null;
   private fx = new Celebrations<SimNode>({
     nodes: () => this.simNodes,
@@ -221,18 +258,25 @@ export class GraphCanvas {
     },
     requestFrames: () => this.requestFrame(),
   });
-  /** Tickets the user dragged into place. Map hubs are never in here: see mapAnchors. */
+  /** Tickets the user dragged into place. Map hubs are never in here: dragging one only moves it. */
   private pinned = new Set<string>();
-  /**
-   * Where each map hub is held. Hubs are always fixed so maps don't drift while
-   * idle: a new map is placed by the first layout it appears in and then
-   * anchored; dragging a hub moves its anchor. Kept for maps that drop out of the
-   * data, so one that comes back returns to the same spot.
-   */
-  private mapAnchors = new Map<string, { x: number; y: number }>();
+  // Map hubs are free: gravity and the view's edges move them, and a new map is packed
+  // into place by the first layout it appears in. Dragging a hub forces it somewhere
+  // and lets go.
+  /** Maps fading out, and when each fade began: their forces fade with their opacity (see weightOf). */
+  private fading = new Map<string, number>();
+  /** Newly placed maps whose tickets are still spreading out, until the given time. */
+  private growing = new Map<string, number>();
+  /** Hubs the latest reconcile created: the maps the next layout places. */
+  private freshHubs = new Set<string>();
+  /** Animation on: the layout keeps simmering and the view keeps fitting. */
+  private motion = false;
+  /** A gentle reheat in progress: the alpha target eases up, then back down (see heat). */
+  private pulse: { t0: number; up: number; down: number; peak: number; from: number } | null = null;
+  private lastTickAt = 0;
   private sim: Simulation<SimNode, SimLink> = forceSimulation<SimNode, SimLink>()
     .stop()
-    .on("tick", () => this.draw());
+    .on("tick", () => this.onTick());
   private view = { x: 0, y: 0, k: 1 };
   /** Viewport has been placed (fit or user-moved) at least once. */
   private placed = false;
@@ -262,7 +306,12 @@ export class GraphCanvas {
   /** Each map as of the latest sync: discs are sized for where a playback is heading. */
   private targetMaps = new Map<string, MapTree>();
   /** Each map's disc radius as measured at the last layout (see measureDiscs). */
-  private chargeForce = forceManyBody<SimNode>().strength(-340).distanceMax(CHARGE_REACH);
+  /**
+   * d3 reads each node's strength once, when the force is set up, not every tick: while
+   * a map fades out onTick sets it again so the map's repulsion fades with it.
+   */
+  private chargeStrength = (node: SimNode): number => -340 * this.weightOf(node);
+  private chargeForce = forceManyBody<SimNode>().strength(this.chargeStrength).distanceMax(CHARGE_REACH);
   private measuredDiscs = new Map<string, { r: number; dx: number; dy: number }>();
   private playback: {
     from: GraphData;
@@ -292,6 +341,8 @@ export class GraphCanvas {
     // running CSS animations and the view doesn't flash or re-fit.
     if (host !== this.host || !this.svg?.isConnected) this.buildScaffold(host);
     const motion = options.animate && !prefersReducedMotion();
+    this.motion = motion;
+    if (!this.pulse && !this.draggingNode()) this.sim.alphaTarget(this.baseTarget());
     if (motion) this.startWaves();
     else {
       this.stopWaves();
@@ -311,7 +362,7 @@ export class GraphCanvas {
       this.render(graph, pulses, entering, { smoothFit: motion });
       return;
     }
-    this.render(graph, pulses, [], { smoothFit: false });
+    this.render(graph, pulses, [], { smoothFit: motion && (options.smoothFit ?? false) });
   }
 
   /** How each node pulses on this render, per the view's change tracking. */
@@ -376,7 +427,11 @@ export class GraphCanvas {
       .join(",");
     const topology = topologyKey(graph);
     const initial = this.lastKey === null;
-    const firstLayout = initial || forceLayout || mapIds !== this.lastMapIds;
+    // A map arriving (or the first layout) is placed and pre-settled. Maps only leaving
+    // is a reshape: nothing is re-laid, the others just re-settle gently.
+    const previousMaps = new Set(this.lastMapIds === "" ? [] : this.lastMapIds.split(","));
+    const arrived = graph.nodes.some((node) => node.kind === "map" && !previousMaps.has(node.id));
+    const firstLayout = initial || forceLayout || arrived;
     // Tickets or dependencies added/removed: re-settle. Only sizes changed (a ticket
     // closed or reopened): nudge, so the rest of the graph stays where it is.
     const reshaped = !firstLayout && topology !== this.lastTopology;
@@ -393,7 +448,7 @@ export class GraphCanvas {
     }
     this.draw();
     const motion = options.animate && !prefersReducedMotion();
-    const completed = this.trackProgress(graph);
+    const completed = this.trackClosedMaps(graph);
 
     if (firstLayout) {
       // Pre-settle so the first paint is already close to its final shape,
@@ -401,9 +456,11 @@ export class GraphCanvas {
       // Maps being placed are packed by size and held there while their tickets
       // settle; then packed again by the spread their tickets actually took.
       const fresh = [...this.simNodes.values()].filter(
-        (node) => node.data.kind === "map" && !this.mapAnchors.has(node.id),
+        (node) => node.data.kind === "map" && this.freshHubs.has(node.id),
       );
       this.packMaps(fresh);
+      // Every hub holds still while tickets settle; they are let go afterwards.
+      this.holdHubs();
       this.sim.alpha(1);
       for (let i = 0; i < 160; i++) this.sim.tick();
       if (fresh.length > 0) {
@@ -415,22 +472,53 @@ export class GraphCanvas {
         for (let i = 0; i < 80; i++) this.sim.tick();
         this.chargeForce.distanceMax(CHARGE_REACH);
       }
-      this.anchorNewMaps();
+      this.releaseHubs();
+      const until = performance.now() + GROW_MS;
+      for (const node of fresh) this.growing.set(node.id, until);
       if (smoothFit && !initial) this.smoothFit();
       else this.fit();
-      this.sim.restart();
     } else if (reshaped) {
-      this.sim.alpha(0.3).restart();
+      this.heat(HEAT_RESHAPE);
     } else if (resized) {
-      this.sim.alpha(0.08).restart();
+      this.heat(HEAT_RESHAPE / 3);
     }
-    if (motion) for (const id of completed) this.fx.celebrate(id, CELEBRATE_DELAY);
+    this.sim.restart();
+    if (motion) {
+      for (const id of completed) {
+        this.fx.celebrate(id, CELEBRATE_DELAY, () => this.options?.celebrated?.(id));
+      }
+    }
   }
 
   /**
-   * Lay the visible maps out again the way a cold load does: their hubs lose
-   * their anchors (where the user dragged them) and every node not pinned by the
-   * user is re-seeded around them.
+   * Fade a map's hub, tickets and edges out, then call `done` (the caller drops
+   * the map from the next render). Runs `done` at once if the map isn't shown.
+   */
+  fadeOutMap(mapId: string, done: () => void): void {
+    const ids = new Set(
+      [...this.simNodes.values()]
+        .filter((node) => node.id === mapId || node.data.mapId === mapId)
+        .map((node) => node.id),
+    );
+    if (ids.size === 0 || prefersReducedMotion()) {
+      done();
+      return;
+    }
+    for (const id of ids) this.nodeEls.get(id)?.addClass("wf-fading");
+    for (const { link, el } of this.edgeEls) {
+      if (ids.has(link.data.source) || ids.has(link.data.target)) el.addClass("wf-fading");
+    }
+    // Its forces fade with its opacity, so when it finally leaves the simulation nothing
+    // pops; the layout warms up gently while it goes. The entry is cleared by the render
+    // that drops the map (see reconcile).
+    this.fading.set(mapId, performance.now());
+    this.heat(HEAT_RESHAPE, FADE_MS);
+    window.setTimeout(done, FADE_MS);
+  }
+
+  /**
+   * Lay the visible maps out again the way a cold load does: every map is packed
+   * afresh and every node not pinned by the user is re-seeded around it.
    */
   respread(): void {
     if (!this.options || !this.shown) return;
@@ -439,7 +527,6 @@ export class GraphCanvas {
     this.stopPlayback();
     for (const node of graph.nodes) {
       if (node.kind !== "map") continue;
-      this.mapAnchors.delete(node.id);
       this.measuredDiscs.delete(node.id);
     }
     this.simNodes = new Map([...this.simNodes].filter(([id]) => this.pinned.has(id)));
@@ -498,8 +585,8 @@ export class GraphCanvas {
 
   /**
    * Place `hubs` by packing every map's disc (see map-packing.ts) around the maps
-   * already anchored, and hold them there. Each map moves whole: its tickets
-   * shift with the hub, except ones the user pinned.
+   * already there, and hold them there until the layout lets go. Each map moves
+   * whole: its tickets shift with the hub, except ones the user pinned.
    */
   private packMaps(hubs: SimNode[]): void {
     if (hubs.length === 0) return;
@@ -510,7 +597,10 @@ export class GraphCanvas {
         const disc = this.discOf(hub);
         return { x: (hub.x ?? 0) + disc.dx, y: (hub.y ?? 0) + disc.dy, r: disc.r };
       });
-    const spots = packCircles(fixed, hubs.map((hub) => ({ id: hub.id, r: this.discOf(hub).r })), MAP_GAP);
+    // Packed to the shape of the view, so the maps fill a widescreen rather than a circle.
+    const rect = this.svg?.getBoundingClientRect();
+    const aspect = rect && rect.width > 0 && rect.height > 0 ? rect.width / rect.height : undefined;
+    const spots = packCircles(fixed, hubs.map((hub) => ({ id: hub.id, r: this.discOf(hub).r })), MAP_GAP, aspect);
     const shift = new Map<string, [number, number]>();
     for (const hub of hubs) {
       const spot = spots.get(hub.id);
@@ -532,26 +622,34 @@ export class GraphCanvas {
     }
   }
 
-  /** Record each map's progress; returns the maps whose last ticket closed since the last mount. */
-  private trackProgress(graph: GraphData): string[] {
-    const progress = new Map<string, MapProgress>();
+  /** Record whether each map is closed; returns the maps whose issue closed since the last render. */
+  private trackClosedMaps(graph: GraphData): string[] {
+    const closed = new Map<string, boolean>();
     for (const node of graph.nodes) {
-      if (node.map && node.kind === "map") progress.set(node.id, { resolved: node.map.resolved, total: node.map.total });
+      if (node.map && node.kind === "map") closed.set(node.id, node.closed);
     }
-    const completed = newlyCompleted(this.mapProgress, progress);
-    this.mapProgress = progress;
+    const completed = newlyCompleted(this.mapClosed, closed);
+    this.mapClosed = closed;
     return completed;
   }
 
-  /** Fix every map hub that has no anchor yet where the layout just put it. */
-  private anchorNewMaps(): void {
+  /** Fix every map hub where it is, so the tickets settle around still hubs. */
+  private holdHubs(): void {
     for (const node of this.simNodes.values()) {
-      if (node.data.kind !== "map" || this.mapAnchors.has(node.id)) continue;
-      const x = node.x ?? 0;
-      const y = node.y ?? 0;
-      this.mapAnchors.set(node.id, { x, y });
-      node.fx = x;
-      node.fy = y;
+      if (node.data.kind !== "map" || node.fx != null) continue;
+      node.fx = node.x ?? 0;
+      node.fy = node.y ?? 0;
+    }
+  }
+
+  /** Let every map hub go to the forces (a hub being dragged stays in the user's hand). */
+  private releaseHubs(): void {
+    for (const node of this.simNodes.values()) {
+      if (node.data.kind !== "map" || this.gesture?.node === node) continue;
+      node.fx = null;
+      node.fy = null;
+      node.vx = 0;
+      node.vy = 0;
     }
   }
 
@@ -578,14 +676,19 @@ export class GraphCanvas {
     const target = this.fitTarget();
     if (!target) return;
     this.tween = null;
-    this.view = target;
+    this.view = target.view;
     this.placed = true;
     this.userMoved = false;
     this.applyView();
   }
 
-  /** The view that shows every node's dot and label. */
-  private fitTarget(): { x: number; y: number; k: number } | null {
+  /**
+   * The view that shows every node's dot and label. `live` is for the continuous
+   * fit: a screen margin is kept round the graph, maps fading out no longer count, and
+   * a newly placed map counts at most of its whole disc while its tickets spread out.
+   * `overflow` says whether anything is at or past the view's edge right now.
+   */
+  private fitTarget(live = false): { view: { x: number; y: number; k: number }; overflow: boolean } | null {
     const svg = this.svg;
     if (!svg || this.simNodes.size === 0) return null;
     const { width, height } = svg.getBoundingClientRect();
@@ -595,6 +698,7 @@ export class GraphCanvas {
     let maxX = -Infinity;
     let maxY = -Infinity;
     for (const node of this.simNodes.values()) {
+      if (live && this.weightOf(node) < 1) continue;
       const box = nodeBox(node);
       const x = node.x ?? 0;
       const y = node.y ?? 0;
@@ -603,8 +707,60 @@ export class GraphCanvas {
       minY = Math.min(minY, y + box.t - FIT_PAD);
       maxY = Math.max(maxY, y + box.b + FIT_PAD);
     }
-    const k = clamp(Math.min(width / (maxX - minX), height / (maxY - minY), 2), ZOOM_MIN, ZOOM_MAX);
-    return { k, x: width / 2 - ((minX + maxX) / 2) * k, y: height / 2 - ((minY + maxY) / 2) * k };
+    if (live) {
+      const now = performance.now();
+      for (const [id, until] of this.growing) {
+        const hub = this.simNodes.get(id);
+        if (!hub || now > until) {
+          this.growing.delete(id);
+          continue;
+        }
+        const reach = this.discOf(hub).r * GROW_REACH;
+        minX = Math.min(minX, (hub.x ?? 0) - reach);
+        maxX = Math.max(maxX, (hub.x ?? 0) + reach);
+        minY = Math.min(minY, (hub.y ?? 0) - reach);
+        maxY = Math.max(maxY, (hub.y ?? 0) + reach);
+      }
+    }
+    if (minX === Infinity) return null;
+    const margin = live ? LIVE_MARGIN : 0;
+    const k = clamp(
+      Math.min((width - 2 * margin) / (maxX - minX), (height - 2 * margin) / (maxY - minY), 2),
+      ZOOM_MIN,
+      ZOOM_MAX,
+    );
+    const view = { k, x: width / 2 - ((minX + maxX) / 2) * k, y: height / 2 - ((minY + maxY) / 2) * k };
+    const edge = LIVE_MARGIN / 2;
+    const overflow =
+      this.view.x + minX * this.view.k < edge ||
+      this.view.y + minY * this.view.k < edge ||
+      this.view.x + maxX * this.view.k > width - edge ||
+      this.view.y + maxY * this.view.k > height - edge;
+    return { view, overflow };
+  }
+
+  /**
+   * Keep the view fitted to the graph as it moves, until the user pans or zooms (Fit
+   * resumes it). Zoom, in log space, and the graph-space point at the centre ease
+   * together so the view glides: fast when something is off the edge or the graph has
+   * grown, slow when it has shrunk.
+   */
+  private stepAutoFit(dt: number): void {
+    if (!this.motion || !this.placed || this.userMoved || this.tween || this.gesture) return;
+    const rect = this.svg?.getBoundingClientRect();
+    const target = this.fitTarget(true);
+    if (!rect || !target) return;
+    const tau = target.overflow || target.view.k < this.view.k ? AUTOFIT_TAU_OUT : AUTOFIT_TAU_IN;
+    const a = 1 - Math.exp(-dt / tau);
+    const cx = (rect.width / 2 - this.view.x) / this.view.k;
+    const cy = (rect.height / 2 - this.view.y) / this.view.k;
+    const tx = (rect.width / 2 - target.view.x) / target.view.k;
+    const ty = (rect.height / 2 - target.view.y) / target.view.k;
+    const k = Math.exp(Math.log(this.view.k) + (Math.log(target.view.k) - Math.log(this.view.k)) * a);
+    const x = cx + (tx - cx) * a;
+    const y = cy + (ty - cy) * a;
+    this.view = { k, x: rect.width / 2 - x * k, y: rect.height / 2 - y * k };
+    this.applyView();
   }
 
   /** Ease into the fit (instant without animation); the target follows nodes still settling. */
@@ -621,7 +777,7 @@ export class GraphCanvas {
 
   private stepTween(ms: number): void {
     const tween = this.tween;
-    const target = this.fitTarget();
+    const target = this.fitTarget()?.view;
     const rect = this.svg?.getBoundingClientRect();
     if (!tween || !target || !rect) {
       this.tween = null;
@@ -677,6 +833,7 @@ export class GraphCanvas {
 
     const mapNodes = graph.nodes.filter((node) => node.kind === "map");
     const singleMap = mapNodes.length === 1;
+    const fresh = new Set<string>();
     const spread = 150 * Math.sqrt(mapNodes.length);
 
     // Maps first so their tickets can be seeded around them.
@@ -684,6 +841,7 @@ export class GraphCanvas {
     ordered.forEach((data) => {
       let node = previous.get(data.id);
       if (!node) {
+        if (data.kind === "map") fresh.add(data.id);
         node = { id: data.id, data, r: 0 };
         const anchor = next.get(parentOf.get(data.id) ?? "") ?? next.get(data.mapId ?? "");
         if (data.kind === "map") {
@@ -701,16 +859,15 @@ export class GraphCanvas {
       }
       node.data = data;
       node.r = data.kind === "map" ? R_MAP : data.closed ? R_CLOSED : R_OPEN;
-      const anchor = data.kind === "map" ? this.mapAnchors.get(data.id) : undefined;
-      if (anchor) {
-        node.fx = anchor.x;
-        node.fy = anchor.y;
+      if (data.kind === "map") {
+        // Hubs are free; only one being dragged right now is held.
+        if (this.gesture?.node !== node) {
+          node.fx = null;
+          node.fy = null;
+        }
       } else if (this.pinned.has(data.id)) {
         node.fx = node.fx ?? node.x;
         node.fy = node.fy ?? node.y;
-      } else if (data.kind === "map" && singleMap) {
-        node.fx = 0;
-        node.fy = 0;
       } else {
         node.fx = null;
         node.fy = null;
@@ -718,11 +875,13 @@ export class GraphCanvas {
       next.set(data.id, node);
     });
     for (const id of this.pinned) if (!next.has(id)) this.pinned.delete(id);
+    for (const id of [...this.fading.keys()]) if (!next.has(id)) this.fading.delete(id);
+    for (const id of [...this.growing.keys()]) if (!next.has(id)) this.growing.delete(id);
+    this.freshHubs = fresh;
     this.simNodes = next;
 
     this.links = graph.links.map((data) => ({ data, source: data.source, target: data.target }));
-    const hold = (node: SimNode): number =>
-      node.data.kind === "map" ? 0.16 : node.data.mapId === null ? 0.03 : 0;
+    const hold = (node: SimNode): number => (node.data.kind !== "map" && node.data.mapId === null ? 0.03 : 0);
     this.sim
       .nodes([...next.values()])
       .force(
@@ -733,27 +892,127 @@ export class GraphCanvas {
       )
       .force("radial", radialLayers(() => this.simNodes))
       .force("charge", this.chargeForce)
+      .force("collide", boxCollide((node) => this.weightOf(node)))
+      // Hubs only: tickets feel no gravity. Their repulsion is what keeps maps apart.
       .force(
-        "collide",
-        boxCollide(),
-      )
-      // Keep each map's ticket cluster out of every other map's (and orphans out of maps).
-      .force(
-        "separate",
-        mapSeparation<SimNode>(
-          (node) =>
-            node.data.kind === "map"
-              ? { map: node.id, hub: true }
-              : node.data.mapId !== null
-                ? { map: node.data.mapId, hub: false }
-                : null,
-          (hub) => this.discOf(hub),
+        "gravity",
+        mapGravity(
+          () => this.gravityMaps(),
+          () => this.viewCentre(),
         ),
       )
-      // Unanchored maps (only during their first layout) and orphans are held near the
-      // origin; tickets have no gravity.
+      .force(
+        "edges",
+        edgeRepulsion(
+          () => this.hubs(),
+          () => this.edgeFrame(),
+        ),
+      )
+      // Orphans are held loosely near the origin; tickets have no gravity.
       .force("x", forceX<SimNode>(0).strength(hold))
       .force("y", forceY<SimNode>(0).strength(hold));
+  }
+
+  // ── gravity and heat ─────────────────────────────────────────────────────
+
+  /**
+   * How much of its force a node still exerts: 1, except for a map fading out, where it
+   * follows the CSS fade's opacity (ease-in), so forces go as the picture does.
+   */
+  private weightOf(node: SimNode): number {
+    const began = this.fading.get(node.data.kind === "map" ? node.id : (node.data.mapId ?? ""));
+    if (began === undefined) return 1;
+    const t = Math.min(1, (performance.now() - began) / FADE_MS);
+    return 1 - t * t;
+  }
+
+  private hubs(): SimNode[] {
+    return [...this.simNodes.values()].filter((node) => node.data.kind === "map");
+  }
+
+  /** Each map's hub and weight (its node count, times how much of it is still here). */
+  private gravityMaps(): { hub: SimNode; mass: number }[] {
+    const maps = new Map<string, { hub: SimNode; mass: number }>();
+    for (const node of this.simNodes.values()) {
+      if (node.data.kind === "map") maps.set(node.id, { hub: node, mass: 1 });
+    }
+    for (const node of this.simNodes.values()) {
+      const map = node.data.mapId === null ? undefined : maps.get(node.data.mapId);
+      if (map) map.mass++;
+    }
+    for (const map of maps.values()) map.mass *= this.weightOf(map.hub);
+    return [...maps.values()];
+  }
+
+  /** The middle of the view in graph coordinates, and the view's shape (width / height). */
+  private viewCentre(): { x: number; y: number; aspect: number } {
+    const rect = this.svg?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return { x: 0, y: 0, aspect: 1 };
+    return {
+      x: (rect.width / 2 - this.view.x) / this.view.k,
+      y: (rect.height / 2 - this.view.y) / this.view.k,
+      aspect: rect.width / rect.height,
+    };
+  }
+
+  /** The visible area in graph coordinates. */
+  private edgeFrame(): { l: number; t: number; r: number; b: number; k: number } | null {
+    const rect = this.svg?.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return null;
+    const { x, y, k } = this.view;
+    return { l: -x / k, t: -y / k, r: (rect.width - x) / k, b: (rect.height - y) / k, k };
+  }
+
+  /** The alpha the simulation settles at: the simmer floor, or nothing with animation off. */
+  private baseTarget(): number {
+    return this.motion ? SIMMER : 0;
+  }
+
+  private draggingNode(): boolean {
+    return !!(this.gesture?.moved && this.gesture.node);
+  }
+
+  /**
+   * Reheat gently. Setting alpha straight to 0.3 makes every force 15× stronger in one
+   * tick; instead the alpha target eases up to `peak` over `up` ms and back down over
+   * HEAT_DOWN, so the layout warms and cools smoothly.
+   */
+  private heat(peak: number, up = HEAT_UP): void {
+    // Start from wherever the alpha target is now, so a reheat during a reheat doesn't dip.
+    this.pulse = { t0: performance.now(), up, down: HEAT_DOWN, peak, from: this.sim.alphaTarget() };
+    this.sim.restart();
+  }
+
+  private stepHeat(now: number): void {
+    const pulse = this.pulse;
+    if (!pulse || this.draggingNode()) return;
+    const smooth = (x: number): number => x * x * (3 - 2 * x);
+    const t = now - pulse.t0;
+    const base = this.baseTarget();
+    this.sim.alphaTarget(
+      t < pulse.up
+        ? pulse.from + (pulse.peak - pulse.from) * smooth(t / pulse.up)
+        : base + (pulse.peak - base) * (1 - smooth(Math.min(1, (t - pulse.up) / pulse.down))),
+    );
+    if (t > pulse.up + pulse.down) {
+      this.sim.alphaTarget(base);
+      this.pulse = null;
+    }
+  }
+
+  /** One step of the live simulation: extra ticks, the heat envelope, the view's fit, then draw. */
+  private onTick(): void {
+    const now = performance.now();
+    const dt = this.lastTickAt === 0 ? 16 : Math.min(100, now - this.lastTickAt);
+    this.lastTickAt = now;
+    this.stepHeat(now);
+    if (this.fading.size > 0) this.chargeForce.strength(this.chargeStrength);
+    const perFrame = this.motion
+      ? Math.min(TICKS_PER_FRAME, Math.max(1, Math.floor(TICK_BUDGET / Math.max(1, this.simNodes.size))))
+      : 1;
+    for (let i = 1; i < perFrame; i++) this.sim.tick();
+    this.stepAutoFit(dt);
+    this.draw();
   }
 
   // ── DOM ──────────────────────────────────────────────────────────────────
@@ -1090,13 +1349,17 @@ export class GraphCanvas {
       if (gesture.node && gesture.moved) {
         const node = gesture.node;
         if (node.data.kind === "map") {
-          // Hubs are always held; dragging just moves where.
-          this.mapAnchors.set(node.id, { x: node.fx ?? node.x ?? 0, y: node.fy ?? node.y ?? 0 });
+          // A hub is forced where the user put it, then let go: gravity, the edges and
+          // repulsion take over from there.
+          node.fx = null;
+          node.fy = null;
+          node.vx = 0;
+          node.vy = 0;
         } else {
           this.pinned.add(node.id);
           this.nodeEls.get(node.id)?.addClass("wf-gnode-pinned");
         }
-        this.sim.alphaTarget(0);
+        this.sim.alphaTarget(this.baseTarget());
       } else if (gesture.node && !cancelled) {
         this.activate(gesture.node);
       }
@@ -1136,9 +1399,11 @@ export class GraphCanvas {
     const menu = new Menu();
     menu.addItem((item) =>
       item
-        .setTitle("Copy /wayfinder command")
+        .setTitle(`Copy ${commandName(ticket?.type ?? null)} command`)
         .setIcon("copy")
-        .onClick(() => guarded(() => plugin.copyCommand(issue.html_url), "Copy anyway")),
+        .onClick(() =>
+          guarded(() => plugin.copyCommand(issue.html_url, ticket?.type ?? null), "Copy anyway"),
+        ),
     );
     menu.addItem((item) =>
       item
@@ -1150,7 +1415,7 @@ export class GraphCanvas {
           }, "Open anyway"),
         ),
     );
-    if (map && node.data.kind === "map" && map.total > 0 && map.resolved === map.total && this.options?.animate) {
+    if (map && node.data.kind === "map" && map.issue.state === "closed" && this.options?.animate) {
       menu.addItem((item) =>
         item
           .setTitle("Celebrate again")
@@ -1172,7 +1437,7 @@ export class GraphCanvas {
     menu.showAtMouseEvent(event);
   }
 
-  /** Release dragged tickets; map hubs stay anchored. */
+  /** Release dragged tickets. */
   private unpin(ids: string[]): void {
     for (const id of ids) {
       this.pinned.delete(id);
@@ -1182,7 +1447,7 @@ export class GraphCanvas {
       node.fx = null;
       node.fy = null;
     }
-    this.sim.alpha(0.4).restart();
+    this.heat(HEAT_RESHAPE);
   }
 }
 

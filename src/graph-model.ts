@@ -4,7 +4,8 @@
  *
  * Shape: each map is a hub. The map links to its root tickets (tickets with no
  * blocker inside the same map), and every in-map blocker links to the ticket
- * it blocks. Edges never cross maps or repos. Orphan tickets (not attached to
+ * it blocks. A spec's root implementation tickets hang off the spec instead
+ * of the hub (or off the hub, if the spec is filtered out of the view). Edges never cross maps or repos. Orphan tickets (not attached to
  * any map) become free-floating nodes, linked only to orphan blockers in the
  * same repo.
  */
@@ -26,7 +27,7 @@ export interface GraphLink {
   id: string;
   source: string;
   target: string;
-  /** "root" = map → root ticket; "block" = blocker → blocked ticket. */
+  /** "root" = map (or spec) → root ticket; "block" = blocker → blocked ticket. */
   kind: "root" | "block";
 }
 
@@ -114,9 +115,16 @@ function blockLinks(tickets: Ticket[]): GraphLink[] {
 function mapLinks(map: MapTree, mapId: string): GraphLink[] {
   const links = blockLinks(map.tickets);
   const hasInMapBlocker = new Set(links.map((link) => link.target));
+  const specs = new Set(
+    map.tickets.filter((ticket) => ticket.type === "spec").map((ticket) => ticket.issue.number),
+  );
   const rootLink = (ticket: Ticket): GraphLink => {
     const target = issueKey(ticket.repo, ticket.issue.number);
-    return { id: `${mapId}>${target}`, source: mapId, target, kind: "root" };
+    const source =
+      ticket.type === "impl" && ticket.parent !== null && specs.has(ticket.parent)
+        ? issueKey(ticket.repo, ticket.parent)
+        : mapId;
+    return { id: `${source}>${target}`, source, target, kind: "root" };
   };
   for (const ticket of map.tickets) {
     if (!hasInMapBlocker.has(issueKey(ticket.repo, ticket.issue.number))) {

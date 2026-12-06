@@ -4,7 +4,7 @@
  */
 
 import type { BlockerRef, DepEntry, RawIssue, Snapshot } from "./model";
-import { wayfinderType } from "./model";
+import { specNumbers, ticketTypeOf, wayfinderType } from "./model";
 
 export interface HttpResponse {
   status: number;
@@ -232,6 +232,31 @@ function responseMessage(json: unknown): string | undefined {
 }
 
 /**
+ * Record each parent's native sub-issues in `parents`. A parent whose lookup
+ * fails keeps the children it had in `prev`. Returns the number of failures.
+ */
+async function collectSubIssues(
+  gh: GitHubClient,
+  parentIssues: RawIssue[],
+  prev: Snapshot | null,
+  parents: Record<string, number>,
+): Promise<number> {
+  let failures = 0;
+  for (const parent of parentIssues) {
+    const children = await gh.subIssues(parent.number);
+    if (children === null) {
+      failures++;
+      for (const [child, prevParent] of Object.entries(prev?.parents ?? {})) {
+        if (prevParent === parent.number) parents[child] = prevParent;
+      }
+      continue;
+    }
+    for (const child of children) parents[String(child)] = parent.number;
+  }
+  return failures;
+}
+
+/**
  * Fetch a full snapshot. Dependency lookups are the expensive part (one
  * request per ticket), so entries are reused from `prev` when the issue's
  * updated_at hasn't moved — unless `full` forces a re-fetch of everything.
@@ -244,34 +269,34 @@ export async function fetchSnapshot(
 ): Promise<Snapshot> {
   const { issues, truncated } = await gh.listAllIssues();
   if (truncated) onWarning?.("Repo has more than 5000 issues — view may be incomplete");
-  const targets = issues.filter((i) => {
-    const t = wayfinderType(i.labels);
-    return t !== null && t !== "map";
-  });
-
   // Native sub-issues are the canonical parent relationship ("Part of #N" in
-  // the body is only a fallback). One request per map — always fresh.
+  // the body is only a fallback). One request per map, then one per spec found
+  // under a map (an unlabeled sub-issue) for its implementation tickets.
   const parents: Record<string, number> = {};
   const maps = issues.filter((i) => wayfinderType(i.labels) === "map");
-  let subIssueFailures = 0;
-  for (const map of maps) {
-    const children = await gh.subIssues(map.number);
-    if (children === null) {
-      subIssueFailures++;
-      for (const [child, parent] of Object.entries(prev?.parents ?? {})) {
-        if (parent === map.number) parents[child] = parent;
-      }
-      continue;
-    }
-    for (const child of children) {
-      parents[String(child)] = map.number;
-    }
-  }
-  if (subIssueFailures > 0) {
+  const mapFailures = await collectSubIssues(gh, maps, prev, parents);
+  const specs = specNumbers(issues, parents);
+  const specFailures = await collectSubIssues(
+    gh,
+    issues.filter((i) => specs.has(i.number)),
+    prev,
+    parents,
+  );
+  if (mapFailures > 0) {
     onWarning?.(
-      `Couldn't refresh sub-issues for ${subIssueFailures} map(s) — tree structure may be stale`,
+      `Couldn't refresh sub-issues for ${mapFailures} map(s) — tree structure may be stale`,
     );
   }
+  if (specFailures > 0) {
+    onWarning?.(
+      `Couldn't refresh sub-issues for ${specFailures} spec(s) — implementation tickets may be stale`,
+    );
+  }
+
+  const targets = issues.filter((i) => {
+    const t = ticketTypeOf(i, parents, specs);
+    return t !== null && t !== "map";
+  });
 
   const deps: Record<string, DepEntry> = {};
   const stale = targets.filter((i) => {

@@ -11,6 +11,8 @@ export interface ViewFilters {
   selectedMapKey: string | null;
   showCompletedMaps: boolean;
   incompleteTicketsOnly: boolean;
+  /** Closed maps to show even when completed maps are hidden (a just-closed map's send-off). */
+  keepMaps?: ReadonlySet<string>;
 }
 
 export interface ViewProjection {
@@ -19,7 +21,7 @@ export interface ViewProjection {
 }
 
 export interface ActionabilityGroup {
-  label: "Takeable" | "Claimed" | "Blocked" | "Resolved";
+  label: "Takeable" | "Claimed" | "Blocked" | "Specs" | "Resolved";
   tickets: Ticket[];
 }
 
@@ -32,7 +34,11 @@ export function parseViewMode(value: string | null): ViewMode | null {
 export function projectView(model: Model, filters: ViewFilters): ViewProjection {
   const eligibleMaps = filters.showCompletedMaps
     ? model.maps
-    : model.maps.filter((map) => map.issue.state === "open");
+    : model.maps.filter(
+        (map) =>
+          map.issue.state === "open" ||
+          (filters.keepMaps?.has(issueKey(map.repo, map.issue.number)) ?? false),
+      );
   const focusedMap = filters.selectedMapKey
     ? eligibleMaps.find(
         (map) => issueKey(map.repo, map.issue.number) === filters.selectedMapKey,
@@ -63,7 +69,10 @@ export function projectView(model: Model, filters: ViewFilters): ViewProjection 
   };
 }
 
-export function groupTicketsByActionability(tickets: Ticket[]): ActionabilityGroup[] {
+export function groupTicketsByActionability(all: Ticket[]): ActionabilityGroup[] {
+  // Open specs are containers, not work: they get their own group.
+  const openSpecs = all.filter((t) => t.type === "spec" && t.issue.state === "open");
+  const tickets = all.filter((t) => !(t.type === "spec" && t.issue.state === "open"));
   return [
     { label: "Takeable", tickets: tickets.filter((ticket) => ticket.frontier) },
     {
@@ -84,6 +93,7 @@ export function groupTicketsByActionability(tickets: Ticket[]): ActionabilityGro
           (ticket.openBlockers.length > 0 || ticket.unverified),
       ),
     },
+    { label: "Specs", tickets: openSpecs },
     { label: "Resolved", tickets: tickets.filter((ticket) => ticket.issue.state === "closed") },
   ];
 }

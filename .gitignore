@@ -3,3 +3,6 @@ main.js
 test/smoke.bundle.mjs
 .DS_Store
 deploy.env
+
+# Generated prototype pages (rebuild with the prototype build scripts)
+prototype/**/*.prototype.html

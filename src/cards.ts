@@ -1,7 +1,14 @@
 import { setIcon, type App } from "obsidian";
 import type WayfinderPlugin from "./main";
 import { TicketModal } from "./modal";
-import { blockerLabel, type MapTree, type RawIssue, type Ticket } from "./model";
+import {
+  blockerLabel,
+  commandName,
+  type MapTree,
+  type RawIssue,
+  type Ticket,
+  type TicketType,
+} from "./model";
 
 export interface TicketCardOptions {
   app: App;
@@ -54,7 +61,14 @@ export function renderTicketCard(
   main.createDiv({ cls: "wf-ticket-title", text: ticket.issue.title });
 
   let metaText: string;
-  if (closed) {
+  if (ticket.type === "spec") {
+    const impl = map.tickets.filter(
+      (t) => t.type === "impl" && t.parent === ticket.issue.number,
+    );
+    const done = impl.filter((t) => t.issue.state === "closed").length;
+    const progress = impl.length > 0 ? `${done}/${impl.length} tickets done` : "no tickets yet";
+    metaText = closed ? `✓ implemented · ${progress}` : `● spec · ${progress}`;
+  } else if (closed) {
     metaText = "✓ resolved";
   } else if (ticket.unverified) {
     metaText = "⚠ blockers unverified";
@@ -72,7 +86,15 @@ export function renderTicketCard(
   main.createDiv({ cls: "wf-meta", text: metaText });
 
   if (options.changed(ticket)) card.addClass("wf-changed");
-  addIconActions(card, ticket.repo, ticket.issue, options.plugin, undefined, ticket.frontier);
+  addIconActions(
+    card,
+    ticket.repo,
+    ticket.issue,
+    options.plugin,
+    undefined,
+    ticket.frontier,
+    ticket.type,
+  );
   options.makeInteractive(main, () => {
     if (options.selectionMode && ticket.frontier) {
       options.select(ticket);
@@ -95,6 +117,7 @@ export function addIconActions(
   plugin: WayfinderPlugin,
   onInfo?: () => void,
   claimCheck = false,
+  type: TicketType | null = null,
 ): void {
   const actions = card.createDiv({ cls: "wf-actions" });
   if (onInfo) {
@@ -119,12 +142,12 @@ export function addIconActions(
 
   const copy = actions.createEl("button", {
     cls: "wf-iconbtn",
-    attr: { "aria-label": "Copy /wayfinder command" },
+    attr: { "aria-label": `Copy ${commandName(type)} command` },
   });
   setIcon(copy, "copy");
   copy.addEventListener("click", (event) => {
     event.stopPropagation();
-    void guarded(() => plugin.copyCommand(issue.html_url), "Copy anyway");
+    void guarded(() => plugin.copyCommand(issue.html_url, type), "Copy anyway");
   });
 
   const open = actions.createEl("a", {

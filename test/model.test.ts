@@ -3,6 +3,8 @@ import test from "node:test";
 import {
   buildModel,
   blockerLabel,
+  commandFor,
+  commandName,
   hasConflictingLabels,
   issueKey,
   mergeModels,
@@ -175,6 +177,8 @@ test("buildModel reports exact tallies and overall issue counts", () => {
     { type: "research", tally: { open: 1, total: 2 } },
     { type: "prototype", tally: { open: 3, total: 3 } },
     { type: "task", tally: { open: 5, total: 5 } },
+    { type: "spec", tally: { open: 0, total: 0 } },
+    { type: "impl", tally: { open: 0, total: 0 } },
   ]);
   assert.equal(model.totalIssues, 17);
   assert.equal(model.totalOpen, 14);
@@ -239,11 +243,92 @@ test("mergeModels sums tallies and orders maps and orphans across repositories",
     { type: "research", tally: { open: 1, total: 2 } },
     { type: "prototype", tally: { open: 3, total: 3 } },
     { type: "task", tally: { open: 6, total: 6 } },
+    { type: "spec", tally: { open: 0, total: 0 } },
+    { type: "impl", tally: { open: 0, total: 0 } },
   ]);
   assert.equal(merged.totalIssues, 20);
   assert.equal(merged.totalOpen, 16);
   assert.equal(merged.fetchedAt, 123);
   assert.equal(mergeModels([]).fetchedAt, 0);
+});
+
+function specSnapshot(): Snapshot {
+  return {
+    schemaVersion: 2,
+    repo: "owner/repo",
+    fetchedAt: 1,
+    issues: [
+      issue(1, ["wayfinder:map"]),
+      issue(2, ["wayfinder:grilling"], { state: "closed" }),
+      issue(10, ["ready-for-agent"]),
+      issue(11, ["ready-for-agent"]),
+      issue(12, ["ready-for-agent"]),
+      issue(13, ["wayfinder:task"], { state: "closed" }),
+      issue(50, []),
+      issue(60, []),
+    ],
+    deps: {
+      "2": { updatedAt: "", blockedBy: [] },
+      "10": { updatedAt: "", blockedBy: [] },
+      "11": { updatedAt: "", blockedBy: [] },
+      "12": { updatedAt: "", blockedBy: [{ number: 11 }] },
+      "13": { updatedAt: "", blockedBy: [] },
+    },
+    // 10 is an unlabeled sub-issue of map 1 (a spec); 11-13 are its tickets;
+    // 60 hangs under a ticket, not a spec, and 50 has no parent at all.
+    parents: { "2": 1, "10": 1, "11": 10, "12": 10, "13": 10, "60": 11 },
+  };
+}
+
+test("an unlabeled sub-issue of a map is a spec; its sub-issues are impl tickets", () => {
+  const model = buildModel(specSnapshot());
+  const map = model.maps[0];
+  const types = new Map(map.tickets.map((t) => [t.issue.number, t.type]));
+
+  assert.deepEqual(
+    [...types.entries()],
+    [[2, "grilling"], [10, "spec"], [11, "impl"], [12, "impl"], [13, "impl"]],
+  );
+  assert.deepEqual(model.orphans, []);
+  assert.equal(map.tickets.find((t) => t.issue.number === 11)?.parent, 10);
+});
+
+test("a spec is never on the frontier; its unblocked impl tickets are", () => {
+  const map = buildModel(specSnapshot()).maps[0];
+  const frontier = map.tickets.filter((t) => t.frontier).map((t) => t.issue.number);
+
+  assert.deepEqual(frontier, [11]);
+  assert.equal(map.tickets.find((t) => t.issue.number === 11)?.mode, "AFK");
+});
+
+test("impl tickets are laid out below their spec, then by their blockers", () => {
+  const map = buildModel(specSnapshot()).maps[0];
+  const layers = map.layers.map((layer) => layer.map((t) => t.issue.number));
+
+  assert.deepEqual(layers, [[2, 10], [11, 13], [12]]);
+});
+
+test("map progress and tallies count specs and impl tickets", () => {
+  const model = buildModel(specSnapshot());
+
+  assert.equal(model.maps[0].total, 5);
+  assert.equal(model.maps[0].resolved, 2);
+  assert.deepEqual(
+    model.tallies.filter(({ type }) => type === "spec" || type === "impl"),
+    [
+      { type: "spec", tally: { open: 1, total: 1 } },
+      { type: "impl", tally: { open: 2, total: 3 } },
+    ],
+  );
+});
+
+test("commandFor picks the implement commands for specs and impl tickets", () => {
+  const url = "https://github.test/issues/9";
+  assert.equal(commandFor("spec", url, "/wayfinder {url}"), `/implement-spec ${url}`);
+  assert.equal(commandFor("impl", url, "/wayfinder {url}"), `/implement ${url}`);
+  assert.equal(commandFor("task", url, "/wayfinder {url} go"), `/wayfinder ${url} go`);
+  assert.equal(commandName("spec"), "/implement-spec");
+  assert.equal(commandName(null), "/wayfinder");
 });
 
 function syntheticSnapshot(): Snapshot {

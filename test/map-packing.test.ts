@@ -51,3 +51,28 @@ test("new maps pack around fixed ones without moving them or overlapping", () =>
   const spots = packCircles(fixed, [{ id: "n1", r: 100 }, { id: "n2", r: 70 }], GAP);
   assertNoOverlap([...fixed, ...circles(spots, { n1: 100, n2: 70 })]);
 });
+
+test("given a view's aspect, the arrangement grows into that shape", () => {
+  const items = Array.from({ length: 9 }, (_, i) => ({ id: `m${i}`, r: 100 + ((i * 53) % 90) }));
+  const radii = Object.fromEntries(items.map((item) => [item.id, item.r]));
+  const shape = (aspect?: number): number => {
+    const all = circles(packCircles([], items, GAP, aspect), radii);
+    assertNoOverlap(all);
+    const w = Math.max(...all.map((c) => c.x + c.r)) - Math.min(...all.map((c) => c.x - c.r));
+    const h = Math.max(...all.map((c) => c.y + c.r)) - Math.min(...all.map((c) => c.y - c.r));
+    return w / h;
+  };
+  const round = shape();
+  const wide = shape(2);
+  assert.ok(wide > round, `wide view packs wider (${wide.toFixed(2)} vs ${round.toFixed(2)})`);
+  assert.ok(Math.abs(wide - 2) < Math.abs(round - 2), "and closer to the view's shape");
+});
+
+test("a wide view does not line a few big maps up in a row", () => {
+  const items = [450, 400, 350, 300].map((r, i) => ({ id: `m${i}`, r }));
+  const radii = Object.fromEntries(items.map((item) => [item.id, item.r]));
+  const all = circles(packCircles([], items, GAP, 2), radii);
+  assertNoOverlap(all);
+  const h = Math.max(...all.map((c) => c.y + c.r)) - Math.min(...all.map((c) => c.y - c.r));
+  assert.ok(h > 2 * 450 + 100, "more than one row");
+});

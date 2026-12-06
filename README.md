@@ -5,7 +5,7 @@
 > MIT-licensed. It adds a force-directed **Dependency graph** mode (default on desktop). Each map
 > is a hub, its tickets are colour-coded circles, and dashed links mean the blocker is still open.
 > Hover shows the ticket summary, click opens the detail modal, and right-click gives
-> copy/open/unpin. Drag a node to pin it, drag the background to pan, and scroll to zoom.
+> copy/open/unpin. Maps gather toward each other and the middle of the view; drag a ticket to pin it, or drag a map to push it somewhere and let it settle back. Drag the background to pan (this pauses the auto-fit) and scroll to zoom.
 > Hybrid mode is the graph plus the actionability list. Deploy with `npm run deploy`, which
 > installs into `<vault>/.obsidian/plugins/wayfinder-maps-custom`. `upstream` tracks the original
 > repo; fork work lives on the `custom` branch.

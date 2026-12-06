@@ -10,9 +10,16 @@
  *    ready-for-agent / ready-for-human triage labels).
  *  - Blocking uses GitHub's native issue dependencies. The frontier is the
  *    open, unblocked, unassigned tickets.
+ *  - A spec (from /to-spec) is an unlabeled native sub-issue of a map; its own
+ *    native sub-issues are implementation tickets (from /to-tickets). Both
+ *    types come from that structure, not from labels. A spec is a container,
+ *    never on the frontier; implementation tickets follow the normal rules.
  */
 
-export type TicketType = "grilling" | "research" | "prototype" | "task";
+/** Ticket types read from `wayfinder:*` labels. */
+export type LabelType = "grilling" | "research" | "prototype" | "task";
+/** Every ticket type, including the structural spec/impl types. */
+export type TicketType = LabelType | "spec" | "impl";
 export type Mode = "AFK" | "HITL" | "either";
 
 export interface RawIssue {
@@ -45,7 +52,10 @@ export interface Snapshot {
   lastFullSync?: number;
   issues: RawIssue[];
   deps: Record<string, DepEntry>;
-  /** child issue number -> map issue number, from GitHub native sub-issues */
+  /**
+   * child issue number -> parent issue number, from GitHub native sub-issues:
+   * map -> its tickets and specs, spec -> its implementation tickets.
+   */
   parents: Record<string, number>;
 }
 
@@ -54,6 +64,7 @@ export interface Ticket {
   issue: RawIssue;
   type: TicketType;
   mode: Mode;
+  /** Owning map, or for an implementation ticket its spec. */
   parent: number | null;
   blockers: BlockerRef[];
   blockedBy: number[];
@@ -87,8 +98,8 @@ export interface Model {
   fetchedAt: number;
 }
 
-const TYPES: TicketType[] = ["grilling", "research", "prototype", "task"];
-const TYPE_PRECEDENCE: ("map" | TicketType)[] = [
+const TYPES: TicketType[] = ["grilling", "research", "prototype", "task", "spec", "impl"];
+const TYPE_PRECEDENCE: ("map" | LabelType)[] = [
   "map",
   "grilling",
   "research",
@@ -96,7 +107,7 @@ const TYPE_PRECEDENCE: ("map" | TicketType)[] = [
   "task",
 ];
 
-export function wayfinderType(labels: string[]): "map" | TicketType | null {
+export function wayfinderType(labels: string[]): "map" | LabelType | null {
   return (
     TYPE_PRECEDENCE.find((type) => labels.includes(`wayfinder:${type}`)) ?? null
   );
@@ -125,6 +136,56 @@ export function modeOf(type: TicketType, labels: string[]): Mode {
   return "either";
 }
 
+/**
+ * Specs: unlabeled issues whose native parent is a map. (A spec labeled with a
+ * wayfinder type would just be that type.)
+ */
+export function specNumbers(issues: RawIssue[], parents: Record<string, number>): Set<number> {
+  const maps = new Set(
+    issues.filter((i) => wayfinderType(i.labels) === "map").map((i) => i.number),
+  );
+  const specs = new Set<number>();
+  for (const issue of issues) {
+    const parent = parents[String(issue.number)];
+    if (wayfinderType(issue.labels) === null && parent !== undefined && maps.has(parent)) {
+      specs.add(issue.number);
+    }
+  }
+  return specs;
+}
+
+/**
+ * The ticket type of an issue, or null if it is not part of any tree. A native
+ * sub-issue of a spec is an implementation ticket whatever its labels; a map
+ * stays a map.
+ */
+export function ticketTypeOf(
+  issue: RawIssue,
+  parents: Record<string, number>,
+  specs: Set<number>,
+): "map" | TicketType | null {
+  const labelType = wayfinderType(issue.labels);
+  if (labelType === "map") return "map";
+  const parent = parents[String(issue.number)];
+  if (parent !== undefined && specs.has(parent)) return "impl";
+  if (specs.has(issue.number)) return "spec";
+  return labelType;
+}
+
+/** The slash command a ticket's copy action uses, for labels. */
+export function commandName(type: TicketType | null): string {
+  if (type === "spec") return "/implement-spec";
+  if (type === "impl") return "/implement";
+  return "/wayfinder";
+}
+
+/** The command a ticket's copy action puts on the clipboard. */
+export function commandFor(type: TicketType, url: string, template: string): string {
+  if (type === "spec") return `/implement-spec ${url}`;
+  if (type === "impl") return `/implement ${url}`;
+  return template.replace("{url}", url);
+}
+
 export function blockerLabel(blocker: BlockerRef): string {
   return `${blocker.repo ? `${blocker.repo}#` : "#"}${blocker.number}`;
 }
@@ -147,10 +208,12 @@ export function buildModel(snap: Snapshot): Model {
   const byNumber = new Map(snap.issues.map((i) => [i.number, i]));
   const mapIssues = snap.issues.filter((i) => wayfinderType(i.labels) === "map");
   const mapNumbers = new Set(mapIssues.map((i) => i.number));
+  const parents = snap.parents ?? {};
+  const specs = specNumbers(snap.issues, parents);
 
   const tickets: Ticket[] = [];
   for (const issue of snap.issues) {
-    const type = wayfinderType(issue.labels);
+    const type = ticketTypeOf(issue, parents, specs);
     if (!type || type === "map") continue;
     const dep = snap.deps[String(issue.number)];
     const blockers = dep?.blockedBy ?? [];
@@ -166,12 +229,13 @@ export function buildModel(snap: Snapshot): Model {
       issue,
       type,
       mode: hasConflictingLabels(issue.labels) ? "HITL" : modeOf(type, issue.labels),
-      parent: snap.parents?.[String(issue.number)] ?? parentOf(issue.body),
+      parent: parents[String(issue.number)] ?? parentOf(issue.body),
       blockers,
       blockedBy,
       openBlockers,
       unverified,
       frontier:
+        type !== "spec" &&
         !unverified &&
         issue.state === "open" &&
         openBlockers.length === 0 &&
@@ -184,9 +248,11 @@ export function buildModel(snap: Snapshot): Model {
   const byMap = new Map<number, Ticket[]>();
   const orphans: Ticket[] = [];
   for (const t of tickets) {
-    if (t.parent !== null && mapNumbers.has(t.parent)) {
-      let arr = byMap.get(t.parent);
-      if (!arr) byMap.set(t.parent, (arr = []));
+    // An implementation ticket belongs to its spec's map.
+    const owner = t.type === "impl" && t.parent !== null ? (parents[String(t.parent)] ?? null) : t.parent;
+    if (owner !== null && mapNumbers.has(owner)) {
+      let arr = byMap.get(owner);
+      if (!arr) byMap.set(owner, (arr = []));
       arr.push(t);
     } else {
       orphans.push(t);
@@ -223,7 +289,7 @@ export function buildModel(snap: Snapshot): Model {
   let totalOpen = 0;
   for (const issue of snap.issues) {
     if (issue.state === "open") totalOpen++;
-    const type = wayfinderType(issue.labels);
+    const type = ticketTypeOf(issue, parents, specs);
     if (!type) continue;
     const tally = tallyMap.get(type)!;
     tally.total++;
@@ -250,7 +316,7 @@ function compareModelEntries(
 
 export function mergeModels(models: Model[]): Model {
   const tallyMap = new Map<"map" | TicketType, Tally>(
-    TYPE_PRECEDENCE.map((type) => [type, { open: 0, total: 0 }]),
+    ["map" as const, ...TYPES].map((type) => [type, { open: 0, total: 0 }]),
   );
   for (const model of models) {
     for (const { type, tally } of model.tallies) {
@@ -301,6 +367,16 @@ function assignDownstreamImpact(tickets: Ticket[]): void {
   }
 }
 
+/**
+ * What a ticket is laid out after: its blockers, and for an implementation
+ * ticket also its spec, so the spec's tickets hang below it.
+ */
+function layerPreds(ticket: Ticket): number[] {
+  return ticket.type === "impl" && ticket.parent !== null
+    ? [...ticket.blockedBy, ticket.parent]
+    : ticket.blockedBy;
+}
+
 /** Longest-path layering over in-map blocking edges; cycles share one layer. */
 function assignLayers(tickets: Ticket[]): void {
   const inMap = new Map(tickets.map((t) => [t.issue.number, t]));
@@ -319,7 +395,7 @@ function assignLayers(tickets: Ticket[]): void {
     stack.push(number);
     onStack.add(number);
 
-    for (const blocker of inMap.get(number)!.blockedBy) {
+    for (const blocker of layerPreds(inMap.get(number)!)) {
       if (!inMap.has(blocker)) continue;
       if (!indices.has(blocker)) {
         visit(blocker);
@@ -350,7 +426,7 @@ function assignLayers(tickets: Ticket[]): void {
     if (cached !== undefined) return cached;
     let layer = 0;
     for (const number of components[component]) {
-      for (const blocker of inMap.get(number)!.blockedBy) {
+      for (const blocker of layerPreds(inMap.get(number)!)) {
         const blockerComponent = componentOf.get(blocker);
         if (blockerComponent !== undefined && blockerComponent !== component) {
           layer = Math.max(layer, layerOf(blockerComponent) + 1);
@@ -372,7 +448,7 @@ function orderWithinLayers(layers: Ticket[][]): void {
     const layer = layers[l];
     if (!layer) continue;
     const key = (t: Ticket): number => {
-      const ps = t.blockedBy.map((b) => pos.get(b)).filter((p): p is number => p !== undefined);
+      const ps = layerPreds(t).map((b) => pos.get(b)).filter((p): p is number => p !== undefined);
       return ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : t.issue.number;
     };
     layer.sort((a, b) => key(a) - key(b) || a.issue.number - b.issue.number);

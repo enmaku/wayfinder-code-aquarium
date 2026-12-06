@@ -79,26 +79,23 @@ export function blastPlan(tickets: number): BlastPlan {
   return { magnitude: s, waves, shake };
 }
 
-export interface MapProgress {
-  resolved: number;
-  total: number;
-}
+/** Whether each map issue is closed, keyed by map id. */
+export type MapClosedStates = ReadonlyMap<string, boolean>;
 
 /**
- * Maps whose last ticket was resolved since `previous`. A map must have been on
- * the canvas before (one that first appears already complete isn't news), and
- * `previous` null means there is nothing to compare against yet.
+ * Maps whose issue was closed since `previous`: a map is complete when its map
+ * issue closes, not when its last ticket does. A map must have been seen open
+ * before (one that first appears already closed isn't news), and `previous`
+ * null means there is nothing to compare against yet.
  */
 export function newlyCompleted(
-  previous: ReadonlyMap<string, MapProgress> | null,
-  current: ReadonlyMap<string, MapProgress>,
+  previous: MapClosedStates | null,
+  current: MapClosedStates,
 ): string[] {
   if (!previous) return [];
   const done: string[] = [];
-  for (const [id, now] of current) {
-    const before = previous.get(id);
-    if (!before) continue;
-    if (now.total > 0 && now.resolved === now.total && before.resolved < before.total) done.push(id);
+  for (const [id, closed] of current) {
+    if (closed && previous.get(id) === false) done.push(id);
   }
   return done;
 }
@@ -169,16 +166,28 @@ export class Celebrations<N extends FxNode> {
     this.offset = amp ? [(Math.random() - 0.5) * 2 * amp, (Math.random() - 0.5) * 2 * amp] : [0, 0];
   }
 
-  /** Play the celebration for the map whose hub is `mapId`, after `delay` ms. */
-  celebrate(mapId: string, delay = 0): void {
+  /**
+   * Play the celebration for the map whose hub is `mapId`, after `delay` ms.
+   * `done` runs once the visible effect is over (the shockwaves have passed; the
+   * layout may still be settling home), or straight away if the map isn't on
+   * the canvas. It doesn't run if stop() cancels the celebration.
+   */
+  celebrate(mapId: string, delay = 0, done?: () => void): void {
     if (delay > 0) {
-      this.later(delay, () => this.celebrate(mapId));
+      this.later(delay, () => this.celebrate(mapId, 0, done));
       return;
     }
     const parts = this.parts(mapId);
-    if (!parts) return;
+    if (!parts) {
+      done?.();
+      return;
+    }
     const { tickets, maxLayer } = parts;
     const plan = blastPlan(tickets.length);
+    if (done) {
+      const wavesEnd = Math.max(...plan.waves.map(({ delay, wave }) => delay + wave.ms));
+      this.later((maxLayer + 1) * CASCADE_STEP + wavesEnd, done);
+    }
     for (const node of tickets) {
       const layer = node.data.ticket?.layer ?? 0;
       this.later((maxLayer - layer) * CASCADE_STEP, () => {

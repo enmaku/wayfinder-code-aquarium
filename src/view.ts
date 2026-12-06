@@ -7,6 +7,8 @@ import type { TakeableVerification } from "./main";
 import { TicketModal } from "./modal";
 import {
   buildModel,
+  commandFor,
+  commandName,
   issueKey,
   mergeModels,
   type MapTree,
@@ -16,6 +18,7 @@ import {
 } from "./model";
 import { renderToolbar, type MapChoice, type ToolbarControls } from "./toolbar";
 import { GraphCanvas } from "./graph";
+import { newlyCompleted } from "./graph-celebration";
 import { drawAllEdges, renderTree } from "./tree";
 import { isGraphMode, parseViewMode, projectView, type ViewMode } from "./view-state";
 
@@ -30,6 +33,8 @@ const SHOW_COMPLETED_MAPS_KEY = "wayfinder-show-completed-maps";
 const INCOMPLETE_TICKETS_ONLY_KEY = "wayfinder-incomplete-tickets-only";
 /** One-time switch of existing desktop installs to the graph view. */
 const GRAPH_DEFAULT_KEY = "wayfinder-graph-default-applied";
+/** Longest a just-closed map stays on a graph that hides completed maps, if its celebration never ends. */
+const LINGER_MAX_MS = 20_000;
 const ZOOM_MIN = 0.5;
 const ZOOM_MAX = 2;
 
@@ -125,6 +130,16 @@ export class WayfinderView extends ItemView {
   private prevFrontier: Set<string> | null = null;
   /** The render in progress brings in newly synced data (not a filter or mode change). */
   private renderingSync = false;
+  /** Whether each map issue was closed at the previous render — spots maps that just closed. */
+  private prevMapClosed: Map<string, boolean> | null = null;
+  /**
+   * Just-closed maps kept on the graph while completed maps are hidden, so their
+   * celebration plays before they fade out; each holds a fallback timer that
+   * drops it if the celebration never reports back.
+   */
+  private lingeringMaps = new Map<string, number>();
+  /** The render in progress drops a faded-out map: ease the graph's re-fit. */
+  private renderingFade = false;
 
   async onOpen(): Promise<void> {
     if (!Platform.isMobile && window.localStorage.getItem(GRAPH_DEFAULT_KEY) === null) {
@@ -202,6 +217,8 @@ export class WayfinderView extends ItemView {
 
   async onClose(): Promise<void> {
     if (this.pollTimer !== null) window.clearInterval(this.pollTimer);
+    for (const timer of this.lingeringMaps.values()) window.clearTimeout(timer);
+    this.lingeringMaps.clear();
     window.cancelAnimationFrame(this.edgeRaf);
     this.hoverCards.clear();
     this.resizeObserver?.disconnect();
@@ -429,10 +446,12 @@ export class WayfinderView extends ItemView {
     }
 
     const model = this.shownModel();
+    this.trackClosedMaps(model, graphMode);
     const requestedMapKey = this.selectedMapKey;
     const projection = projectView(model, {
       selectedMapKey: requestedMapKey,
       showCompletedMaps: this.showCompletedMaps,
+      keepMaps: new Set(this.lingeringMaps.keys()),
       // The graph always shows resolved tickets: they are the hubs' inner ring.
       incompleteTicketsOnly: graphMode ? false : this.incompleteTicketsOnly,
     });
@@ -575,7 +594,52 @@ export class WayfinderView extends ItemView {
         ticket.issue.assignees.length > 0 &&
         (this.prevFrontier?.has(issueKey(ticket.repo, ticket.issue.number)) ?? false),
       select: (ticket) => this.toggleTicketSelection(ticket),
+      celebrated: (mapId) => this.onMapCelebrated(mapId),
+      smoothFit: this.renderingFade,
     });
+  }
+
+  /**
+   * Note which maps closed since the last render. With completed maps hidden, a
+   * just-closed map would vanish before the graph could celebrate it, so it is
+   * kept until the celebration has played and it has faded out.
+   */
+  private trackClosedMaps(model: Model, graphMode: boolean): void {
+    const closed = new Map(
+      model.maps.map((map) => [issueKey(map.repo, map.issue.number), map.issue.state === "closed"]),
+    );
+    const celebrating =
+      graphMode &&
+      !this.showCompletedMaps &&
+      this.graphAnimate &&
+      !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (celebrating) {
+      for (const key of newlyCompleted(this.prevMapClosed, closed)) {
+        if (this.lingeringMaps.has(key)) continue;
+        const fallback = window.setTimeout(() => this.dropLingeringMap(key), LINGER_MAX_MS);
+        this.lingeringMaps.set(key, fallback);
+      }
+    }
+    this.prevMapClosed = closed;
+  }
+
+  /** A celebration finished: fade a lingering map out, then drop it. */
+  private onMapCelebrated(key: string): void {
+    if (!this.lingeringMaps.has(key)) return;
+    this.graph.fadeOutMap(key, () => this.dropLingeringMap(key));
+  }
+
+  private dropLingeringMap(key: string): void {
+    const fallback = this.lingeringMaps.get(key);
+    if (fallback === undefined) return;
+    window.clearTimeout(fallback);
+    this.lingeringMaps.delete(key);
+    this.renderingFade = true;
+    try {
+      this.render();
+    } finally {
+      this.renderingFade = false;
+    }
   }
 
   /** True when this issue is new or changed since the previous render. */
@@ -730,7 +794,7 @@ export class WayfinderView extends ItemView {
         selected,
         [commands, checklist],
         (ticket) =>
-          this.plugin.settings.copyTemplate.replace("{url}", ticket.issue.html_url),
+          commandFor(ticket.type, ticket.issue.html_url, this.plugin.settings.copyTemplate),
       );
     });
 
@@ -741,7 +805,7 @@ export class WayfinderView extends ItemView {
         selected,
         [commands, checklist],
         (ticket) =>
-          `- [ ] /wayfinder ${ticket.issue.html_url} — #${ticket.issue.number} ${ticket.issue.title} (${ticket.type}, ${ticket.mode})`,
+          `- [ ] ${commandName(ticket.type)} ${ticket.issue.html_url} — #${ticket.issue.number} ${ticket.issue.title} (${ticket.type}, ${ticket.mode})`,
       );
     });
 

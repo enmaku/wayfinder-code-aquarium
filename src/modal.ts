@@ -1,6 +1,6 @@
 import { App, Component, MarkdownRenderer, Modal } from "obsidian";
 import type WayfinderPlugin from "./main";
-import { blockerLabel, descriptionOf, type MapTree, type Ticket } from "./model";
+import { blockerLabel, commandName, descriptionOf, type MapTree, type Ticket } from "./model";
 
 /** Detail card for a ticket or map: description, blockers, progress, comments. */
 export class TicketModal extends Modal {
@@ -40,9 +40,13 @@ export class TicketModal extends Modal {
     head.createDiv({ cls: "wf-modal-title", text: issue.title });
 
     const actions = contentEl.createDiv({ cls: "wf-modal-actions" });
-    const copyBtn = actions.createEl("button", { text: "Copy /wayfinder command", cls: "mod-cta" });
+    const type = this.ticket?.type ?? null;
+    const copyBtn = actions.createEl("button", {
+      text: `Copy ${commandName(type)} command`,
+      cls: "mod-cta",
+    });
     copyBtn.addEventListener("click", () => {
-      const action = (): void => this.plugin.copyCommand(issue.html_url);
+      const action = (): void => this.plugin.copyCommand(issue.html_url, type);
       if (this.ticket?.frontier) void this.plugin.guardedAction(repo, issue.number, action);
       else action();
     });

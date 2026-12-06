@@ -389,6 +389,68 @@ test("fetchSnapshot warns on one failed map and preserves only that map's previo
   ]);
 });
 
+test("fetchSnapshot follows specs under maps to their impl tickets and checks their blockers", async () => {
+  const depLookups: number[] = [];
+  const snap = await fetchSnapshot(
+    client(async (url) => {
+      if (url.includes("/issues?")) {
+        return response(200, [
+          rawIssue(7, ["wayfinder:map"]),
+          rawIssue(8, ["ready-for-agent"]),
+          rawIssue(9),
+          rawIssue(20, ["ready-for-agent"]),
+          rawIssue(21, []),
+          rawIssue(30, []),
+        ]);
+      }
+      if (url.includes("/issues/7/sub_issues")) return response(200, [{ number: 8 }, { number: 9 }]);
+      if (url.includes("/issues/8/sub_issues")) return response(200, [{ number: 20 }, { number: 21 }]);
+      const dep = url.match(/issues\/(\d+)\/dependencies\/blocked_by/);
+      if (dep) {
+        depLookups.push(Number(dep[1]));
+        return response(200, []);
+      }
+      throw new Error(`Unexpected request: ${url}`);
+    }),
+    null,
+    false,
+  );
+
+  assert.deepEqual(snap.parents, { "8": 7, "9": 7, "20": 8, "21": 8 });
+  assert.deepEqual(depLookups.sort((a, b) => a - b), [8, 9, 20, 21]);
+});
+
+test("fetchSnapshot keeps a spec's previous impl tickets when its sub-issue lookup fails", async () => {
+  const prev: Snapshot = {
+    schemaVersion: 2,
+    repo: "owner/repo",
+    fetchedAt: 10,
+    issues: [],
+    deps: {},
+    parents: { "8": 7, "20": 8 },
+  };
+  const warnings: string[] = [];
+  const snap = await fetchSnapshot(
+    client(async (url) => {
+      if (url.includes("/issues?")) {
+        return response(200, [rawIssue(7, ["wayfinder:map"]), rawIssue(8, []), rawIssue(20, [])]);
+      }
+      if (url.includes("/issues/7/sub_issues")) return response(200, [{ number: 8 }]);
+      if (url.includes("/issues/8/sub_issues")) return response(500, []);
+      if (url.includes("/dependencies/blocked_by")) return response(200, []);
+      throw new Error(`Unexpected request: ${url}`);
+    }),
+    prev,
+    false,
+    (message) => warnings.push(message),
+  );
+
+  assert.deepEqual(snap.parents, { "8": 7, "20": 8 });
+  assert.deepEqual(warnings, [
+    "Couldn't refresh sub-issues for 1 spec(s) — implementation tickets may be stale",
+  ]);
+});
+
 test("fetchSnapshot replaces lastFullSync when a full refresh is requested", async () => {
   const prev: Snapshot = {
     schemaVersion: 2,

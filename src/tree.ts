@@ -42,14 +42,18 @@ function drawEdges(tree: HTMLElement, snapshot: Snapshot | null): void {
   }
 
   for (const [number, card] of cards) {
-    const dependency = snapshot.deps[String(number)];
-    if (!dependency) continue;
-    for (const blocker of dependency.blockedBy) {
+    let drawn = false;
+    for (const blocker of snapshot.deps[String(number)]?.blockedBy ?? []) {
       if (blocker.repo) continue;
       const from = cards.get(blocker.number);
       if (!from) continue;
       drawEdge(svg, treeRect, from, card);
+      drawn = true;
     }
+    // An implementation ticket with no blocker in view hangs off its spec
+    // (maps are not cards, so a parent card here is always a spec).
+    const parent = cards.get(snapshot.parents?.[String(number)] ?? -1);
+    if (!drawn && parent && card.hasClass("wf-t-impl")) drawEdge(svg, treeRect, parent, card);
   }
 }
 

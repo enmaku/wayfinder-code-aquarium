@@ -6,7 +6,12 @@
  * first, each touching one or two already placed and as close to the middle of
  * the arrangement as it can get without overlapping anything: a compact cluster
  * where a big map takes a big share and a small one tucks into a gap. Circles
- * already on screen (anchored maps) stay where they are and are packed around.
+ * already on screen stay where they are and are packed around.
+ *
+ * Given the aspect ratio of the view (width / height), a spot is instead chosen to
+ * keep the whole arrangement easiest to fit in that view, so the cluster grows into
+ * the view's shape. (Measuring each spot's distance in a stretched space looks
+ * simpler but lines big circles up in a row.)
  */
 
 export interface Circle {
@@ -23,22 +28,31 @@ export interface PackItem {
 /**
  * Centres for `items`, packed around `fixed` circles (which do not move) with
  * at least `gap` between any two circles. With nothing fixed, the first (largest)
- * circle goes at the origin.
+ * circle goes at the origin. `aspect` is the view's width / height (see above).
  */
-export function packCircles(fixed: Circle[], items: PackItem[], gap: number): Map<string, { x: number; y: number }> {
+export function packCircles(
+  fixed: Circle[],
+  items: PackItem[],
+  gap: number,
+  aspect?: number,
+): Map<string, { x: number; y: number }> {
   const placed: Circle[] = fixed.map((c) => ({ ...c }));
   const out = new Map<string, { x: number; y: number }>();
   const order = [...items].sort((a, b) => b.r - a.r || (a.id < b.id ? -1 : 1));
   for (const item of order) {
-    const pos = placed.length === 0 ? { x: 0, y: 0 } : bestSpot(placed, item.r, gap);
+    const pos = placed.length === 0 ? { x: 0, y: 0 } : bestSpot(placed, item.r, gap, aspect);
     placed.push({ ...pos, r: item.r });
     out.set(item.id, pos);
   }
   return out;
 }
 
-/** The free spot for a circle of radius `r` closest to the area-weighted centre of `placed`. */
-function bestSpot(placed: Circle[], r: number, gap: number): { x: number; y: number } {
+/**
+ * The free spot for a circle of radius `r` closest to the area-weighted centre of
+ * `placed` or, given a view `aspect`, the one that leaves everything easiest to fit
+ * in that view (ties going to the nearer spot).
+ */
+function bestSpot(placed: Circle[], r: number, gap: number, aspect?: number): { x: number; y: number } {
   let weight = 0;
   let cx = 0;
   let cy = 0;
@@ -78,14 +92,32 @@ function bestSpot(placed: Circle[], r: number, gap: number): { x: number; y: num
     }
   }
 
+  // Extent of what is placed, for the view-fit cost.
+  let left = Infinity;
+  let right = -Infinity;
+  let top = Infinity;
+  let bottom = -Infinity;
+  for (const c of placed) {
+    left = Math.min(left, c.x - c.r);
+    right = Math.max(right, c.x + c.r);
+    top = Math.min(top, c.y - c.r);
+    bottom = Math.max(bottom, c.y + c.r);
+  }
+
   let best: { x: number; y: number } | null = null;
-  let bestDist = Infinity;
+  let bestCost = Infinity;
   for (const p of candidates) {
     const free = placed.every((c) => Math.hypot(p.x - c.x, p.y - c.y) >= c.r + r + gap - 1e-6);
     if (!free) continue;
     const dist = Math.hypot(p.x - cx, p.y - cy);
-    if (dist < bestDist) {
-      bestDist = dist;
+    // With an aspect: the zoom-out needed to fit the arrangement, then distance as a tie-break.
+    const cost =
+      aspect === undefined
+        ? dist
+        : Math.max((Math.max(right, p.x + r) - Math.min(left, p.x - r)) / aspect, Math.max(bottom, p.y + r) - Math.min(top, p.y - r)) +
+          0.05 * dist;
+    if (cost < bestCost) {
+      bestCost = cost;
       best = p;
     }
   }
