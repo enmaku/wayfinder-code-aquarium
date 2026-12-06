@@ -1,7 +1,7 @@
 import { ItemView, Platform, WorkspaceLeaf } from "obsidian";
 import { type TicketCardOptions } from "./cards";
 import { HoverCards, relativeTime } from "./hover";
-import { renderList } from "./list";
+import { makeCollapsible, renderList } from "./list";
 import type WayfinderPlugin from "./main";
 import {
   buildModel,
@@ -50,6 +50,16 @@ export class WayfinderView extends ItemView {
   }
 
   private hoverCards = new HoverCards();
+  /** Folded headers in the hybrid side panel, kept across re-renders. */
+  private collapsedHeaders = new Set<string>();
+  /** Maps whose Resolved group has had its default (folded) applied, so a manual unfold sticks. */
+  private resolvedDefaulted = new Set<string>();
+  private collapseState = {
+    has: (key: string): boolean => this.collapsedHeaders.has(key),
+    toggle: (key: string): void => {
+      if (!this.collapsedHeaders.delete(key)) this.collapsedHeaders.add(key);
+    },
+  };
   private graph = new GraphCanvas();
 
   constructor(leaf: WorkspaceLeaf, private plugin: WayfinderPlugin) {
@@ -397,12 +407,19 @@ export class WayfinderView extends ItemView {
       side.empty();
       this.hoverCards.clearIfDetached();
       for (const map of model.maps) {
-        const heading = side.createDiv({
+        const mapKey = issueKey(map.repo, map.issue.number);
+        if (!this.resolvedDefaulted.has(mapKey)) {
+          this.resolvedDefaulted.add(mapKey);
+          this.collapsedHeaders.add(`group:${mapKey}:Resolved`);
+        }
+        const section = side.createDiv({ cls: "wf-pane-section" });
+        const heading = section.createDiv({
           cls: "wf-pane-heading",
           text: `#${map.issue.number} ${map.issue.title}`,
         });
         heading.dataset.anchor = `map:${issueKey(map.repo, map.issue.number)}`;
-        renderList(side, map, this.ticketCardOptions());
+        makeCollapsible(section, heading, `map:${issueKey(map.repo, map.issue.number)}`, this.collapseState);
+        renderList(section, map, this.ticketCardOptions(), this.collapseState);
       }
       if (anchor) restoreScrollAnchor(side, anchor);
       else if (freshSide) side.scrollTop = sideScrollTop;
@@ -531,7 +548,6 @@ export class WayfinderView extends ItemView {
       plugin: this.plugin,
       changed: (ticket) => this.changedSinceLastRender(ticket.repo, ticket.issue),
       makeInteractive: (element, activate) => this.makeInteractive(element, activate),
-      attachHover: (element, ticket, map) => this.hoverCards.attach(element, ticket, map),
     };
   }
 

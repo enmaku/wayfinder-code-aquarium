@@ -16,7 +16,6 @@ export interface TicketCardOptions {
   asRow?: boolean;
   changed(ticket: Ticket): boolean;
   makeInteractive(el: HTMLElement, activate: () => void): void;
-  attachHover(el: HTMLElement, ticket: Ticket, map: MapTree): void;
 }
 
 /** Ticket card rendered as a row in the actionability list. */
@@ -39,7 +38,6 @@ export function renderTicketCard(
     card.createSpan({ cls: "wf-frontier-flag", text: "FRONTIER" });
   }
   const main = card.createDiv({ cls: "wf-card-main" });
-  main.setAttr("aria-label", `#${ticket.issue.number} ${ticket.issue.title}`);
 
   const row1 = main.createDiv({ cls: "wf-row1" });
   row1.createSpan({ cls: "wf-num", text: `#${ticket.issue.number}` });
@@ -89,7 +87,6 @@ export function renderTicketCard(
   options.makeInteractive(main, () => {
     new TicketModal(options.app, options.plugin, ticket, map).open();
   });
-  options.attachHover(card, ticket, map);
   return card;
 }
 
