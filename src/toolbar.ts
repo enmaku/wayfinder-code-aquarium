@@ -36,6 +36,7 @@ export function renderToolbar(
   controls: ToolbarControls,
 ): void {
   const bar = root.createDiv({ cls: "wf-tally" });
+  if (controls.repos.length >= 2) renderRepoFilter(bar, controls);
   renderMapPicker(bar, controls);
   if (!Platform.isMobile) {
     for (const { type, tally } of model.tallies) {
@@ -53,7 +54,6 @@ export function renderToolbar(
   if (Platform.isMobile) {
     right.createSpan({ cls: "wf-sync-status", text: controls.syncStatusText });
   }
-  if (controls.repos.length >= 2) renderRepoFilter(right, controls);
   if (!Platform.isMobile) renderDesktopControls(right, controls);
 
   const refresh = right.createEl("button", {
@@ -92,9 +92,9 @@ function renderMapPicker(bar: HTMLElement, controls: ToolbarControls): void {
   select.addEventListener("change", () => controls.setSelectedMap(select.value || null));
 }
 
-function renderRepoFilter(right: HTMLElement, controls: ToolbarControls): void {
+function renderRepoFilter(parent: HTMLElement, controls: ToolbarControls): void {
   const shown = controls.repos.filter((config) => config.shown).length;
-  const filter = right.createEl("button", {
+  const filter = parent.createEl("button", {
     cls: "wf-refresh wf-repo-filter",
     attr: { "aria-label": "Filter repos" },
   });
