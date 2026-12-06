@@ -1,6 +1,6 @@
 import { Menu, Platform, setIcon } from "obsidian";
 import type { Model } from "./model";
-import type { ViewMode } from "./view-state";
+import type { CompletedMapsMode, ViewMode } from "./view-state";
 
 export interface MapChoice {
   key: string;
@@ -14,6 +14,7 @@ export interface ToolbarControls {
   mapChoices: MapChoice[];
   selectedMapKey: string | null;
   showCompletedMaps: boolean;
+  completedMaps: CompletedMapsMode;
   repos: { repo: string; shown: boolean }[];
   syncing: boolean;
   toggleAnimate: () => void;
@@ -24,7 +25,7 @@ export interface ToolbarControls {
   respreadMaps: () => void;
   setMode: (mode: ViewMode) => void;
   setSelectedMap: (key: string | null) => void;
-  setShowCompletedMaps: (show: boolean) => void;
+  setCompletedMaps: (mode: CompletedMapsMode) => void;
   toggleRepo: (repo: string) => void;
   showAllRepos: () => void;
   refresh: () => void;
@@ -118,17 +119,35 @@ function renderRepoFilter(parent: HTMLElement, controls: ToolbarControls): void 
   });
 }
 
+/** Hide → show → only → hide. */
+function nextCompletedMaps(controls: ToolbarControls): CompletedMapsMode {
+  if (controls.completedMaps === "hide") return "show";
+  if (controls.completedMaps === "show") return "only";
+  return "hide";
+}
+
+function completedLabel(controls: ToolbarControls): string {
+  const next = nextCompletedMaps(controls);
+  return next === "show"
+    ? "Show completed maps"
+    : next === "only"
+    ? "Show only completed maps"
+    : "Hide completed maps";
+}
+
 function renderDesktopControls(right: HTMLElement, controls: ToolbarControls): void {
   const completedBtn = right.createEl("button", {
-    cls: `wf-refresh wf-filter-toggle${controls.showCompletedMaps ? " is-active" : ""}`,
+    cls: `wf-refresh wf-filter-toggle${
+      controls.completedMaps === "show" ? " is-active" : controls.completedMaps === "only" ? " is-outlined" : ""
+    }`,
     text: "Completed maps",
     attr: {
-      "aria-label": controls.showCompletedMaps ? "Hide completed maps" : "Show completed maps",
-      "aria-pressed": String(controls.showCompletedMaps),
+      "aria-label": completedLabel(controls),
+      "aria-pressed": controls.completedMaps === "only" ? "mixed" : String(controls.showCompletedMaps),
     },
   });
   completedBtn.addEventListener("click", () =>
-    controls.setShowCompletedMaps(!controls.showCompletedMaps),
+    controls.setCompletedMaps(nextCompletedMaps(controls)),
   );
 
   if (controls.mode !== "aquarium") {
@@ -221,9 +240,9 @@ function showMobileMenu(event: MouseEvent, model: Model, controls: ToolbarContro
   menu.addSeparator();
   menu.addItem((item) =>
     item
-      .setTitle("Show completed maps")
+      .setTitle(completedLabel(controls))
       .setChecked(controls.showCompletedMaps)
-      .onClick(() => controls.setShowCompletedMaps(!controls.showCompletedMaps)),
+      .onClick(() => controls.setCompletedMaps(nextCompletedMaps(controls))),
   );
   menu.addItem((item) =>
     item

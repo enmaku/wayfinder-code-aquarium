@@ -256,6 +256,8 @@ export interface GraphMountOptions {
   smoothFit?: boolean;
   /** Code Aquarium: a current and swimming maps, gentler gravity, loose tails, a camera that only the user moves, and the view as a wall. */
   aquarium?: boolean;
+  /** Draw completed tickets at open size and vibrancy (showing only completed maps). */
+  vividCompleted?: boolean;
 }
 
 interface Gesture {
@@ -943,7 +945,8 @@ export class GraphCanvas {
         }
       }
       node.data = data;
-      node.r = data.kind === "map" ? R_MAP : data.closed ? R_CLOSED : R_OPEN;
+      node.r =
+        data.kind === "map" ? R_MAP : data.closed && !this.options?.vividCompleted ? R_CLOSED : R_OPEN;
       if (data.kind === "map") {
         // Hubs are free; only one being dragged right now is held.
         if (this.gesture?.node !== node) {
@@ -1228,7 +1231,8 @@ export class GraphCanvas {
     if (data.kind === "map") classes.push("wf-gnode-map");
     if (data.closed) classes.push("wf-gnode-closed");
     if (ticket?.frontier) classes.push("wf-gnode-frontier");
-    if (!data.closed) classes.push("wf-gnode-open");
+    if (!data.closed || options.vividCompleted) classes.push("wf-gnode-open");
+    if (data.closed && options.vividCompleted) classes.push("wf-gnode-vivid");
     if (ticket && !data.closed && (ticket.openBlockers.length > 0 || ticket.unverified)) {
       classes.push("wf-gnode-blocked");
     }

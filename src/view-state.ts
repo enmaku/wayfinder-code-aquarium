@@ -6,9 +6,14 @@ import { issueKey, type Model, type Ticket } from "./model";
  */
 export type ViewMode = "graph" | "hybrid" | "aquarium";
 
+/** The completed-maps toggle: hidden, shown beside open maps, or shown alone. */
+export type CompletedMapsMode = "hide" | "show" | "only";
+
 export interface ViewFilters {
   selectedMapKey: string | null;
   showCompletedMaps: boolean;
+  /** Show only completed maps (implies showCompletedMaps). */
+  onlyCompletedMaps?: boolean;
   /** Closed maps to show even when completed maps are hidden (a just-closed map's send-off). */
   keepMaps?: ReadonlySet<string>;
 }
@@ -28,7 +33,9 @@ export function parseViewMode(value: string | null): ViewMode | null {
 }
 
 export function projectView(model: Model, filters: ViewFilters): ViewProjection {
-  const eligibleMaps = filters.showCompletedMaps
+  const eligibleMaps = filters.onlyCompletedMaps
+    ? model.maps.filter((map) => map.issue.state === "closed")
+    : filters.showCompletedMaps
     ? model.maps
     : model.maps.filter(
         (map) =>
@@ -45,7 +52,7 @@ export function projectView(model: Model, filters: ViewFilters): ViewProjection 
     : null;
   const visibleMaps = focusedMap ? [focusedMap] : eligibleMaps;
   const maps = [...visibleMaps];
-  const orphans = selectedMapKey ? [] : [...model.orphans];
+  const orphans = selectedMapKey || filters.onlyCompletedMaps ? [] : [...model.orphans];
 
   return {
     selectedMapKey,

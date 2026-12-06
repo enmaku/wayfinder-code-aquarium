@@ -120,6 +120,15 @@ test("projectView filters completed maps without changing canonical order or tal
   assert.equal(projected.totalOpen, 8);
 });
 
+test("projectView can show only completed maps, with no orphans", () => {
+  const source = model();
+  const projected = projectView(source, { ...defaults, onlyCompletedMaps: true }).model;
+
+  assert.ok(projected.maps.length > 0);
+  assert.ok(projected.maps.every((candidate) => candidate.issue.state === "closed"));
+  assert.deepEqual(projected.orphans, []);
+});
+
 test("focused map identity is repository-qualified and hides orphans", () => {
   const projection = projectView(model(), {
     ...defaults,

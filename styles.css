@@ -93,6 +93,9 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
 .wf-refresh svg { width: 15px; height: 15px; }
 .wf-repo-filter { gap: 0.3rem; }
 .wf-filter-toggle, .wf-mode-picker { gap: 0.3rem; white-space: nowrap; }
+.wf-filter-toggle.is-outlined {
+  color: var(--wf-map, #a371f7); border-color: var(--wf-map, #a371f7); background: transparent;
+}
 .wf-filter-toggle.is-active, .wf-anim-toggle.is-active {
   color: var(--text-on-accent); background: var(--interactive-accent);
   border-color: var(--interactive-accent);
@@ -363,6 +366,9 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
   opacity: 0; transition: opacity 0.85s ease-in; pointer-events: none;
 }
 .wf-gnode-closed .wf-gnode-label { fill: var(--text-muted); }
+/* Completed-maps-only view: completed nodes are drawn like open ones. */
+.wf-gnode-vivid .wf-gnode-dot, .wf-gnode-map.wf-gnode-vivid .wf-gnode-dot { stroke: none; }
+.wf-gnode-vivid .wf-gnode-label { fill: var(--text-normal); }
 .wf-gnode-track { fill: none; stroke: var(--background-modifier-border); stroke-width: 3; }
 .wf-gnode-progress { fill: none; stroke: var(--wf-map); stroke-width: 3; stroke-linecap: round; }
 .wf-gnode-halo { fill: none; stroke: none; }

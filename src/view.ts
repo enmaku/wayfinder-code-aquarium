@@ -13,7 +13,7 @@ import {
 import { renderToolbar, type MapChoice, type ToolbarControls } from "./toolbar";
 import { GraphCanvas } from "./graph";
 import { newlyCompleted } from "./graph-celebration";
-import { parseViewMode, projectView, type ViewMode } from "./view-state";
+import { parseViewMode, projectView, type CompletedMapsMode, type ViewMode } from "./view-state";
 
 export const VIEW_TYPE_WAYFINDER = "wayfinder-code-aquarium-view";
 
@@ -45,8 +45,15 @@ export class WayfinderView extends ItemView {
     return window.localStorage.getItem(SELECTED_MAP_KEY) || null;
   }
 
+  /** Hidden, shown alongside open maps, or (aquarium only) the only maps shown. */
+  private get completedMaps(): CompletedMapsMode {
+    const stored = window.localStorage.getItem(SHOW_COMPLETED_MAPS_KEY);
+    if (stored === "only") return "only";
+    return stored === "false" ? "hide" : "show";
+  }
+
   private get showCompletedMaps(): boolean {
-    return storedBoolean(SHOW_COMPLETED_MAPS_KEY, true);
+    return this.completedMaps !== "hide";
   }
 
   private hoverCards = new HoverCards();
@@ -335,6 +342,7 @@ export class WayfinderView extends ItemView {
     const projection = projectView(model, {
       selectedMapKey: requestedMapKey,
       showCompletedMaps: this.showCompletedMaps,
+      onlyCompletedMaps: this.completedMaps === "only",
       keepMaps: new Set(this.lingeringMaps.keys()),
     });
     if (requestedMapKey !== null && projection.selectedMapKey === null) {
@@ -378,7 +386,9 @@ export class WayfinderView extends ItemView {
       this.dropGraphArea();
       root.createDiv({
         cls: "wf-empty",
-        text: this.showCompletedMaps
+        text: this.completedMaps === "only"
+          ? "No completed maps."
+          : this.showCompletedMaps
           ? "No maps found."
           : "No active maps. Show completed maps to view completed work.",
       });
@@ -430,6 +440,7 @@ export class WayfinderView extends ItemView {
       hoverCards: this.hoverCards,
       animate: this.graphAnimate,
       aquarium: this.mode === "aquarium",
+      vividCompleted: this.completedMaps === "only",
       fromSync: this.renderingSync,
       changed: (node) => {
         const issue = node.ticket ? node.ticket.issue : node.map?.issue;
@@ -501,6 +512,7 @@ export class WayfinderView extends ItemView {
       mapChoices: this.mapChoices(model),
       selectedMapKey,
       showCompletedMaps: this.showCompletedMaps,
+      completedMaps: this.completedMaps,
       repos: this.configuredRepos.map((repo) => ({ repo, shown: shown.has(repo) })),
       toggleAnimate: () => this.toggleGraphAnimate(),
       fit: () => this.graph.fit(),
@@ -508,7 +520,7 @@ export class WayfinderView extends ItemView {
       adjustZoom: (factor: number) => this.graph.zoomBy(factor),
       setMode: (mode: ViewMode) => this.setViewMode(mode),
       setSelectedMap: (key: string | null) => this.setSelectedMap(key),
-      setShowCompletedMaps: (show: boolean) => this.setShowCompletedMaps(show),
+      setCompletedMaps: (mode: CompletedMapsMode) => this.setCompletedMaps(mode),
       toggleRepo: (repo: string) => this.toggleRepo(repo),
       showAllRepos: () => this.showAllRepos(),
       syncing: this.plugin.syncing,
@@ -517,7 +529,9 @@ export class WayfinderView extends ItemView {
   }
 
   private mapChoices(model: Model): MapChoice[] {
-    const eligible = this.showCompletedMaps
+    const eligible = this.completedMaps === "only"
+      ? model.maps.filter((map) => map.issue.state === "closed")
+      : this.showCompletedMaps
       ? model.maps
       : model.maps.filter((map) => map.issue.state === "open");
     const multipleRepos = new Set(model.maps.map((map) => map.repo)).size > 1;
@@ -560,8 +574,11 @@ export class WayfinderView extends ItemView {
     this.render();
   }
 
-  private setShowCompletedMaps(show: boolean): void {
-    window.localStorage.setItem(SHOW_COMPLETED_MAPS_KEY, String(show));
+  private setCompletedMaps(mode: CompletedMapsMode): void {
+    window.localStorage.setItem(
+      SHOW_COMPLETED_MAPS_KEY,
+      mode === "hide" ? "false" : mode === "only" ? "only" : "true",
+    );
     this.render();
   }
 
@@ -569,13 +586,6 @@ export class WayfinderView extends ItemView {
     window.localStorage.setItem(GRAPH_ANIMATE_KEY, String(!this.graphAnimate));
     this.render();
   }
-}
-
-function storedBoolean(key: string, fallback: boolean): boolean {
-  const value = window.localStorage.getItem(key);
-  if (value === "true") return true;
-  if (value === "false") return false;
-  return fallback;
 }
 
 interface ScrollAnchor {
