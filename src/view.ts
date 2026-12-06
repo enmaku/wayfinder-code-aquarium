@@ -22,7 +22,7 @@ import { newlyCompleted } from "./graph-celebration";
 import { drawAllEdges, renderTree } from "./tree";
 import { isGraphMode, parseViewMode, projectView, type ViewMode } from "./view-state";
 
-export const VIEW_TYPE_WAYFINDER = "wayfinder-maps-view";
+export const VIEW_TYPE_WAYFINDER = "wayfinder-code-aquarium-view";
 
 const MODE_KEY = "wayfinder-view-mode";
 const GRAPH_ANIMATE_KEY = "wayfinder-graph-animate";
@@ -109,7 +109,7 @@ export class WayfinderView extends ItemView {
   }
 
   getDisplayText(): string {
-    return "Wayfinder";
+    return "Wayfinder Code Aquarium";
   }
 
   getIcon(): string {

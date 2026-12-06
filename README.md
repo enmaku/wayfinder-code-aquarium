@@ -1,14 +1,23 @@
-# Wayfinder Maps for Obsidian
+# Wayfinder Code Aquarium
 
-> **Personal fork** (`wayfinder-maps-custom`, version `1.1.0-custom.N`) of
-> [ocuclaw/obsidian-wayfinder](https://github.com/ocuclaw/obsidian-wayfinder) by Matthew Ford,
-> MIT-licensed. It adds a force-directed **Dependency graph** mode (default on desktop). Each map
-> is a hub, its tickets are colour-coded circles, and dashed links mean the blocker is still open.
+> **Wayfinder Code Aquarium** is an art-project fork of
+> [Wayfinder Maps](https://github.com/ocuclaw/obsidian-wayfinder) by Matthew Ford (MIT, see
+> `LICENSE`). It is more graphical and a little less useful than the original: wayfinder maps
+> from GitHub issues are drawn as a living **aquarium**. Each map is a hub, its tickets are
+> colour-coded circles, and dashed links mean the blocker is still open. Maps drift toward each
+> other and the middle of the view under a gentle gravity, settle into the shape of the window,
+> and when a map completes it celebrates, fades out, and the rest re-settle around the gap.
 > Hover shows the ticket summary, click opens the detail modal, and right-click gives
-> copy/open/unpin. Maps gather toward each other and the middle of the view; drag a ticket to pin it, or drag a map to push it somewhere and let it settle back. Drag the background to pan (this pauses the auto-fit) and scroll to zoom.
-> Hybrid mode is the graph plus the actionability list. Deploy with `npm run deploy`, which
-> installs into `<vault>/.obsidian/plugins/wayfinder-maps-custom`. `upstream` tracks the original
-> repo; fork work lives on the `custom` branch.
+> copy/open/unpin. Drag a ticket to pin it, or drag a map to push it somewhere and let it settle
+> back. Drag the background to pan (this pauses the auto-fit), scroll to zoom, and press Fit to
+> resume auto-fit. Hybrid mode is the graph plus the actionability list.
+>
+> The basic force-directed graph is a separate pull request to the original project
+> ([ocuclaw/obsidian-wayfinder#2](https://github.com/ocuclaw/obsidian-wayfinder/pull/2)); this
+> repository carries on from there and is not intended to be merged back. Plugin id
+> `wayfinder-code-aquarium`; deploy with `npm run deploy`, which installs into
+> `<vault>/.obsidian/plugins/wayfinder-code-aquarium`. Remotes: `origin` is this repo, `upstream`
+> is the original project, `fork` is the author's fork that carries the pull request.
 
 Visualizes wayfinder maps from a GitHub repo's issues inside Obsidian: each `wayfinder:map` issue renders as a head card with its tickets arranged in a **dependency-layered tree** below it, drawn from GitHub's native issue-dependency (blocked-by) edges.
 
@@ -29,9 +38,9 @@ The wayfinder skill and methodology this plugin visualizes — maps, tickets, fr
 
 ## Setup
 
-1. Install **Wayfinder Maps** from Settings → Community plugins and enable it.
+1. Install **Wayfinder Code Aquarium** (manually, see below) and enable it.
 2. Create a **fine-grained personal access token** (github.com → Settings → Developer settings → Fine-grained tokens) scoped to your repo with read-only **Issues** permission — the plugin only ever reads issues.
-3. In Settings → Wayfinder Maps, set the repo (`owner/name`) and paste the token, then open the view via the compass ribbon icon or the "Open Wayfinder view" command.
+3. In Settings → Wayfinder Code Aquarium, set the repo (`owner/name`) and paste the token, then open the view via the compass ribbon icon or the "Open Wayfinder view" command.
 
 The view syncs when opened, re-polls every 2 minutes (configurable) while open, and syncs on window focus when stale. Commands cover **Open Wayfinder view**, **Sync now**, and **Copy /wayfinder for the next takeable ticket**. The manual refresh button forces a full relationship re-fetch. Note: the token is stored in plain text in the vault's plugin `data.json`, so treat that file (and anything that syncs it) accordingly.
 
@@ -45,4 +54,4 @@ npm run deploy   # build + copy into the vault (set VAULT via env or deploy.env)
 GH_TOKEN=$(gh auth token) SMOKE_REPO=owner/name npm run smoke   # run the data pipeline against a live repo
 ```
 
-Manual install (without the community directory): copy `main.js`, `manifest.json`, `styles.css` into `<vault>/.obsidian/plugins/wayfinder-maps/`, then enable the plugin in Settings → Community plugins.
+Manual install (without the community directory): copy `main.js`, `manifest.json`, `styles.css` into `<vault>/.obsidian/plugins/wayfinder-code-aquarium/`, then enable the plugin in Settings → Community plugins.

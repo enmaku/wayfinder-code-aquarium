@@ -1,6 +1,6 @@
 {
-  "name": "obsidian-wayfinder-custom",
-  "version": "1.1.0-custom.1",
+  "name": "obsidian-wayfinder-code-aquarium",
+  "version": "0.1.0",
   "description": "Visualize wayfinder maps from GitHub issues inside Obsidian",
   "main": "main.js",
   "type": "module",

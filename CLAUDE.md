@@ -1,7 +1,11 @@
-# Wayfinder Maps — agent runbook
+# Wayfinder Code Aquarium — agent runbook
 
-Obsidian plugin (id `wayfinder-maps`) that renders `wayfinder:map` GitHub issues as
-dependency-layered ticket trees. Listed in the Obsidian community directory.
+Obsidian plugin (id `wayfinder-code-aquarium`): an art-project fork of Wayfinder Maps
+(ocuclaw/obsidian-wayfinder) that renders `wayfinder:map` GitHub issues as a living,
+gravity-driven graph (dependency-layered trees remain the other view mode). Not listed in the
+Obsidian community directory; installed by hand or `npm run deploy`. Remotes: `origin` = this
+repo, `upstream` = the original project, `fork` = the author's fork carrying the basic-graph
+PR (ocuclaw/obsidian-wayfinder#2): never push aquarium work there.
 
 ## Commands
 
