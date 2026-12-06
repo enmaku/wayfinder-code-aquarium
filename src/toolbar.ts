@@ -49,29 +49,6 @@ export function renderToolbar(
     }
   }
 
-  const frontier = model.maps.flatMap((map) => map.tickets.filter((ticket) => ticket.frontier));
-  const chip = (cls: string, count: number, label: string, aria: string): void => {
-    const stat = bar.createDiv({ cls: `wf-stat ${cls}` });
-    stat.createSpan({ cls: "wf-swatch" });
-    stat.createSpan({ cls: "wf-stat-num", text: String(count) });
-    stat.createSpan({ cls: "wf-stat-lbl", text: label });
-    stat.setAttr("aria-label", aria);
-  };
-  chip(
-    "wf-t-frontier",
-    frontier.length,
-    "takeable",
-    `${frontier.length} tickets open, unblocked, and unclaimed`,
-  );
-  const hitl = frontier.filter((ticket) => ticket.mode === "HITL").length;
-  const afk = frontier.filter((ticket) => ticket.mode === "AFK").length;
-  const either = frontier.filter((ticket) => ticket.mode === "either").length;
-  chip("wf-t-hitl", hitl, "need you", `${hitl} takeable tickets need a human in the loop`);
-  chip("wf-t-afk", afk, "agent-ready", `${afk} takeable tickets an agent can run alone`);
-  if (either > 0) {
-    chip("wf-t-either", either, "either", `${either} takeable task tickets could go either way`);
-  }
-
   const right = bar.createDiv({ cls: "wf-tally-right" });
   if (Platform.isMobile) {
     right.createSpan({ cls: "wf-sync-status", text: controls.syncStatusText });

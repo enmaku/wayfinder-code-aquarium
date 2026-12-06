@@ -25,7 +25,7 @@ The wayfinder skill and methodology this plugin visualizes — maps, tickets, fr
 
 ## What it shows
 
-- **Global tally bar** — open/total chips per `wayfinder:*` type, plus takeable, need-you, agent-ready, and either delegation chips, last-sync time, refresh, view-mode, zoom, and fit controls. Tallies always cover the shown repositories, independent of map focus and display filters.
+- **Global tally bar** — open/total chips per `wayfinder:*` type, plus last-sync time, refresh, view-mode, zoom, and fit controls. Tallies always cover the shown repositories, independent of map focus and display filters.
 - **Map navigation + filters** — choose All maps or one repository-qualified map or include or hide completed maps. Click/tap a map hub to open its details.
 - **Graph, hybrid + Code Aquarium modes** — the dependency graph and the aquarium share one canvas; hybrid puts the graph beside a compact list that groups tickets by actionability. Pick a mode with the view-mode button.
 - **Ticket state** — the **frontier** (open + verified unblocked + unassigned) glows; blocked tickets are dashed; resolved tickets are dimmed.

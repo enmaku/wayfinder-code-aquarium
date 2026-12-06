@@ -97,13 +97,6 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
   color: var(--text-on-accent); background: var(--interactive-accent);
   border-color: var(--interactive-accent);
 }
-.wf-t-frontier { --tc: var(--wf-grilling); }
-.wf-t-frontier .wf-stat-num { color: var(--wf-grilling); }
-.wf-t-hitl { --tc: var(--wf-hitl); }
-.wf-t-hitl .wf-stat-num { color: var(--wf-hitl); }
-.wf-t-afk { --tc: var(--wf-afk); }
-.wf-t-afk .wf-stat-num { color: var(--wf-afk); }
-.wf-t-either { --tc: var(--text-faint); }
 
 .wf-progress { display: flex; align-items: center; gap: 0.5rem; font-size: 0.72em; color: var(--text-muted); }
 .wf-bar { flex: 1; max-width: 180px; height: 5px; border-radius: 3px; background: var(--background-modifier-border); overflow: hidden; }
