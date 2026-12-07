@@ -115,7 +115,8 @@ const prev = document.createElement("button"); prev.textContent = "←";
 const nextBtn = document.createElement("button"); nextBtn.textContent = "→";
 const label = document.createElement("span");
 const hud = document.createElement("span"); hud.className = "proto-hud";
-bar.append(prev, label, nextBtn, hud);
+const hint = document.createElement("span"); hint.textContent = "click empty water to feed"; hint.style.color = "#777";
+bar.append(prev, label, nextBtn, hud, hint);
 const flagBox = document.createElement("span");
 for (const f of ["grid", "path", "cull"]) {
   const l = document.createElement("label"); const c = document.createElement("input"); c.type = "checkbox"; c.checked = q.has(f);
@@ -136,7 +137,7 @@ setVariant(variant);
 // Bloom gradients, one per type colour (gradient stops resolve vars where the gradient lives, so they read the root vars).
 const NS = "http://www.w3.org/2000/svg";
 const defs = document.createElementNS(NS, "defs");
-for (const [t, v] of Object.entries({ grilling: "--wf-grilling,#3fb950", research: "--wf-research,#58a6ff", prototype: "--wf-prototype,#e3b341", task: "--wf-task,#f85149", spec: "--wf-spec,#39c5bb", impl: "--wf-impl,#e45bbd", map: "--wf-map,#a371f7" })) {
+for (const [t, v] of Object.entries({ grilling: "--wf-grilling,#3fb950", research: "--wf-research,#58a6ff", prototype: "--wf-prototype,#e3b341", task: "--wf-task,#f85149", spec: "--wf-spec,#39c5bb", impl: "--wf-impl,#e45bbd", map: "--wf-map,#a371f7", food0: "--wf-spec,#39c5bb", food1: "--wf-impl,#e45bbd", food2: "--text-normal,#dcddde", food3: "--wf-hitl,#ffb680" })) {
   defs.insertAdjacentHTML("beforeend", `<radialGradient id="bloom-${t}"><stop offset="0%" style="stop-color:var(${v});stop-opacity:.75"/><stop offset="35%" style="stop-color:var(${v});stop-opacity:.32"/><stop offset="70%" style="stop-color:var(${v});stop-opacity:.09"/><stop offset="100%" style="stop-color:var(${v});stop-opacity:0"/></radialGradient>`);
 }
 host.querySelector("svg")?.prepend(defs);

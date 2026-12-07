@@ -17,8 +17,12 @@ function el<T extends SVGElement>(parent: Element, tag: string, cls: string): T 
 
 interface PelletEls {
   g: SVGGElement;
+  halo: SVGCircleElement;
   edges: SVGPathElement;
   dots: SVGCircleElement[];
+  /** PROTOTYPE: size and node count last written, so unchanged geometry costs no DOM writes. */
+  m: number;
+  nodes: number;
 }
 
 export class FoodView<N extends FoodNode> {
@@ -40,13 +44,14 @@ export class FoodView<N extends FoodNode> {
       let els = this.pellets.get(p);
       if (!els) {
         const g = el<SVGGElement>(this.layer, "g", `wf-food wf-food-c${p.color}`);
+        const halo = el<SVGCircleElement>(g, "circle", "wf-food-halo");
         const edges = el<SVGPathElement>(g, "path", "wf-food-edge");
         const dots = p.shape.pts.map((_, i) => {
           const c = el<SVGCircleElement>(g, "circle", "wf-food-dot");
           c.setAttribute("r", num(p.shape.r[i]!));
           return c;
         });
-        els = { g, edges, dots };
+        els = { g, halo, edges, dots, m: -1, nodes: -1 };
         this.pellets.set(p, els);
       }
       const look = pelletLook(p, now);
@@ -57,21 +62,28 @@ export class FoodView<N extends FoodNode> {
         `translate(${num(p.x + bob * 1.2)},${num(p.y + bob * 0.8)}) scale(${num(look.scale)}) rotate(${num((look.spin * 180) / Math.PI)})`,
       );
       els.g.setAttribute("opacity", num(look.alpha));
-      let d = "";
-      for (const [i, j] of p.shape.edges) {
-        if (i < look.nodes && j < look.nodes) {
-          const a = p.shape.pts[i]!;
-          const b = p.shape.pts[j]!;
-          d += `M${num(a[0] * m)} ${num(a[1] * m)}L${num(b[0] * m)} ${num(b[1] * m)}`;
+      if (m !== els.m || look.nodes !== els.nodes) {
+        els.m = m;
+        els.nodes = look.nodes;
+        let d = "";
+        for (const [i, j] of p.shape.edges) {
+          if (i < look.nodes && j < look.nodes) {
+            const a = p.shape.pts[i]!;
+            const b = p.shape.pts[j]!;
+            d += `M${num(a[0] * m)} ${num(a[1] * m)}L${num(b[0] * m)} ${num(b[1] * m)}`;
+          }
         }
+        els.edges.setAttribute("d", d);
+        let reach = 0;
+        els.dots.forEach((c, i) => {
+          const pt = p.shape.pts[i]!;
+          c.setAttribute("cx", num(pt[0] * m));
+          c.setAttribute("cy", num(pt[1] * m));
+          c.setAttribute("visibility", i < look.nodes ? "visible" : "hidden");
+          if (i < look.nodes) reach = Math.max(reach, Math.hypot(pt[0], pt[1]) * m);
+        });
+        els.halo.setAttribute("r", num((reach + 4) * 1.5));
       }
-      els.edges.setAttribute("d", d);
-      els.dots.forEach((c, i) => {
-        const pt = p.shape.pts[i]!;
-        c.setAttribute("cx", num(pt[0] * m));
-        c.setAttribute("cy", num(pt[1] * m));
-        c.setAttribute("visibility", i < look.nodes ? "visible" : "hidden");
-      });
     }
     for (const [p, els] of this.pellets) {
       if (!live.has(p)) {

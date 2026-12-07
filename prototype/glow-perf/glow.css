@@ -39,3 +39,19 @@ body[data-glow="D"] .wf-gnode-open .wf-gnode-dot { fill: color-mix(in srgb, var(
 body[data-glow="D"] .wf-gnode-map.wf-gnode-open .wf-gnode-dot { stroke-width: 3; }
 body[data-glow="D"] .wf-gnode-frontier .wf-gnode-halo { stroke-width: 2.5; }
 body[data-glow="D"] .wf-gnode-frontier .wf-gnode-dot { fill: var(--tc); }
+
+/* ── Food (pellets, bite rings, crumbs) ── A keeps styles.css's drop-shadow filters. */
+.wf-food-halo { display: none; fill: none; }
+body:not([data-glow="A"]) .wf-food, body:not([data-glow="A"]) .wf-food-ring, body:not([data-glow="A"]) .wf-food-crumb { filter: none; }
+/* B: a flat translucent disc behind each pellet */
+body[data-glow="B"] .wf-food-halo { display: inline; fill: color-mix(in srgb, var(--fc) 24%, transparent); }
+body[data-glow="B"] .wf-food-ring { stroke-width: 2.2; }
+/* C: radial-gradient bloom, like the nodes */
+body[data-glow="C"] .wf-food-halo { display: inline; }
+body[data-glow="C"] .wf-food-c0 .wf-food-halo { fill: url(#bloom-food0); }
+body[data-glow="C"] .wf-food-c1 .wf-food-halo { fill: url(#bloom-food1); }
+body[data-glow="C"] .wf-food-c2 .wf-food-halo { fill: url(#bloom-food2); }
+body[data-glow="C"] .wf-food-c3 .wf-food-halo { fill: url(#bloom-food3); }
+body[data-glow="C"] .wf-food-ring { stroke-width: 1.8; }
+/* D: crisp, no glow */
+body[data-glow="D"] .wf-food-ring { stroke-width: 1.6; }
