@@ -31,6 +31,7 @@ const GRAPH_ANIMATE_KEY = "wayfinder-graph-animate";
 const HIDDEN_REPOS_KEY = "wayfinder-hidden-repos";
 const SELECTED_MAP_KEY = "wayfinder-selected-map";
 const SHOW_COMPLETED_MAPS_KEY = "wayfinder-show-completed-maps";
+const NODE_LABELS_KEY = "wayfinder-node-labels";
 const DEATH_ENABLED_KEY = "wayfinder-death-enabled";
 const DEATH_AMOUNT_KEY = "wayfinder-death-amount";
 const DEATH_UNIT_KEY = "wayfinder-death-unit";
@@ -81,6 +82,16 @@ export class WayfinderView extends ItemView {
     window.localStorage.setItem(DEATH_ENABLED_KEY, String(enabled));
     window.localStorage.setItem(DEATH_AMOUNT_KEY, String(range.amount));
     window.localStorage.setItem(DEATH_UNIT_KEY, range.unit);
+    this.render();
+  }
+
+  /** Per-device: #number labels on aquarium nodes, default off. */
+  private get nodeLabels(): boolean {
+    return window.localStorage.getItem(NODE_LABELS_KEY) === "true";
+  }
+
+  private toggleNodeLabels(): void {
+    window.localStorage.setItem(NODE_LABELS_KEY, String(!this.nodeLabels));
     this.render();
   }
 
@@ -477,6 +488,7 @@ export class WayfinderView extends ItemView {
       animate: this.graphAnimate,
       aquarium: this.mode === "aquarium",
       vividCompleted: this.completedMaps === "only",
+      nodeLabels: this.nodeLabels,
       fromSync: this.renderingSync,
       changed: (node) => {
         const issue = node.ticket ? node.ticket.issue : node.map?.issue;
@@ -550,6 +562,8 @@ export class WayfinderView extends ItemView {
       showCompletedMaps: this.showCompletedMaps,
       completedMaps: this.completedMaps,
       death: { enabled: this.deathEnabled, range: this.deathRange },
+      nodeLabels: this.nodeLabels,
+      toggleNodeLabels: () => this.toggleNodeLabels(),
       app: this.app,
       setDeath: (enabled: boolean, range: DeathRange) => this.setDeath(enabled, range),
       repos: this.configuredRepos.map((repo) => ({ repo, shown: shown.has(repo) })),

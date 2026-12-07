@@ -198,6 +198,8 @@ export interface GraphMountOptions {
   aquarium?: boolean;
   /** Draw completed tickets at open size and vibrancy (showing only completed maps). */
   vividCompleted?: boolean;
+  /** Aquarium only: draw the #number beside each node (the classic graph always does). */
+  nodeLabels?: boolean;
 }
 
 interface Gesture {
@@ -349,6 +351,7 @@ export class GraphCanvas {
   mount(host: HTMLElement, maps: MapTree[], orphans: Ticket[], options: GraphMountOptions): void {
     this.options = options;
     this.setProfile(options.aquarium ? AQUARIUM : CLASSIC);
+    host.toggleClass("wf-hide-node-labels", !!options.aquarium && !options.nodeLabels);
     const graph = buildGraph(maps, orphans);
     this.targetMaps = new Map(graph.nodes.flatMap((node) => (node.kind === "map" && node.map ? [[node.id, node.map]] : [])));
     // Pulses are read now: the view's "changed since last render" moves on right after this call.

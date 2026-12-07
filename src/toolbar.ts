@@ -17,6 +17,9 @@ export interface ToolbarControls {
   completedMaps: CompletedMapsMode;
   /** Aquarium only: codefish death on/off and the age past which issues die. */
   death: { enabled: boolean; range: DeathRange };
+  /** Aquarium only: #number labels on nodes. */
+  nodeLabels: boolean;
+  toggleNodeLabels: () => void;
   app: App;
   setDeath: (enabled: boolean, range: DeathRange) => void;
   repos: { repo: string; shown: boolean }[];
@@ -154,7 +157,10 @@ function renderDesktopControls(right: HTMLElement, controls: ToolbarControls): v
     controls.setCompletedMaps(nextCompletedMaps(controls)),
   );
 
-  if (controls.mode === "aquarium") renderDeathControl(right, controls);
+  if (controls.mode === "aquarium") {
+    renderDeathControl(right, controls);
+    renderLabelsToggle(right, controls);
+  }
 
   if (controls.mode !== "aquarium") {
     // The aquarium is always animated, so it has no animation toggle.
@@ -204,6 +210,19 @@ function renderDesktopControls(right: HTMLElement, controls: ToolbarControls): v
   setIcon(modeBtn, modeIcon(controls.mode));
   modeBtn.createSpan({ text: modeLabel(controls.mode) });
   modeBtn.addEventListener("click", (event: MouseEvent) => showModeMenu(event, controls));
+}
+
+function renderLabelsToggle(right: HTMLElement, controls: ToolbarControls): void {
+  const on = controls.nodeLabels;
+  const btn = right.createEl("button", {
+    cls: `wf-refresh wf-labels-toggle${on ? " is-active" : ""}`,
+    text: "#",
+    attr: {
+      "aria-label": on ? "Hide issue numbers" : "Show issue numbers",
+      "aria-pressed": String(on),
+    },
+  });
+  btn.addEventListener("click", () => controls.toggleNodeLabels());
 }
 
 function renderDeathControl(right: HTMLElement, controls: ToolbarControls): void {
