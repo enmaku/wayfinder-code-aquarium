@@ -118,3 +118,17 @@ test("a scale of one is the classic pull, and half of it is half the pull", () =
   assert.equal(run(() => 1), classic);
   assert.ok(Math.abs(run(() => 0.5) - classic / 2) < 1e-9);
 });
+
+test("the map-to-map pull has its own scale: at 0 a hub moves as if it were alone", () => {
+  const together: GravityNode = hub(-300, 80);
+  const other: GravityNode = hub(400, -60);
+  const alone: GravityNode = hub(-300, 80);
+  mapGravity(() => [{ hub: together, mass: 10 }, { hub: other, mass: 10 }], middle(), () => 1, () => 0)(1);
+  mapGravity(() => [{ hub: alone, mass: 10 }], middle(), () => 1)(1);
+  assert.equal(together.vx, alone.vx);
+  assert.equal(together.vy, alone.vy);
+  assert.ok(alone.vx! > 0, "and the centre still pulls it");
+  const paired: GravityNode = hub(-300, 80);
+  mapGravity(() => [{ hub: paired, mass: 10 }, { hub: hub(400, -60), mass: 10 }], middle(), () => 1)(1);
+  assert.notEqual(paired.vx, alone.vx, "with the default pair scale the other map does pull");
+});

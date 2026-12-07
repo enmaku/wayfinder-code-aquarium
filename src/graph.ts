@@ -59,6 +59,8 @@ const CHARGE_REACH_SETTLE = 160;
 interface GraphProfile {
   /** Scales map gravity (1 = full). */
   gravityScale: number;
+  /** Scales the map-to-map pull alone (1 = full): the aquarium has none, so maps drift freely. */
+  pairGravityScale: number;
   /** Share of the repulsion between nodes of the same map that is cancelled, so tails follow loosely. */
   sameMapRelief: number;
   /**
@@ -71,13 +73,8 @@ interface GraphProfile {
   /** Clicking empty water feeds the maps (see aquarium-food.ts). */
   food: boolean;
 }
-/**
- * The aquarium's gravity is barely there: at 0 the maps pile up against the walls and into corners,
- * at the old 0.5 they clump in the middle. This only keeps them off the walls.
- */
-const AQUARIUM_GRAVITY = 0.1;
-const CLASSIC: GraphProfile = { gravityScale: 1, sameMapRelief: 0, autoCamera: true, current: false, food: false };
-const AQUARIUM: GraphProfile = { gravityScale: AQUARIUM_GRAVITY, sameMapRelief: 0.65, autoCamera: false, current: true, food: true };
+const CLASSIC: GraphProfile = { gravityScale: 1, pairGravityScale: 1, sameMapRelief: 0, autoCamera: true, current: false, food: false };
+const AQUARIUM: GraphProfile = { gravityScale: 0.5, pairGravityScale: 0, sameMapRelief: 0.65, autoCamera: false, current: true, food: true };
 /** Clear space between packed maps' discs. */
 const MAP_GAP = 30;
 /**
@@ -948,6 +945,7 @@ export class GraphCanvas {
           () => this.gravityMaps(),
           () => this.viewCentre(),
           () => this.profile.gravityScale,
+          () => this.profile.pairGravityScale,
         ),
       )
       .force(

@@ -55,11 +55,14 @@ const CENTRE_EASE = 300;
 export function mapGravity<N extends GravityNode>(
   maps: () => GravityMap<N>[],
   centre: () => { x: number; y: number; aspect: number },
-  /** Scales both pulls (1 = full). The Code Aquarium runs it very weakly (see AQUARIUM_GRAVITY in graph.ts). */
+  /** Scales the pull toward the centre (1 = full). The Code Aquarium runs it at half. */
   scale: () => number = () => 1,
+  /** Scales the map-to-map pull (1 = full); by default the same as `scale`. The Code Aquarium runs it at 0. */
+  pairScale: () => number = scale,
 ): (alpha: number) => void {
   return (alpha) => {
     const gs = scale();
+    const ps = pairScale();
     const all = maps();
     const { x: cx, y: cy, aspect } = centre();
     for (const a of all) {
@@ -74,7 +77,7 @@ export function mapGravity<N extends GravityNode>(
         const dy = (b.hub.y ?? 0) - ay0;
         const d = Math.hypot(dx, dy) || 1;
         const pair = a.mass + b.mass > 0 ? (2 * a.mass * b.mass) / (a.mass + b.mass) : 0;
-        const f = MAP_GRAVITY * gs * pair * Math.min(GROW_CAP, d / REF);
+        const f = MAP_GRAVITY * ps * pair * Math.min(GROW_CAP, d / REF);
         fx += (dx / d) * f;
         fy += (dy / d) * f;
       }
