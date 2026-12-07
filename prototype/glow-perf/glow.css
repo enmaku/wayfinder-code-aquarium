@@ -1,0 +1,41 @@
+/* PROTOTYPE glow variants. A = styles.css untouched. Each variant removes every filter on the moving nodes. */
+.proto-bar { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 99; display: flex; gap: 10px; align-items: center;
+  background: #fff; color: #111; padding: 6px 12px; border-radius: 999px; box-shadow: 0 4px 18px #000a; font: 12px -apple-system, system-ui, sans-serif; }
+.proto-bar button { border: 0; background: #ddd; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; }
+.proto-hud { color: #555; font-variant-numeric: tabular-nums; min-width: 220px; }
+.proto-bar label { margin-left: 4px; }
+
+/* Shared by B/C/D: no filters anywhere on nodes */
+body:not([data-glow="A"]) .wf-gnode-open .wf-gnode-dot,
+body:not([data-glow="A"]) .wf-gnode-map.wf-gnode-open .wf-gnode-dot,
+body:not([data-glow="A"]) .wf-gnode-frontier .wf-gnode-dot,
+body:not([data-glow="A"]) .wf-gnode-frontier .wf-gnode-halo { filter: none; }
+
+/* B — Rings: translucent wide stroke painted behind the dot (the technique completed nodes already use) */
+body[data-glow="B"] .wf-gnode-open .wf-gnode-dot { paint-order: stroke; stroke: color-mix(in srgb, var(--tc) 38%, transparent); stroke-width: 9; }
+body[data-glow="B"] .wf-gnode-map.wf-gnode-open .wf-gnode-dot { stroke: color-mix(in srgb, var(--wf-map) 38%, transparent); stroke-width: 16; }
+body[data-glow="B"] .wf-gnode-frontier .wf-gnode-halo { stroke-width: 3; }
+body[data-glow="B"] .wf-gnode-frontier .wf-gnode-dot { stroke: color-mix(in srgb, var(--tc) 55%, transparent); stroke-width: 13; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not([data-glow="A"]) .wf-gnode-frontier .wf-gnode-halo { animation: proto-breathe 2.6s ease-in-out infinite; }
+  @keyframes proto-breathe { 0%, 100% { stroke-opacity: 0.35; } 50% { stroke-opacity: 1; } }
+}
+
+/* C — Bloom: halo circle filled with a radial gradient, enlarged via CSS r (Chromium honours it) */
+body[data-glow="C"] .wf-gnode-open .wf-gnode-halo { r: 26px; stroke: none; }
+body[data-glow="C"] .wf-t-grilling .wf-gnode-halo { fill: url(#bloom-grilling); }
+body[data-glow="C"] .wf-t-research .wf-gnode-halo { fill: url(#bloom-research); }
+body[data-glow="C"] .wf-t-prototype .wf-gnode-halo { fill: url(#bloom-prototype); }
+body[data-glow="C"] .wf-t-task .wf-gnode-halo { fill: url(#bloom-task); }
+body[data-glow="C"] .wf-t-spec .wf-gnode-halo { fill: url(#bloom-spec); }
+body[data-glow="C"] .wf-t-impl .wf-gnode-halo { fill: url(#bloom-impl); }
+body[data-glow="C"] .wf-gnode-frontier .wf-gnode-halo { r: 38px; stroke: none; }
+body[data-glow="C"] .wf-gnode-blocked .wf-gnode-halo { stroke: color-mix(in srgb, var(--tc) 60%, transparent); r: 14px; }
+body[data-glow="C"] .wf-gnode-map.wf-gnode-open .wf-gnode-dot { paint-order: stroke; stroke: color-mix(in srgb, var(--wf-map) 30%, transparent); stroke-width: 18; }
+body[data-glow="C"] .wf-gnode-frontier .wf-gnode-dot { stroke: var(--tc); stroke-width: 2; }
+
+/* D — Flat neon: no glow, crisp coloured outline; frontier gets a bold ring */
+body[data-glow="D"] .wf-gnode-open .wf-gnode-dot { fill: color-mix(in srgb, var(--tc) 70%, var(--background-primary)); stroke: var(--tc); stroke-width: 2; }
+body[data-glow="D"] .wf-gnode-map.wf-gnode-open .wf-gnode-dot { stroke-width: 3; }
+body[data-glow="D"] .wf-gnode-frontier .wf-gnode-halo { stroke-width: 2.5; }
+body[data-glow="D"] .wf-gnode-frontier .wf-gnode-dot { fill: var(--tc); }

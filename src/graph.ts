@@ -122,6 +122,11 @@ const FOOD_WALL_INSET = 70;
 const GROW_MS = 3000;
 const GROW_REACH = 0.8;
 
+/** PROTOTYPE flags (prototype/glow-perf): the harness sets globalThis.__wfProto; all off = original behaviour. */
+function proto(): { grid?: boolean; edgePath?: boolean; cull?: boolean; gravMul?: number } {
+  return (globalThis as unknown as { __wfProto?: { grid?: boolean; edgePath?: boolean; cull?: boolean; gravMul?: number } }).__wfProto ?? {};
+}
+
 interface SimNode extends SimulationNodeDatum {
   id: string;
   data: GraphNode;
@@ -155,8 +160,38 @@ function boxCollide(
   let boxes: Box[] = [];
   const force = (alpha: number): void => {
     boxes = nodes.map(nodeBox);
+    // PROTOTYPE spatial grid: only test pairs whose centres are in neighbouring cells.
+    let cells: Map<number, number[]> | null = null;
+    let cellSize = 1;
+    if (proto().grid) {
+      let ext = 1;
+      for (const b of boxes) ext = Math.max(ext, -b.l, b.r, -b.t, b.b);
+      cellSize = ext * 2;
+      cells = new Map();
+      for (let i = 0; i < nodes.length; i++) {
+        const key = Math.floor((nodes[i]!.x ?? 0) / cellSize) * 100003 + Math.floor((nodes[i]!.y ?? 0) / cellSize);
+        const list = cells.get(key);
+        if (list) list.push(i);
+        else cells.set(key, [i]);
+      }
+    }
+    const candidates: number[] = [];
     for (let i = 0; i < nodes.length; i++) {
-      for (let j = i + 1; j < nodes.length; j++) {
+      let count = nodes.length - i - 1;
+      if (cells) {
+        candidates.length = 0;
+        const cx = Math.floor((nodes[i]!.x ?? 0) / cellSize);
+        const cy = Math.floor((nodes[i]!.y ?? 0) / cellSize);
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dy = -1; dy <= 1; dy++) {
+            const list = cells.get((cx + dx) * 100003 + (cy + dy));
+            if (list) for (const j of list) if (j > i) candidates.push(j);
+          }
+        }
+        count = candidates.length;
+      }
+      for (let c = 0; c < count; c++) {
+        const j = cells ? candidates[c]! : i + 1 + c;
         const a = nodes[i]!;
         const b = nodes[j]!;
         const ba = boxes[i]!;
@@ -996,7 +1031,7 @@ export class GraphCanvas {
         mapGravity(
           () => this.gravityMaps(),
           () => this.viewCentre(),
-          () => this.profile.gravityScale,
+          () => this.profile.gravityScale * (proto().gravMul ?? 1),
         ),
       )
       .force(
@@ -1169,11 +1204,25 @@ export class GraphCanvas {
     const oldLinks = new Set(this.edgeEls.map(({ link }) => link.data.id));
     const hadEdges = this.edgeEls.length > 0 || this.nodeEls.size > 0;
     edges.replaceChildren();
-    this.edgeEls = this.links.map((link) => {
-      const el = svgEl(edges, "line", edgeClass(link.data, byId));
-      if (hadEdges && !oldLinks.has(link.data.id)) el.addClass("wf-gedge-enter");
-      return { link, el };
-    });
+    if (proto().edgePath) {
+      // PROTOTYPE: one <path> per style class instead of one <line> per edge.
+      const groups = new Map<string, SVGElement>();
+      this.edgeEls = this.links.map((link) => {
+        const cls = edgeClass(link.data, byId) + (hadEdges && !oldLinks.has(link.data.id) ? " wf-gedge-enter" : "");
+        let el = groups.get(cls);
+        if (!el) {
+          el = svgEl(edges, "path", cls);
+          groups.set(cls, el);
+        }
+        return { link, el: el as unknown as SVGLineElement };
+      });
+    } else {
+      this.edgeEls = this.links.map((link) => {
+        const el = svgEl(edges, "line", edgeClass(link.data, byId));
+        if (hadEdges && !oldLinks.has(link.data.id)) el.addClass("wf-gedge-enter");
+        return { link, el };
+      });
+    }
 
     const nextEls = new Map<string, SVGGElement>();
     const nextSigs = new Map<string, string>();
@@ -1350,27 +1399,53 @@ export class GraphCanvas {
     if (this.waving || this.fx.animating || this.tween) this.requestFrame();
   }
 
+  private lastTransform = new WeakMap<Element, string>();
+
   private draw(): void {
+    const flags = proto();
+    // PROTOTYPE cull: skip nodes outside the viewport (+margin) and writes that would not change anything.
+    let vx0 = -Infinity, vy0 = -Infinity, vx1 = Infinity, vy1 = Infinity;
+    if (flags.cull && this.svg) {
+      const { x, y, k } = this.view;
+      const w = this.svg.clientWidth, h = this.svg.clientHeight, m = 120;
+      vx0 = (-x - m) / k; vy0 = (-y - m) / k; vx1 = (w - x + m) / k; vy1 = (h - y + m) / k;
+    }
     for (const [id, el] of this.nodeEls) {
       const node = this.simNodes.get(id);
       if (!node) continue;
+      if (flags.cull && ((node.x ?? 0) < vx0 || (node.x ?? 0) > vx1 || (node.y ?? 0) < vy0 || (node.y ?? 0) > vy1)) continue;
       const [ox, oy] = this.wobble(node);
       const scale = this.fx.scale(id);
-      el.setAttr(
-        "transform",
-        `translate(${round((node.x ?? 0) + ox)},${round((node.y ?? 0) + oy)})${scale !== 1 ? ` scale(${scale.toFixed(3)})` : ""}`,
-      );
+      const value = `translate(${round((node.x ?? 0) + ox)},${round((node.y ?? 0) + oy)})${scale !== 1 ? ` scale(${scale.toFixed(3)})` : ""}`;
+      if (flags.cull) {
+        if (this.lastTransform.get(el) === value) continue;
+        this.lastTransform.set(el, value);
+      }
+      el.setAttr("transform", value);
     }
-    for (const { link, el } of this.edgeEls) {
-      const source = link.source as SimNode;
-      const target = link.target as SimNode;
-      if (typeof source !== "object" || typeof target !== "object") continue;
-      const [sx, sy] = this.wobble(source);
-      const [tx, ty] = this.wobble(target);
-      el.setAttr("x1", String(round((source.x ?? 0) + sx)));
-      el.setAttr("y1", String(round((source.y ?? 0) + sy)));
-      el.setAttr("x2", String(round((target.x ?? 0) + tx)));
-      el.setAttr("y2", String(round((target.y ?? 0) + ty)));
+    if (flags.edgePath) {
+      const ds = new Map<SVGLineElement, string>();
+      for (const { link, el } of this.edgeEls) {
+        const source = link.source as SimNode;
+        const target = link.target as SimNode;
+        if (typeof source !== "object" || typeof target !== "object") continue;
+        const [sx, sy] = this.wobble(source);
+        const [tx, ty] = this.wobble(target);
+        ds.set(el, (ds.get(el) ?? "") + `M${round((source.x ?? 0) + sx)} ${round((source.y ?? 0) + sy)}L${round((target.x ?? 0) + tx)} ${round((target.y ?? 0) + ty)}`);
+      }
+      for (const [el, d] of ds) el.setAttribute("d", d);
+    } else {
+      for (const { link, el } of this.edgeEls) {
+        const source = link.source as SimNode;
+        const target = link.target as SimNode;
+        if (typeof source !== "object" || typeof target !== "object") continue;
+        const [sx, sy] = this.wobble(source);
+        const [tx, ty] = this.wobble(target);
+        el.setAttr("x1", String(round((source.x ?? 0) + sx)));
+        el.setAttr("y1", String(round((source.y ?? 0) + sy)));
+        el.setAttr("x2", String(round((target.x ?? 0) + tx)));
+        el.setAttr("y2", String(round((target.y ?? 0) + ty)));
+      }
     }
     this.checkOffscreen();
     this.drawFood();
