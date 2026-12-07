@@ -232,23 +232,26 @@ test("a kept closed map stays visible while completed maps are hidden", () => {
   );
 });
 
-test("projectView deathCutoff ages a map by its oldest closed issue", () => {
+test("projectView deathCutoff omits closed nodes past the cutoff, and maps with no nodes left", () => {
   const closedAt = (t: Ticket, at: string): Ticket => ({
     ...t,
     issue: { ...t.issue, state: "closed", closed_at: at },
   });
-  // Retroactive map created today, holding work closed long ago: dies.
-  const retro = map("a/b", 1, "open", [
-    closedAt(ticket("a/b", 2), "2020-01-01T00:00:00Z"),
-    closedAt(ticket("a/b", 3), "2026-07-01T00:00:00Z"),
+  const OLD = "2020-01-01T00:00:00Z";
+  const NEW = "2026-07-01T00:00:00Z";
+  const mixed = map("a/b", 1, "open", [
+    closedAt(ticket("a/b", 2), OLD),
+    closedAt(ticket("a/b", 3), NEW),
+    ticket("a/b", 4),
   ]);
-  // Recent closes only: lives.
-  const recent = map("a/b", 10, "open", [closedAt(ticket("a/b", 11), "2026-07-01T00:00:00Z")]);
-  // Nothing closed: falls back to the map's updated_at, which is fresh.
-  const unclosed = map("a/b", 20, "open", [ticket("a/b", 21)]);
-  const orphan = closedAt(ticket("a/b", 99), "2020-01-01T00:00:00Z");
-  const m = { maps: [retro, recent, unclosed], orphans: [orphan] } as unknown as Model;
+  const allOld = map("a/b", 10, "open", [closedAt(ticket("a/b", 11), OLD)]);
+  const empty = map("a/b", 20, "open", []);
+  const m = {
+    maps: [mixed, allOld, empty],
+    orphans: [closedAt(ticket("a/b", 98), OLD), closedAt(ticket("a/b", 99), NEW)],
+  } as unknown as Model;
   const out = projectView(m, { selectedMapKey: null, showCompletedMaps: true, deathCutoff: Date.parse("2025-01-01") });
-  assert.deepEqual(out.model.maps.map((x) => x.issue.number), [10, 20]);
-  assert.equal(out.model.orphans.length, 1);
+  assert.deepEqual(out.model.maps.map((x) => x.issue.number), [1]);
+  assert.deepEqual(out.model.maps[0].tickets.map((t) => t.issue.number), [3, 4]);
+  assert.deepEqual(out.model.orphans.map((t) => t.issue.number), [99]);
 });
