@@ -222,6 +222,7 @@ function toRawIssue(raw: Record<string, unknown>): RawIssue {
     assignees: ((raw.assignees as { login: string }[]) ?? []).map((a) => a.login),
     html_url: raw.html_url as string,
     updated_at: raw.updated_at as string,
+    closed_at: (raw.closed_at as string | null | undefined) ?? null,
   };
 }
 

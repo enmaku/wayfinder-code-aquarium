@@ -1,6 +1,6 @@
-import { Menu, Platform, setIcon } from "obsidian";
+import { App, Menu, Modal, Platform, Setting, setIcon } from "obsidian";
 import type { Model } from "./model";
-import type { CompletedMapsMode, ViewMode } from "./view-state";
+import { parseDeathUnit, type CompletedMapsMode, type DeathRange, type DeathUnit, type ViewMode } from "./view-state";
 
 export interface MapChoice {
   key: string;
@@ -15,6 +15,10 @@ export interface ToolbarControls {
   selectedMapKey: string | null;
   showCompletedMaps: boolean;
   completedMaps: CompletedMapsMode;
+  /** Aquarium only: codefish death on/off and the age past which issues die. */
+  death: { enabled: boolean; range: DeathRange };
+  app: App;
+  setDeath: (enabled: boolean, range: DeathRange) => void;
   repos: { repo: string; shown: boolean }[];
   syncing: boolean;
   toggleAnimate: () => void;
@@ -150,6 +154,8 @@ function renderDesktopControls(right: HTMLElement, controls: ToolbarControls): v
     controls.setCompletedMaps(nextCompletedMaps(controls)),
   );
 
+  if (controls.mode === "aquarium") renderDeathControl(right, controls);
+
   if (controls.mode !== "aquarium") {
     // The aquarium is always animated, so it has no animation toggle.
     const animBtn = right.createEl("button", {
@@ -198,6 +204,87 @@ function renderDesktopControls(right: HTMLElement, controls: ToolbarControls): v
   setIcon(modeBtn, modeIcon(controls.mode));
   modeBtn.createSpan({ text: modeLabel(controls.mode) });
   modeBtn.addEventListener("click", (event: MouseEvent) => showModeMenu(event, controls));
+}
+
+function renderDeathControl(right: HTMLElement, controls: ToolbarControls): void {
+  const { enabled, range } = controls.death;
+  const group = right.createDiv({ cls: "wf-death-group" });
+  const skull = group.createEl("button", {
+    cls: `wf-refresh wf-death-toggle${enabled ? " is-active" : ""}`,
+    attr: {
+      "aria-label": enabled
+        ? "Codefish death on: hide old issues (click to turn off)"
+        : `Codefish death off: hide issues older than ${range.amount} ${range.unit}`,
+      "aria-pressed": String(enabled),
+    },
+  });
+  setIcon(skull, "skull");
+  skull.addEventListener("click", () => controls.setDeath(!enabled, range));
+  const arrow = group.createEl("button", {
+    cls: "wf-refresh wf-death-arrow",
+    attr: { "aria-label": "Set codefish death age", "aria-haspopup": "dialog" },
+  });
+  setIcon(arrow, "chevron-down");
+  arrow.addEventListener("click", () =>
+    new DeathRangeModal(controls.app, controls.death.range, (next) =>
+      controls.setDeath(controls.death.enabled, next),
+    ).open(),
+  );
+}
+
+class DeathRangeModal extends Modal {
+  private amount: number;
+  private unit: DeathUnit;
+
+  constructor(app: App, range: DeathRange, private onSave: (range: DeathRange) => void) {
+    super(app);
+    this.amount = range.amount;
+    this.unit = range.unit;
+  }
+
+  onOpen(): void {
+    const { contentEl } = this;
+    contentEl.empty();
+    this.setTitle("Codefish death");
+    contentEl.createEl("p", {
+      text: "Issues not updated within this range leave the aquarium.",
+      cls: "setting-item-description",
+    });
+    const row = contentEl.createDiv({ cls: "wf-death-row" });
+    const minus = row.createEl("button", { text: "−", attr: { "aria-label": "Decrease" } });
+    const input = row.createEl("input", { type: "number", cls: "wf-death-amount" });
+    input.min = "1";
+    input.value = String(this.amount);
+    const plus = row.createEl("button", { text: "+", attr: { "aria-label": "Increase" } });
+    const set = (n: number): void => {
+      this.amount = Math.max(1, Math.floor(Number.isFinite(n) ? n : 1));
+      input.value = String(this.amount);
+    };
+    minus.addEventListener("click", () => set(this.amount - 1));
+    plus.addEventListener("click", () => set(this.amount + 1));
+    input.addEventListener("change", () => set(Number(input.value)));
+    const select = row.createEl("select", { attr: { "aria-label": "Unit" } });
+    for (const unit of ["days", "weeks", "months", "years"] as const) {
+      const option = select.createEl("option", { text: unit, value: unit });
+      option.selected = unit === this.unit;
+    }
+    select.addEventListener("change", () => {
+      this.unit = parseDeathUnit(select.value) ?? "years";
+    });
+    new Setting(contentEl).addButton((button) =>
+      button
+        .setButtonText("Apply")
+        .setCta()
+        .onClick(() => {
+          this.onSave({ amount: this.amount, unit: this.unit });
+          this.close();
+        }),
+    );
+  }
+
+  onClose(): void {
+    this.contentEl.empty();
+  }
 }
 
 function showModeMenu(event: MouseEvent, controls: ToolbarControls): void {

@@ -489,3 +489,15 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
 .wf-food-edge { fill: none; stroke: var(--fc); stroke-width: 1; stroke-opacity: 0.8; }
 .wf-food-dot, .wf-food-crumb { fill: var(--fc); }
 .wf-food-ring { fill: none; stroke: var(--fc); stroke-width: 1.8; }
+
+.wf-death-group { display: inline-flex; align-items: center; }
+.wf-death-group .wf-death-toggle { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.wf-death-group .wf-death-arrow {
+  border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; padding-inline: 0.2rem;
+}
+.wf-death-toggle.is-active {
+  color: var(--text-on-accent); background: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+}
+.wf-death-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+.wf-death-amount { width: 5rem; text-align: center; }

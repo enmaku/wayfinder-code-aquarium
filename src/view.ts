@@ -13,7 +13,16 @@ import {
 import { renderToolbar, type MapChoice, type ToolbarControls } from "./toolbar";
 import { GraphCanvas } from "./graph";
 import { newlyCompleted } from "./graph-celebration";
-import { parseViewMode, projectView, type CompletedMapsMode, type ViewMode } from "./view-state";
+import {
+  DEFAULT_DEATH_RANGE,
+  deathCutoff,
+  parseDeathUnit,
+  parseViewMode,
+  projectView,
+  type CompletedMapsMode,
+  type DeathRange,
+  type ViewMode,
+} from "./view-state";
 
 export const VIEW_TYPE_WAYFINDER = "wayfinder-code-aquarium-view";
 
@@ -22,6 +31,9 @@ const GRAPH_ANIMATE_KEY = "wayfinder-graph-animate";
 const HIDDEN_REPOS_KEY = "wayfinder-hidden-repos";
 const SELECTED_MAP_KEY = "wayfinder-selected-map";
 const SHOW_COMPLETED_MAPS_KEY = "wayfinder-show-completed-maps";
+const DEATH_ENABLED_KEY = "wayfinder-death-enabled";
+const DEATH_AMOUNT_KEY = "wayfinder-death-amount";
+const DEATH_UNIT_KEY = "wayfinder-death-unit";
 /** Longest a just-closed map stays on a graph that hides completed maps, if its celebration never ends. */
 const LINGER_MAX_MS = 20_000;
 
@@ -50,6 +62,26 @@ export class WayfinderView extends ItemView {
     const stored = window.localStorage.getItem(SHOW_COMPLETED_MAPS_KEY);
     if (stored === "only") return "only";
     return stored === "false" ? "hide" : "show";
+  }
+
+  /** Per-device: codefish death (aquarium only), default off, hiding issues older than 1 year. */
+  private get deathEnabled(): boolean {
+    return window.localStorage.getItem(DEATH_ENABLED_KEY) === "true";
+  }
+
+  private get deathRange(): DeathRange {
+    const amount = Math.floor(Number(window.localStorage.getItem(DEATH_AMOUNT_KEY)));
+    return {
+      amount: amount >= 1 ? amount : DEFAULT_DEATH_RANGE.amount,
+      unit: parseDeathUnit(window.localStorage.getItem(DEATH_UNIT_KEY)) ?? DEFAULT_DEATH_RANGE.unit,
+    };
+  }
+
+  private setDeath(enabled: boolean, range: DeathRange): void {
+    window.localStorage.setItem(DEATH_ENABLED_KEY, String(enabled));
+    window.localStorage.setItem(DEATH_AMOUNT_KEY, String(range.amount));
+    window.localStorage.setItem(DEATH_UNIT_KEY, range.unit);
+    this.render();
   }
 
   private get showCompletedMaps(): boolean {
@@ -344,6 +376,10 @@ export class WayfinderView extends ItemView {
       showCompletedMaps: this.showCompletedMaps,
       onlyCompletedMaps: this.completedMaps === "only",
       keepMaps: new Set(this.lingeringMaps.keys()),
+      deathCutoff:
+        this.mode === "aquarium" && this.deathEnabled
+          ? deathCutoff(this.deathRange, Date.now())
+          : undefined,
     });
     if (requestedMapKey !== null && projection.selectedMapKey === null) {
       window.localStorage.removeItem(SELECTED_MAP_KEY);
@@ -513,6 +549,9 @@ export class WayfinderView extends ItemView {
       selectedMapKey,
       showCompletedMaps: this.showCompletedMaps,
       completedMaps: this.completedMaps,
+      death: { enabled: this.deathEnabled, range: this.deathRange },
+      app: this.app,
+      setDeath: (enabled: boolean, range: DeathRange) => this.setDeath(enabled, range),
       repos: this.configuredRepos.map((repo) => ({ repo, shown: shown.has(repo) })),
       toggleAnimate: () => this.toggleGraphAnimate(),
       fit: () => this.graph.fit(),

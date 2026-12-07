@@ -31,6 +31,8 @@ export interface RawIssue {
   assignees: string[];
   html_url: string;
   updated_at: string;
+  /** When the issue was closed; absent on open issues and on snapshots cached before this field. */
+  closed_at?: string | null;
 }
 
 export interface BlockerRef {

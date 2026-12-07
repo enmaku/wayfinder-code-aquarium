@@ -231,3 +231,24 @@ test("a kept closed map stays visible while completed maps are hidden", () => {
     ["owner/one#10", "owner/two#10", "owner/one#30"],
   );
 });
+
+test("projectView deathCutoff ages a map by its oldest closed issue", () => {
+  const closedAt = (t: Ticket, at: string): Ticket => ({
+    ...t,
+    issue: { ...t.issue, state: "closed", closed_at: at },
+  });
+  // Retroactive map created today, holding work closed long ago: dies.
+  const retro = map("a/b", 1, "open", [
+    closedAt(ticket("a/b", 2), "2020-01-01T00:00:00Z"),
+    closedAt(ticket("a/b", 3), "2026-07-01T00:00:00Z"),
+  ]);
+  // Recent closes only: lives.
+  const recent = map("a/b", 10, "open", [closedAt(ticket("a/b", 11), "2026-07-01T00:00:00Z")]);
+  // Nothing closed: falls back to the map's updated_at, which is fresh.
+  const unclosed = map("a/b", 20, "open", [ticket("a/b", 21)]);
+  const orphan = closedAt(ticket("a/b", 99), "2020-01-01T00:00:00Z");
+  const m = { maps: [retro, recent, unclosed], orphans: [orphan] } as unknown as Model;
+  const out = projectView(m, { selectedMapKey: null, showCompletedMaps: true, deathCutoff: Date.parse("2025-01-01") });
+  assert.deepEqual(out.model.maps.map((x) => x.issue.number), [10, 20]);
+  assert.equal(out.model.orphans.length, 1);
+});
