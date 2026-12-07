@@ -384,6 +384,37 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
   stroke: color-mix(in srgb, var(--tc) 60%, transparent); stroke-width: 1.2; stroke-dasharray: 2 2;
 }
 .wf-gnode-pinned .wf-gnode-dot { stroke: var(--text-muted); }
+/* Node glow, in every view: a gradient bloom behind each ticket and a translucent ring round each map
+   hub, not drop-shadow filters, which repainted every moving node every frame. Hundreds of nodes
+   crawled with them (about 1.6 fps at 1,000 nodes). The bloom is the ticket's halo circle, enlarged with the CSS r property and
+   filled from the gradients in the svg's defs (see appendBloomDefs in graph.ts). */
+.wf-graph-svg .wf-gnode-open .wf-gnode-dot,
+.wf-graph-svg .wf-gnode-frontier .wf-gnode-dot,
+.wf-graph-svg .wf-gnode-frontier .wf-gnode-halo { filter: none; }
+.wf-graph-svg .wf-gnode-open .wf-gnode-halo { r: 26px; stroke: none; }
+.wf-graph-svg .wf-t-grilling .wf-gnode-halo { fill: url(#wf-bloom-grilling); }
+.wf-graph-svg .wf-t-research .wf-gnode-halo { fill: url(#wf-bloom-research); }
+.wf-graph-svg .wf-t-prototype .wf-gnode-halo { fill: url(#wf-bloom-prototype); }
+.wf-graph-svg .wf-t-task .wf-gnode-halo { fill: url(#wf-bloom-task); }
+.wf-graph-svg .wf-t-spec .wf-gnode-halo { fill: url(#wf-bloom-spec); }
+.wf-graph-svg .wf-t-impl .wf-gnode-halo { fill: url(#wf-bloom-impl); }
+.wf-graph-svg .wf-gnode-frontier .wf-gnode-halo { r: 38px; stroke: none; animation: none; }
+.wf-graph-svg .wf-gnode-blocked .wf-gnode-halo {
+  r: 14px; stroke: color-mix(in srgb, var(--tc) 60%, transparent);
+}
+.wf-graph-svg .wf-gnode-map.wf-gnode-open .wf-gnode-dot {
+  paint-order: stroke; stroke: color-mix(in srgb, var(--wf-map) 30%, transparent); stroke-width: 18;
+}
+.wf-graph-svg .wf-gnode-frontier .wf-gnode-dot { stroke: var(--tc); stroke-width: 2; }
+/* Gradient stop colours come from the theme: stops can't read a node's --tc. */
+.wf-bloom-grilling stop { stop-color: var(--wf-grilling); }
+.wf-bloom-research stop { stop-color: var(--wf-research); }
+.wf-bloom-prototype stop { stop-color: var(--wf-prototype); }
+.wf-bloom-task stop { stop-color: var(--wf-task); }
+.wf-bloom-spec stop, .wf-bloom-food0 stop { stop-color: var(--wf-spec); }
+.wf-bloom-impl stop, .wf-bloom-food1 stop { stop-color: var(--wf-impl); }
+.wf-bloom-food2 stop { stop-color: var(--text-normal); }
+.wf-bloom-food3 stop { stop-color: var(--wf-hitl); }
 /* claimed (assigned) open ticket: a user glyph on the dot */
 .wf-gnode-claimed { color: var(--background-primary); stroke-width: 2.5; pointer-events: none; }
 .wf-gnode-pulse { fill: none; stroke: var(--tc); stroke-width: 2; opacity: 0; }
@@ -449,8 +480,12 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
 .wf-food-c1 { --fc: var(--wf-impl); }
 .wf-food-c2 { --fc: var(--text-normal); }
 .wf-food-c3 { --fc: var(--wf-hitl); }
-.wf-food { filter: drop-shadow(0 0 3px var(--fc)) drop-shadow(0 0 7px var(--fc)); }
+/* Glow is a gradient bloom (the .wf-food-halo circle), not a filter: pellets move and fade every frame. */
+.wf-food-halo { fill: none; }
+.wf-food-c0 .wf-food-halo { fill: url(#wf-bloom-food0); }
+.wf-food-c1 .wf-food-halo { fill: url(#wf-bloom-food1); }
+.wf-food-c2 .wf-food-halo { fill: url(#wf-bloom-food2); }
+.wf-food-c3 .wf-food-halo { fill: url(#wf-bloom-food3); }
 .wf-food-edge { fill: none; stroke: var(--fc); stroke-width: 1; stroke-opacity: 0.8; }
 .wf-food-dot, .wf-food-crumb { fill: var(--fc); }
-.wf-food-ring { fill: none; stroke: var(--fc); stroke-width: 1.2; }
-.wf-food-ring, .wf-food-crumb { filter: drop-shadow(0 0 3px var(--fc)); }
+.wf-food-ring { fill: none; stroke: var(--fc); stroke-width: 1.8; }

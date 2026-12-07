@@ -32,6 +32,7 @@ import { aquariumCurrent, DEFAULT_AQUARIUM } from "./aquarium-current";
 import { createAquariumFood } from "./aquarium-food";
 import { FoodView } from "./aquarium-food-view";
 import { confineToFrame } from "./aquarium-tank";
+import { boxCollide, nodeBox } from "./box-collide";
 import { sameMapRelief } from "./map-cohesion";
 import { edgeRepulsion, mapGravity } from "./map-gravity";
 import type WayfinderPlugin from "./main";
@@ -70,8 +71,13 @@ interface GraphProfile {
   /** Clicking empty water feeds the maps (see aquarium-food.ts). */
   food: boolean;
 }
+/**
+ * The aquarium's gravity is barely there: at 0 the maps pile up against the walls and into corners,
+ * at the old 0.5 they clump in the middle. This only keeps them off the walls.
+ */
+const AQUARIUM_GRAVITY = 0.1;
 const CLASSIC: GraphProfile = { gravityScale: 1, sameMapRelief: 0, autoCamera: true, current: false, food: false };
-const AQUARIUM: GraphProfile = { gravityScale: 0.5, sameMapRelief: 0.65, autoCamera: false, current: true, food: true };
+const AQUARIUM: GraphProfile = { gravityScale: AQUARIUM_GRAVITY, sameMapRelief: 0.65, autoCamera: false, current: true, food: true };
 /** Clear space between packed maps' discs. */
 const MAP_GAP = 30;
 /**
@@ -126,69 +132,6 @@ interface SimNode extends SimulationNodeDatum {
   id: string;
   data: GraphNode;
   r: number;
-}
-
-interface Box {
-  l: number;
-  r: number;
-  t: number;
-  b: number;
-}
-
-/** Bounding box (relative to the node centre) covering the dot AND its label. */
-function nodeBox(node: SimNode): Box {
-  const pad = 4;
-  if (node.data.kind === "map") {
-    const half = (`#${node.data.number}`.length * 6.6) / 2 + pad;
-    return { l: -half, r: half, t: -node.r - pad, b: node.r + 22 + 6 + pad };
-  }
-  const width = `#${node.data.number}`.length * 6.2;
-  const h = Math.max(node.r, 7) + pad;
-  return { l: -node.r - pad, r: node.r + 4 + width + pad, t: -h, b: h };
-}
-
-/** Rectangular collision force so labels repel each other and other nodes. */
-function boxCollide(
-  weightOf: (node: SimNode) => number,
-): ((alpha: number) => void) & { initialize: (nodes: SimNode[]) => void } {
-  let nodes: SimNode[] = [];
-  let boxes: Box[] = [];
-  const force = (alpha: number): void => {
-    boxes = nodes.map(nodeBox);
-    for (let i = 0; i < nodes.length; i++) {
-      for (let j = i + 1; j < nodes.length; j++) {
-        const a = nodes[i]!;
-        const b = nodes[j]!;
-        const ba = boxes[i]!;
-        const bb = boxes[j]!;
-        const ax = (a.x ?? 0), ay = (a.y ?? 0), bx = (b.x ?? 0), by = (b.y ?? 0);
-        const ox = Math.min(ax + ba.r, bx + bb.r) - Math.max(ax + ba.l, bx + bb.l);
-        const oy = Math.min(ay + ba.b, by + bb.b) - Math.max(ay + ba.t, by + bb.t);
-        if (ox <= 0 || oy <= 0) continue;
-        const aFixed = a.fx != null;
-        const bFixed = b.fx != null;
-        if (aFixed && bFixed) continue;
-        const share = aFixed || bFixed ? 1 : 0.5;
-        // A node of a map that is fading out stops colliding as it fades.
-        const k = Math.max(0.3, alpha) * 0.9 * weightOf(a) * weightOf(b);
-        if (ox < oy) {
-          const dir = (ax + (ba.l + ba.r) / 2) <= (bx + (bb.l + bb.r) / 2) ? -1 : 1;
-          const push = ox * share * k;
-          if (!aFixed) a.vx = (a.vx ?? 0) + dir * push;
-          if (!bFixed) b.vx = (b.vx ?? 0) - dir * push;
-        } else {
-          const dir = (ay + (ba.t + ba.b) / 2) <= (by + (bb.t + bb.b) / 2) ? -1 : 1;
-          const push = oy * share * k;
-          if (!aFixed) a.vy = (a.vy ?? 0) + dir * push;
-          if (!bFixed) b.vy = (b.vy ?? 0) - dir * push;
-        }
-      }
-    }
-  };
-  force.initialize = (n: SimNode[]): void => {
-    nodes = n;
-  };
-  return force;
 }
 
 /**
@@ -342,7 +285,7 @@ export class GraphCanvas {
   private nodeSigs = new Map<string, string>();
   private edgesGroup: SVGGElement | null = null;
   private nodesGroup: SVGGElement | null = null;
-  private edgeEls: { link: SimLink; el: SVGLineElement }[] = [];
+  private edgeEls: { link: SimLink; el: SVGPathElement }[] = [];
   private links: SimLink[] = [];
   private resizeObserver: ResizeObserver | null = null;
   private gesture: Gesture | null = null;
@@ -592,8 +535,16 @@ export class GraphCanvas {
       return;
     }
     for (const id of ids) this.nodeEls.get(id)?.addClass("wf-fading");
-    for (const { link, el } of this.edgeEls) {
-      if (ids.has(link.data.source) || ids.has(link.data.target)) el.addClass("wf-fading");
+    // Edges share a <path> per look, so the fading map's edges move to paths of their own.
+    const fadingPaths = new Map<SVGPathElement, SVGPathElement>();
+    for (const edge of this.edgeEls) {
+      if (!ids.has(edge.link.data.source) && !ids.has(edge.link.data.target)) continue;
+      let own = fadingPaths.get(edge.el);
+      if (!own) {
+        own = svgEl(this.edgesGroup ?? edge.el.parentElement!, "path", `${edge.el.getAttribute("class") ?? ""} wf-fading`);
+        fadingPaths.set(edge.el, own);
+      }
+      edge.el = own;
     }
     // Its forces fade with its opacity, so when it finally leaves the simulation nothing
     // pops; the layout warms up gently while it goes. The entry is cleared by the render
@@ -1135,6 +1086,7 @@ export class GraphCanvas {
     svg.addClass("wf-graph-svg");
     host.appendChild(svg);
     this.svg = svg;
+    appendBloomDefs(svg);
     const viewport = svgEl(svg, "g", "wf-graph-viewport");
     this.viewport = viewport;
     this.edgesGroup = svgEl(viewport, "g", "wf-graph-edges");
@@ -1169,9 +1121,16 @@ export class GraphCanvas {
     const oldLinks = new Set(this.edgeEls.map(({ link }) => link.data.id));
     const hadEdges = this.edgeEls.length > 0 || this.nodeEls.size > 0;
     edges.replaceChildren();
+    // One <path> per look (and one for the edges that are new this render, which animate in
+    // together): thousands of <line> elements made the browser the slowest part of a frame.
+    const groups = new Map<string, SVGPathElement>();
     this.edgeEls = this.links.map((link) => {
-      const el = svgEl(edges, "line", edgeClass(link.data, byId));
-      if (hadEdges && !oldLinks.has(link.data.id)) el.addClass("wf-gedge-enter");
+      const cls = edgeClass(link.data, byId) + (hadEdges && !oldLinks.has(link.data.id) ? " wf-gedge-enter" : "");
+      let el = groups.get(cls);
+      if (!el) {
+        el = svgEl(edges, "path", cls);
+        groups.set(cls, el);
+      }
       return { link, el };
     });
 
@@ -1350,28 +1309,33 @@ export class GraphCanvas {
     if (this.waving || this.fx.animating || this.tween) this.requestFrame();
   }
 
+  /** What each node element's transform was last set to: unchanged nodes cost no DOM write. */
+  private drawnTransform = new WeakMap<Element, string>();
+
   private draw(): void {
     for (const [id, el] of this.nodeEls) {
       const node = this.simNodes.get(id);
       if (!node) continue;
       const [ox, oy] = this.wobble(node);
       const scale = this.fx.scale(id);
-      el.setAttr(
-        "transform",
-        `translate(${round((node.x ?? 0) + ox)},${round((node.y ?? 0) + oy)})${scale !== 1 ? ` scale(${scale.toFixed(3)})` : ""}`,
-      );
+      const value = `translate(${round((node.x ?? 0) + ox)},${round((node.y ?? 0) + oy)})${scale !== 1 ? ` scale(${scale.toFixed(3)})` : ""}`;
+      if (this.drawnTransform.get(el) === value) continue;
+      this.drawnTransform.set(el, value);
+      el.setAttr("transform", value);
     }
+    const paths = new Map<SVGPathElement, string>();
     for (const { link, el } of this.edgeEls) {
       const source = link.source as SimNode;
       const target = link.target as SimNode;
       if (typeof source !== "object" || typeof target !== "object") continue;
       const [sx, sy] = this.wobble(source);
       const [tx, ty] = this.wobble(target);
-      el.setAttr("x1", String(round((source.x ?? 0) + sx)));
-      el.setAttr("y1", String(round((source.y ?? 0) + sy)));
-      el.setAttr("x2", String(round((target.x ?? 0) + tx)));
-      el.setAttr("y2", String(round((target.y ?? 0) + ty)));
+      paths.set(
+        el,
+        `${paths.get(el) ?? ""}M${round((source.x ?? 0) + sx)} ${round((source.y ?? 0) + sy)}L${round((target.x ?? 0) + tx)} ${round((target.y ?? 0) + ty)}`,
+      );
     }
+    for (const [el, d] of paths) el.setAttribute("d", d);
     this.checkOffscreen();
     this.drawFood();
   }
@@ -1602,6 +1566,26 @@ function edgeClass(link: GraphLink, nodes: Map<string, SimNode>): string {
   else if (source?.closed && target?.closed) classes.push("wf-gedge-closed");
   else classes.push("wf-gedge-open");
   return classes.join(" ");
+}
+
+/** Ticket types and food colours that get a soft bloom: one radial gradient each. */
+const BLOOM_TYPES = ["grilling", "research", "prototype", "task", "spec", "impl", "food0", "food1", "food2", "food3"] as const;
+/** Bloom falloff from the centre outwards: [offset %, opacity]. Colours come from the CSS (.wf-bloom-*). */
+const BLOOM_STOPS: [number, number][] = [[0, 0.75], [35, 0.32], [70, 0.09], [100, 0]];
+
+/** The glow is a gradient fill, not a CSS filter: filters on moving nodes repaint every frame. */
+function appendBloomDefs(svg: SVGSVGElement): void {
+  const defs = svgEl(svg, "defs", "wf-bloom-defs");
+  for (const type of BLOOM_TYPES) {
+    const gradient = svgEl(defs, "radialGradient", `wf-bloom-${type}`);
+    gradient.setAttribute("id", `wf-bloom-${type}`);
+    for (const [offset, opacity] of BLOOM_STOPS) {
+      const stop = document.createElementNS(SVG_NS, "stop");
+      stop.setAttribute("offset", `${offset}%`);
+      stop.setAttribute("stop-opacity", String(opacity));
+      gradient.appendChild(stop);
+    }
+  }
 }
 
 function svgEl<K extends keyof SVGElementTagNameMap>(

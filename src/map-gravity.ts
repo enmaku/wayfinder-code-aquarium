@@ -55,7 +55,7 @@ const CENTRE_EASE = 300;
 export function mapGravity<N extends GravityNode>(
   maps: () => GravityMap<N>[],
   centre: () => { x: number; y: number; aspect: number },
-  /** Scales both pulls (1 = full). The Code Aquarium runs gravity at half. */
+  /** Scales both pulls (1 = full). The Code Aquarium runs it very weakly (see AQUARIUM_GRAVITY in graph.ts). */
   scale: () => number = () => 1,
 ): (alpha: number) => void {
   return (alpha) => {
