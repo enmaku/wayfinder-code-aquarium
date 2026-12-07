@@ -31,7 +31,7 @@ import { packCircles } from "./map-packing";
 import { aquariumCurrent, DEFAULT_AQUARIUM } from "./aquarium-current";
 import { createAquariumFood } from "./aquarium-food";
 import { FoodView } from "./aquarium-food-view";
-import { confineToFrame } from "./aquarium-tank";
+import { confineToFrame, steerFromWalls } from "./aquarium-tank";
 import { boxCollide, nodeBox } from "./box-collide";
 import { sameMapRelief } from "./map-cohesion";
 import { edgeRepulsion, mapGravity } from "./map-gravity";
@@ -1345,7 +1345,11 @@ export class GraphCanvas {
   private confine(): void {
     if (this.profile.autoCamera || !this.placed || this.tween) return;
     const frame = this.edgeFrame();
-    if (frame) confineToFrame(this.simNodes.values(), frame, nodeBox);
+    if (!frame) return;
+    const fishOf = (node: SimNode): string => (node.data.kind === "map" ? node.id : (node.data.mapId ?? node.id));
+    // Curve fish away from the walls before they arrive; the clamp is only the backstop.
+    steerFromWalls(this.simNodes.values(), frame, nodeBox, fishOf);
+    confineToFrame(this.simNodes.values(), frame, nodeBox);
   }
 
   /** Redraw the food, at most once per ~frame: draw() runs after every simulation tick. */

@@ -72,3 +72,104 @@ export function confineToFrame<N extends TankNode>(nodes: Iterable<N>, f: TankFr
   }
   return moved;
 }
+
+/**
+ * How hard a fish may brake and turn away from a wall, in screen px per tick². Lower is a wider,
+ * lazier arc that starts further out; higher is a late, sharp turn.
+ */
+export const WALL_TURN = 0.04;
+/** Graph units per tick a fish that is already on a wall is eased outward. */
+const RELEASE_SPEED = 0.25;
+
+/**
+ * Wall steering. Instead of bouncing off the wall, a fish curves away as it nears it. Each fish (a
+ * group, by `groupOf`) may only close on a wall at a speed it can still shed in the room it has left:
+ * v_in <= sqrt(2·a·d), d being the gap between its nearest node's extent and the wall. When it is
+ * going faster than that, the surplus inward speed is turned into sideways speed (the fish's speed
+ * is conserved, and it veers the way it was already drifting, or toward the middle of the wall if it
+ * was heading straight in). The allowed speed falls to zero at the wall, so fish approach and arc
+ * away without touching. Applied to every free node of the fish alike, so it keeps its shape.
+ * Run before confineToFrame, which stays as the backstop. Returns how many fish were steered.
+ */
+export function steerFromWalls<N extends TankNode>(
+  nodes: Iterable<N>,
+  f: TankFrame,
+  boxOf: (n: N) => TankBox,
+  groupOf: (n: N) => string,
+  turn: number = WALL_TURN,
+): number {
+  const a = turn / f.k;
+  const pad = TANK_PAD / f.k;
+  const groups = new Map<string, N[]>();
+  for (const n of nodes) {
+    const key = groupOf(n);
+    const list = groups.get(key);
+    if (list) list.push(n);
+    else groups.set(key, [n]);
+  }
+  let steered = 0;
+  for (const list of groups.values()) {
+    const free = list.filter((n) => n.fx == null && n.fy == null);
+    if (free.length === 0) continue;
+    let gap = [Infinity, Infinity, Infinity, Infinity]; // left, right, top, bottom
+    let mx = 0;
+    let my = 0;
+    let cx = 0;
+    let cy = 0;
+    for (const n of list) {
+      const box = boxOf(n);
+      const x = n.x ?? 0;
+      const y = n.y ?? 0;
+      gap = [
+        Math.min(gap[0], x + box.l - (f.l + pad)),
+        Math.min(gap[1], f.r - pad - (x + box.r)),
+        Math.min(gap[2], y + box.t - (f.t + pad)),
+        Math.min(gap[3], f.b - pad - (y + box.b)),
+      ];
+    }
+    for (const n of free) {
+      mx += n.vx ?? 0;
+      my += n.vy ?? 0;
+      cx += n.x ?? 0;
+      cy += n.y ?? 0;
+    }
+    mx /= free.length;
+    my /= free.length;
+    cx /= free.length;
+    cy /= free.length;
+    let dvx = 0;
+    let dvy = 0;
+    // Inward speed toward each wall (positive = closing), and which way to veer along it.
+    const axes = [
+      { d: gap[0], vin: -mx, out: 1, along: "y" as const },
+      { d: gap[1], vin: mx, out: -1, along: "y" as const },
+      { d: gap[2], vin: -my, out: 1, along: "x" as const },
+      { d: gap[3], vin: my, out: -1, along: "x" as const },
+    ];
+    for (const w of axes) {
+      const cap = w.d > 0 ? Math.sqrt(2 * a * w.d) : -RELEASE_SPEED;
+      if (w.vin <= cap) continue;
+      const shed = w.vin - cap; // inward speed to remove
+      const horizontalWall = w.along === "y"; // a left/right wall: veer in y
+      const vt = horizontalWall ? my + dvy : mx + dvx;
+      const toMiddle = horizontalWall ? (f.t + f.b) / 2 - cy : (f.l + f.r) / 2 - cx;
+      const dir = Math.abs(vt) > 1e-6 ? Math.sign(vt) : Math.sign(toMiddle) || 1;
+      const kept = Math.max(cap, 0);
+      const gain = Math.sqrt(vt * vt + Math.max(0, w.vin * w.vin - kept * kept)) - Math.abs(vt);
+      if (horizontalWall) {
+        dvx += w.out * shed;
+        dvy += dir * gain;
+      } else {
+        dvy += w.out * shed;
+        dvx += dir * gain;
+      }
+    }
+    if (dvx === 0 && dvy === 0) continue;
+    steered++;
+    for (const n of free) {
+      n.vx = (n.vx ?? 0) + dvx;
+      n.vy = (n.vy ?? 0) + dvy;
+    }
+  }
+  return steered;
+}

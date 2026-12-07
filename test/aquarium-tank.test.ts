@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { confineToFrame, TANK_PAD, type TankBox, type TankFrame, type TankNode } from "../src/aquarium-tank";
+import { confineToFrame, steerFromWalls, TANK_PAD, type TankBox, type TankFrame, type TankNode } from "../src/aquarium-tank";
 
 /** A 1000x600 view at zoom 1, origin top-left. */
 const frame: TankFrame = { l: 0, t: 0, r: 1000, b: 600, k: 1 };
@@ -68,4 +68,56 @@ test("zooming in carries nodes on the wall's side along with it", () => {
   const a = n(900, 300);
   confineToFrame([a], { l: 0, t: 0, r: 500, b: 300, k: 2 }, () => dot);
   assert.ok((a.x ?? 0) <= 500, "pulled into the smaller view");
+});
+
+/** Run a fish at a wall with d3's velocity decay; returns the closest it got and its final velocity. */
+function approach(x0: number, y0: number, vx: number, vy: number, ticks = 600) {
+  const a = n(x0, y0, vx, vy);
+  let minGap = Infinity;
+  for (let i = 0; i < ticks; i++) {
+    steerFromWalls([a], frame, () => dot, () => "a");
+    a.x! += a.vx!;
+    a.y! += a.vy!;
+    a.vx! *= 0.6;
+    a.vy! *= 0.6;
+    minGap = Math.min(minGap, 1000 - 10 - TANK_PAD - a.x!);
+  }
+  return { a, minGap };
+}
+
+test("a fish heading straight at a wall slows and stops short of it", () => {
+  const { a, minGap } = approach(800, 300, 12, 0);
+  assert.ok(minGap > 0, `touched the wall (gap ${minGap})`);
+  assert.ok(a.x! < 1000 - 10 - TANK_PAD);
+});
+
+test("a fish heading at a wall at an angle arcs away along it, keeping its sideways momentum", () => {
+  const a = n(700, 300, 8, 4);
+  let minGap = Infinity;
+  let maxY = 300;
+  for (let i = 0; i < 80; i++) {
+    steerFromWalls([a], frame, () => dot, () => "a");
+    a.x! += a.vx!;
+    a.y! += a.vy!;
+    a.vx! *= 0.6;
+    a.vy! *= 0.6;
+    minGap = Math.min(minGap, 1000 - 10 - TANK_PAD - a.x!);
+    maxY = Math.max(maxY, a.y!);
+  }
+  assert.ok(minGap > 0, `touched the wall (gap ${minGap})`);
+  assert.ok(maxY > 300, "kept drifting downward along the wall");
+});
+
+test("a fish already on a wall is eased outward", () => {
+  const a = n(1000 - 10 - TANK_PAD, 300, 1, 0);
+  steerFromWalls([a], frame, () => dot, () => "a");
+  assert.ok(a.vx! < 0);
+});
+
+test("a fish away from the walls or moving off them is left alone", () => {
+  const a = n(500, 300, 1, 1);
+  assert.equal(steerFromWalls([a], frame, () => dot, () => "a"), 0);
+  assert.deepEqual([a.vx, a.vy], [1, 1]);
+  const b = n(990 - 10, 300, -3, 0);
+  assert.equal(steerFromWalls([b], frame, () => dot, () => "a"), 0);
 });
