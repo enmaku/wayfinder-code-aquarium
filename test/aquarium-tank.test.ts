@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { confineToFrame, steerFromWalls, TANK_PAD, type TankBox, type TankFrame, type TankNode } from "../src/aquarium-tank";
+import { confineToFrame, steerFromWalls, WallUnstick, TANK_PAD, type TankBox, type TankFrame, type TankNode } from "../src/aquarium-tank";
 
 /** A 1000x600 view at zoom 1, origin top-left. */
 const frame: TankFrame = { l: 0, t: 0, r: 1000, b: 600, k: 1 };
@@ -120,4 +120,35 @@ test("a fish away from the walls or moving off them is left alone", () => {
   assert.deepEqual([a.vx, a.vy], [1, 1]);
   const b = n(990 - 10, 300, -3, 0);
   assert.equal(steerFromWalls([b], frame, () => dot, () => "a"), 0);
+});
+
+test("a fish stuck on a wall for 2s swims directly away, and keeps going once clear", () => {
+  const u = new WallUnstick(2000, 3000, 3);
+  const a = n(1000 - 10 - TANK_PAD, 300);
+  const g = () => "a";
+  assert.equal(u.step([a], frame, () => dot, g, 0), 0);
+  assert.equal(u.step([a], frame, () => dot, g, 1900), 0);
+  assert.equal(a.vx, 0);
+  assert.equal(u.step([a], frame, () => dot, g, 2000), 1);
+  assert.equal(a.vx, -3);
+  a.x = 500;
+  a.vx = 0;
+  assert.equal(u.step([a], frame, () => dot, g, 3000), 1);
+  assert.equal(a.vx, -3);
+  a.vx = 0;
+  assert.equal(u.step([a], frame, () => dot, g, 5100), 0);
+  assert.equal(a.vx, 0);
+});
+
+test("leaving the wall before 2s resets the stuck timer", () => {
+  const u = new WallUnstick(2000, 3000, 3);
+  const a = n(1000 - 10 - TANK_PAD, 300);
+  const g = () => "a";
+  u.step([a], frame, () => dot, g, 0);
+  a.x = 500;
+  u.step([a], frame, () => dot, g, 1500);
+  a.x = 1000 - 10 - TANK_PAD;
+  u.step([a], frame, () => dot, g, 1600);
+  assert.equal(u.step([a], frame, () => dot, g, 3000), 0);
+  assert.equal(a.vx, 0);
 });

@@ -173,3 +173,94 @@ export function steerFromWalls<N extends TankNode>(
   }
   return steered;
 }
+
+/** Screen px beyond TANK_PAD within which a node's extent counts as touching a wall. */
+export const TOUCH_SLACK = 2;
+/** How long a fish may sit on a wall before it is sent swimming away, ms. */
+export const STUCK_MS = 2000;
+/** How long it then swims directly away, ms. */
+export const FLEE_MS = 3000;
+/** Graph units per tick a fleeing fish swims away from the wall. */
+export const SWIM_AWAY_SPEED = 3;
+/** The last fraction of the flee, over which the push eases to nothing. */
+const FLEE_EASE = 0.35;
+
+interface Stuck {
+  /** When the fish first touched a wall in this unbroken stretch, or null. */
+  since: number | null;
+  /** While fleeing: when it ends, and the direction (-1/0/1 per axis) away from the walls it was stuck on. */
+  until: number;
+  sx: number;
+  sy: number;
+}
+
+/**
+ * The backstop to steerFromWalls: if a fish does end up on a wall and stays there (any node
+ * touching, unbroken) for STUCK_MS, it swims straight away from that wall for FLEE_MS, at full speed
+ * and then easing off, even once clear of the wall. Run after confineToFrame.
+ */
+export class WallUnstick {
+  private state = new Map<string, Stuck>();
+
+  constructor(
+    private readonly stuckMs = STUCK_MS,
+    private readonly fleeMs = FLEE_MS,
+    private readonly speed = SWIM_AWAY_SPEED,
+  ) {}
+
+  /** Returns how many fish are fleeing after this step. */
+  step<N extends TankNode>(
+    nodes: Iterable<N>,
+    f: TankFrame,
+    boxOf: (n: N) => TankBox,
+    groupOf: (n: N) => string,
+    now: number,
+  ): number {
+    const reach = (TANK_PAD + TOUCH_SLACK) / f.k;
+    const groups = new Map<string, { list: N[]; l: boolean; r: boolean; t: boolean; b: boolean }>();
+    for (const n of nodes) {
+      const key = groupOf(n);
+      let g = groups.get(key);
+      if (!g) groups.set(key, (g = { list: [], l: false, r: false, t: false, b: false }));
+      g.list.push(n);
+      const box = boxOf(n);
+      const x = n.x ?? 0;
+      const y = n.y ?? 0;
+      if (x + box.l <= f.l + reach) g.l = true;
+      if (x + box.r >= f.r - reach) g.r = true;
+      if (y + box.t <= f.t + reach) g.t = true;
+      if (y + box.b >= f.b - reach) g.b = true;
+    }
+    let active = 0;
+    for (const [key, g] of groups) {
+      const touching = g.l || g.r || g.t || g.b;
+      let s = this.state.get(key);
+      if (!s) {
+        if (!touching) continue;
+        this.state.set(key, (s = { since: null, until: 0, sx: 0, sy: 0 }));
+      }
+      if (now >= s.until) {
+        // Not fleeing: time the stay on the wall, and start a flight once it has gone on too long.
+        if (!touching) {
+          this.state.delete(key);
+          continue;
+        }
+        s.since ??= now;
+        if (now - s.since < this.stuckMs) continue;
+        s.until = now + this.fleeMs;
+        s.since = null;
+        s.sx = g.l !== g.r ? (g.l ? 1 : -1) : 0;
+        s.sy = g.t !== g.b ? (g.t ? 1 : -1) : 0;
+      }
+      active++;
+      const ease = Math.min(1, (s.until - now) / (this.fleeMs * FLEE_EASE));
+      const v = this.speed * ease;
+      for (const n of g.list) {
+        if (s.sx && n.fx == null) n.vx = s.sx > 0 ? Math.max(n.vx ?? 0, v) : Math.min(n.vx ?? 0, -v);
+        if (s.sy && n.fy == null) n.vy = s.sy > 0 ? Math.max(n.vy ?? 0, v) : Math.min(n.vy ?? 0, -v);
+      }
+    }
+    for (const key of this.state.keys()) if (!groups.has(key)) this.state.delete(key);
+    return active;
+  }
+}

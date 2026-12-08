@@ -31,7 +31,7 @@ import { packCircles } from "./map-packing";
 import { aquariumCurrent, DEFAULT_AQUARIUM } from "./aquarium-current";
 import { createAquariumFood } from "./aquarium-food";
 import { FoodView } from "./aquarium-food-view";
-import { confineToFrame, steerFromWalls } from "./aquarium-tank";
+import { confineToFrame, steerFromWalls, WallUnstick } from "./aquarium-tank";
 import { boxCollide, nodeBox } from "./box-collide";
 import { sameMapRelief } from "./map-cohesion";
 import { edgeRepulsion, mapGravity } from "./map-gravity";
@@ -1341,6 +1341,8 @@ export class GraphCanvas {
     this.drawFood();
   }
 
+  private readonly wallUnstick = new WallUnstick();
+
   /** The aquarium's walls: the edges of the view hold every node inside (see aquarium-tank.ts). */
   private confine(): void {
     if (this.profile.autoCamera || !this.placed || this.tween) return;
@@ -1350,6 +1352,8 @@ export class GraphCanvas {
     // Curve fish away from the walls before they arrive; the clamp is only the backstop.
     steerFromWalls(this.simNodes.values(), frame, nodeBox, fishOf);
     confineToFrame(this.simNodes.values(), frame, nodeBox);
+    // A fish that still ends up stuck on a wall is sent straight away from it after a couple of seconds.
+    this.wallUnstick.step(this.simNodes.values(), frame, nodeBox, fishOf, performance.now());
   }
 
   /** Redraw the food, at most once per ~frame: draw() runs after every simulation tick. */
