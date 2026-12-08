@@ -25,6 +25,7 @@ import {
   type GraphNode,
 } from "./graph-model";
 import { Celebrations, newlyCompleted } from "./graph-celebration";
+import { isDead } from "./view-state";
 import { planPlayback, playbackFrame, type PlaybackStep, type Pulse } from "./graph-playback";
 import type { HoverCards } from "./hover";
 import { packCircles } from "./map-packing";
@@ -44,6 +45,8 @@ const WAVE_AMP = 1.6;
 const R_MAP = 20;
 const R_OPEN = 9;
 const R_CLOSED = 5;
+/** A dead (past the death cutoff) node: smaller than any other ticket. */
+const R_DEAD = 3;
 /** Radial layering: a ticket's ring around its hub is RING_BASE + layer × RING_STEP. */
 const RING_BASE = 110;
 const RING_STEP = 85;
@@ -198,6 +201,8 @@ export interface GraphMountOptions {
   aquarium?: boolean;
   /** Draw completed tickets at open size and vibrancy (showing only completed maps). */
   vividCompleted?: boolean;
+  /** Aquarium death: closed tickets closed before this epoch ms are drawn silver. */
+  deathCutoff?: number;
   /** Aquarium only: draw the #number beside each node (the classic graph always does). */
   nodeLabels?: boolean;
 }
@@ -897,7 +902,13 @@ export class GraphCanvas {
       }
       node.data = data;
       node.r =
-        data.kind === "map" ? R_MAP : data.closed && !this.options?.vividCompleted ? R_CLOSED : R_OPEN;
+        data.kind === "map"
+          ? R_MAP
+          : data.ticket && isDead(data.ticket, this.options?.deathCutoff)
+          ? R_DEAD
+          : data.closed && !this.options?.vividCompleted
+          ? R_CLOSED
+          : R_OPEN;
       if (data.kind === "map") {
         // Hubs are free; only one being dragged right now is held.
         if (this.gesture?.node !== node) {
@@ -1193,6 +1204,7 @@ export class GraphCanvas {
     if (ticket?.frontier) classes.push("wf-gnode-frontier");
     if (!data.closed || options.vividCompleted) classes.push("wf-gnode-open");
     if (data.closed && options.vividCompleted) classes.push("wf-gnode-vivid");
+    if (ticket && isDead(ticket, options.deathCutoff)) classes.push("wf-gnode-dead");
     if (ticket && !data.closed && (ticket.openBlockers.length > 0 || ticket.unverified)) {
       classes.push("wf-gnode-blocked");
     }
@@ -1578,7 +1590,7 @@ function edgeClass(link: GraphLink, nodes: Map<string, SimNode>): string {
 }
 
 /** Ticket types and food colours that get a soft bloom: one radial gradient each. */
-const BLOOM_TYPES = ["grilling", "research", "prototype", "task", "spec", "impl", "food0", "food1", "food2", "food3"] as const;
+const BLOOM_TYPES = ["grilling", "research", "prototype", "task", "spec", "impl", "food0", "food1", "food2", "food3", "dead"] as const;
 /** Bloom falloff from the centre outwards: [offset %, opacity]. Colours come from the CSS (.wf-bloom-*). */
 const BLOOM_STOPS: [number, number][] = [[0, 0.75], [35, 0.32], [70, 0.09], [100, 0]];
 

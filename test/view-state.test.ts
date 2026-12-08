@@ -3,6 +3,7 @@ import test from "node:test";
 import type { MapTree, Model, RawIssue, Ticket } from "../src/model";
 import {
   groupTicketsByActionability,
+  isDead,
   parseViewMode,
   projectView,
   type ViewFilters,
@@ -232,26 +233,29 @@ test("a kept closed map stays visible while completed maps are hidden", () => {
   );
 });
 
-test("projectView deathCutoff omits closed nodes past the cutoff, and maps with no nodes left", () => {
+test("death: dead nodes stay in the model; a map with no live node is dropped", () => {
   const closedAt = (t: Ticket, at: string): Ticket => ({
     ...t,
     issue: { ...t.issue, state: "closed", closed_at: at },
   });
   const OLD = "2020-01-01T00:00:00Z";
   const NEW = "2026-07-01T00:00:00Z";
+  const cutoff = Date.parse("2025-01-01");
   const mixed = map("a/b", 1, "open", [
     closedAt(ticket("a/b", 2), OLD),
     closedAt(ticket("a/b", 3), NEW),
-    ticket("a/b", 4),
   ]);
+  const openOnly = map("a/b", 5, "open", [ticket("a/b", 6)]);
   const allOld = map("a/b", 10, "open", [closedAt(ticket("a/b", 11), OLD)]);
   const empty = map("a/b", 20, "open", []);
-  const m = {
-    maps: [mixed, allOld, empty],
-    orphans: [closedAt(ticket("a/b", 98), OLD), closedAt(ticket("a/b", 99), NEW)],
-  } as unknown as Model;
-  const out = projectView(m, { selectedMapKey: null, showCompletedMaps: true, deathCutoff: Date.parse("2025-01-01") });
-  assert.deepEqual(out.model.maps.map((x) => x.issue.number), [1]);
-  assert.deepEqual(out.model.maps[0].tickets.map((t) => t.issue.number), [3, 4]);
-  assert.deepEqual(out.model.orphans.map((t) => t.issue.number), [99]);
+  const orphan = closedAt(ticket("a/b", 99), OLD);
+  const m = { maps: [mixed, openOnly, allOld, empty], orphans: [orphan] } as unknown as Model;
+  const out = projectView(m, { selectedMapKey: null, showCompletedMaps: true, deathCutoff: cutoff });
+  assert.deepEqual(out.model.maps.map((x) => x.issue.number), [1, 5]);
+  assert.equal(out.model.maps[0].tickets.length, 2);
+  assert.equal(out.model.orphans.length, 1);
+  assert.equal(isDead(mixed.tickets[0], cutoff), true);
+  assert.equal(isDead(mixed.tickets[1], cutoff), false);
+  assert.equal(isDead(openOnly.tickets[0], cutoff), false);
+  assert.equal(isDead(mixed.tickets[0], undefined), false);
 });

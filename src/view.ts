@@ -78,6 +78,13 @@ export class WayfinderView extends ItemView {
     };
   }
 
+  /** Epoch ms before which closed nodes are dead, or undefined when death is off or not the aquarium. */
+  private activeDeathCutoff(): number | undefined {
+    return this.mode === "aquarium" && this.deathEnabled
+      ? deathCutoff(this.deathRange, Date.now())
+      : undefined;
+  }
+
   private setDeath(enabled: boolean, range: DeathRange): void {
     window.localStorage.setItem(DEATH_ENABLED_KEY, String(enabled));
     window.localStorage.setItem(DEATH_AMOUNT_KEY, String(range.amount));
@@ -387,10 +394,7 @@ export class WayfinderView extends ItemView {
       showCompletedMaps: this.showCompletedMaps,
       onlyCompletedMaps: this.completedMaps === "only",
       keepMaps: new Set(this.lingeringMaps.keys()),
-      deathCutoff:
-        this.mode === "aquarium" && this.deathEnabled
-          ? deathCutoff(this.deathRange, Date.now())
-          : undefined,
+      deathCutoff: this.activeDeathCutoff(),
     });
     if (requestedMapKey !== null && projection.selectedMapKey === null) {
       window.localStorage.removeItem(SELECTED_MAP_KEY);
@@ -488,6 +492,7 @@ export class WayfinderView extends ItemView {
       animate: this.graphAnimate,
       aquarium: this.mode === "aquarium",
       vividCompleted: this.completedMaps === "only",
+      deathCutoff: this.activeDeathCutoff(),
       nodeLabels: this.nodeLabels,
       fromSync: this.renderingSync,
       changed: (node) => {

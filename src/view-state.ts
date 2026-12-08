@@ -41,7 +41,7 @@ export interface ViewFilters {
   onlyCompletedMaps?: boolean;
   /** Closed maps to show even when completed maps are hidden (a just-closed map's send-off). */
   keepMaps?: ReadonlySet<string>;
-  /** Drop closed tickets closed before this epoch ms, and maps left with none (aquarium death). */
+  /** Closed nodes closed before this epoch ms turn silver (see isDead); maps with no live node are dropped (aquarium death). */
   deathCutoff?: number;
 }
 
@@ -57,6 +57,13 @@ export interface ActionabilityGroup {
 
 export function parseViewMode(value: string | null): ViewMode | null {
   return value === "graph" || value === "hybrid" || value === "aquarium" ? value : null;
+}
+
+/** A closed node whose closed date is before the cutoff has died; open nodes never do. */
+export function isDead(ticket: Ticket, cutoff: number | undefined): boolean {
+  if (cutoff === undefined || !ticket.issue.closed_at) return false;
+  const closedAt = Date.parse(ticket.issue.closed_at);
+  return !Number.isNaN(closedAt) && closedAt < cutoff;
 }
 
 export function projectView(model: Model, filters: ViewFilters): ViewProjection {
@@ -79,22 +86,11 @@ export function projectView(model: Model, filters: ViewFilters): ViewProjection 
     : null;
   const visibleMaps = focusedMap ? [focusedMap] : eligibleMaps;
   let maps = [...visibleMaps];
-  let orphans = selectedMapKey || filters.onlyCompletedMaps ? [] : [...model.orphans];
+  const orphans = selectedMapKey || filters.onlyCompletedMaps ? [] : [...model.orphans];
   const cutoff = filters.deathCutoff;
-  // A closed node past the cutoff is not drawn; open nodes always are. A map with no remaining
-  // nodes is not drawn either, whatever its own dates say.
+  // Dead nodes stay drawn (silver, see isDead); a map whose every node is dead is not drawn.
   if (cutoff !== undefined) {
-    const alive = (ticket: Ticket): boolean => {
-      const closedAt = ticket.issue.closed_at ? Date.parse(ticket.issue.closed_at) : NaN;
-      return Number.isNaN(closedAt) || closedAt >= cutoff;
-    };
-    orphans = orphans.filter(alive);
-    maps = maps.flatMap((map) => {
-      const tickets = map.tickets.filter(alive);
-      if (tickets.length === 0) return [];
-      if (tickets.length === map.tickets.length) return [map];
-      return [{ ...map, tickets, layers: map.layers.map((layer) => layer.filter(alive)).filter((layer) => layer.length > 0) }];
-    });
+    maps = maps.filter((map) => map.tickets.some((ticket) => !isDead(ticket, cutoff)));
   }
 
   return {

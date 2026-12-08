@@ -506,3 +506,12 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
 }
 .wf-death-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
 .wf-death-amount { width: 5rem; text-align: center; }
+
+/* Codefish death: a node past the cutoff goes a pale silver, still softly glowing. */
+.wf-graph-svg .wf-gnode-dead .wf-gnode-dot,
+.wf-graph-svg .wf-gnode-dead.wf-gnode-open .wf-gnode-dot {
+  fill: #dde3e9; stroke: #f4f7fa; stroke-width: 1; filter: none; opacity: 0.9;
+}
+.wf-graph-svg .wf-gnode-dead .wf-gnode-halo { r: 20px; fill: url(#wf-bloom-dead); stroke: none; opacity: 0.6; }
+.wf-bloom-dead stop { stop-color: #e8edf2; }
+.wf-gnode-dead .wf-gnode-label { fill: var(--text-muted); }
