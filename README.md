@@ -42,7 +42,7 @@ to pan, scroll to zoom, **Fit** to re-enable auto-fit.
 | `+` / `-`         | Zoom in / out                   |
 | `M`               | Cycle view mode                 |
 | `,`               | Open settings                   |
-| `?`               | Show the cheat sheet            |
+| `?`               | Show help and shortcuts         |
 | `Esc`             | Close dialogs                   |
 | `Enter` / `Space` | Open the focused card or node   |
 

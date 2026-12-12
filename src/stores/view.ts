@@ -60,8 +60,8 @@ export const useViewStore = defineStore('view', () => {
   const settingsOpen = ref(false)
   /** Not persisted: the mounted graph canvas, registered by GraphCanvasHost for the toolbar. */
   const canvas = shallowRef<CanvasControls | null>(null)
-  /** Not persisted: whether the keyboard cheat sheet is open. */
-  const shortcutsOpen = ref(false)
+  /** Not persisted: whether the About dialog (which holds the keyboard shortcuts) is open. */
+  const aboutOpen = ref(false)
   /** Not persisted: the maps the graph currently shows, shared with the hybrid side panel. */
   const visibleMaps = shallowRef<MapTree[]>([])
   /** Not persisted: folded list headers (`map:<key>`, `group:<key>:<label>`). */
@@ -166,7 +166,7 @@ export const useViewStore = defineStore('view', () => {
 
   return {
     settingsOpen,
-    shortcutsOpen,
+    aboutOpen,
     visibleMaps,
     collapsed,
     toggleCollapsed,

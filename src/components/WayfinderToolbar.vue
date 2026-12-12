@@ -7,12 +7,11 @@
       class="wf-about-btn"
       aria-label="About Wayfinder Code Aquarium"
       aria-haspopup="dialog"
-      @click="aboutOpen = true"
+      @click="view.aboutOpen = true"
     >
       <img :src="fishMark" alt="" class="wf-about-mark" />
       <q-tooltip>About Wayfinder Code Aquarium</q-tooltip>
     </q-btn>
-    <AboutDialog v-model="aboutOpen" />
 
     <q-btn
       v-if="repos.length >= 2"
@@ -146,7 +145,7 @@
       v-model="timeOpen"
       :range="view.deathRange"
       :aquarium="aquarium"
-      @apply="(range) => view.setDeath(view.deathEnabled, range)"
+      @apply="(range) => view.setDeath(true, range)"
     />
 
     <q-btn
@@ -233,7 +232,7 @@
       aria-label="Choose view mode"
       aria-haspopup="menu"
     >
-      <q-tooltip>Switch view: dependency graph, hybrid or code aquarium (M cycles)</q-tooltip>
+      <q-tooltip>Switch view: graph, hybrid or code aquarium (M cycles)</q-tooltip>
       <q-menu>
         <q-list dense>
           <q-item
@@ -311,12 +310,12 @@
       flat
       dense
       round
-      icon="mdi-keyboard-outline"
+      icon="mdi-information-outline"
       class="wf-tb-btn"
-      aria-label="Keyboard shortcuts"
-      @click="view.shortcutsOpen = true"
+      aria-label="About Wayfinder Code Aquarium"
+      @click="view.aboutOpen = true"
     >
-      <q-tooltip>Keyboard shortcuts (?)</q-tooltip>
+      <q-tooltip>About Wayfinder Code Aquarium</q-tooltip>
     </q-btn>
   </div>
 </template>
@@ -329,7 +328,6 @@ import type { CompletedMapsMode, ViewMode } from '../domain/view-state'
 import { useViewStore } from '../stores/view'
 import { useWayfinderStore } from '../stores/wayfinder'
 import fishMark from '../assets/fish-mark.svg'
-import AboutDialog from './AboutDialog.vue'
 import TimeFilterDialog from './TimeFilterDialog.vue'
 
 defineOptions({ name: 'WayfinderToolbar' })
@@ -339,11 +337,10 @@ const view = useViewStore()
 const { text: syncText, stale: syncStale } = useSyncSummary()
 
 const timeOpen = ref(false)
-const aboutOpen = ref(false)
 const aquarium = computed(() => view.mode === 'aquarium')
 
 const modes: { mode: ViewMode; label: string; icon: string }[] = [
-  { mode: 'graph', label: 'Dependency graph', icon: 'mdi-graph-outline' },
+  { mode: 'graph', label: 'Graph', icon: 'mdi-graph-outline' },
   { mode: 'hybrid', label: 'Hybrid', icon: 'mdi-view-split-vertical' },
   { mode: 'aquarium', label: 'Code Aquarium', icon: 'mdi-fish' },
 ]

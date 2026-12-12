@@ -79,7 +79,7 @@
 
           <h3>Views</h3>
           <ul>
-            <li><strong>Dependency graph</strong>: the graph alone, filling the window.</li>
+            <li><strong>Graph</strong>: the graph alone, filling the window.</li>
             <li>
               <strong>Hybrid</strong>: the graph beside a list of each map's tickets grouped as
               Takeable, Claimed, Blocked, Specs and Resolved. Click a card for the details.
@@ -102,8 +102,26 @@
             comments and a button that copies the <code>/wayfinder</code> command for that ticket.
             Right-click for copy, open and unpin. Drag a ticket to pin it, drag the background to
             pan, scroll to zoom, and press <strong>Fit</strong> to bring everything back into view.
-            Press <kbd>?</kbd> for keyboard shortcuts.
+            Press <kbd>?</kbd> to open this dialog.
           </p>
+
+          <h3>Keyboard shortcuts</h3>
+          <div class="wf-shortcuts">
+            <table class="wf-shortcuts-table">
+              <tbody>
+                <tr v-for="shortcut in shortcuts" :key="shortcut.display">
+                  <td>
+                    <kbd>{{ shortcut.display }}</kbd>
+                  </td>
+                  <td>{{ shortcut.description }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="wf-shortcuts-note">
+              Shortcuts are ignored while typing in a field or with a dialog open.
+            </div>
+          </div>
+
           <h3>Under the hood</h3>
           <ul>
             <li>
@@ -153,9 +171,11 @@
 
 <script setup lang="ts">
 import fishMark from '../assets/fish-mark.svg'
+import { FIXED_SHORTCUTS, SHORTCUTS } from '../domain/shortcuts'
 defineOptions({ name: 'AboutDialog' })
 
 const open = defineModel<boolean>({ default: false })
+const shortcuts = [...SHORTCUTS, ...FIXED_SHORTCUTS]
 
 const rows: { label: string; value: string; href?: string }[] = [
   { label: 'License', value: 'MIT' },

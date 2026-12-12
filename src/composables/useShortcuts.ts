@@ -19,7 +19,7 @@ export function useShortcuts(): void {
     zoomOut: () => view.canvas?.zoomBy(1 / 1.15),
     cycleMode: () => view.cycleMode(),
     settings: () => (view.settingsOpen = true),
-    help: () => (view.shortcutsOpen = true),
+    help: () => (view.aboutOpen = true),
   }
 
   function onKeydown(event: KeyboardEvent): void {

@@ -9,13 +9,13 @@
     </q-page-container>
 
     <SettingsDialog v-model="view.settingsOpen" />
-    <ShortcutsDialog v-model="view.shortcutsOpen" />
+    <AboutDialog v-model="view.aboutOpen" />
   </q-layout>
 </template>
 
 <script setup lang="ts">
 import SettingsDialog from '../components/SettingsDialog.vue'
-import ShortcutsDialog from '../components/ShortcutsDialog.vue'
+import AboutDialog from '../components/AboutDialog.vue'
 import WayfinderToolbar from '../components/WayfinderToolbar.vue'
 import { useShortcuts } from '../composables/useShortcuts'
 import { useViewStore } from '../stores/view'

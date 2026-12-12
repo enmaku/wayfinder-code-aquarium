@@ -61,7 +61,7 @@ const CHARGE_REACH = 500
 /** Repulsion reach while tickets relax after their maps are packed, so maps don't shove each other. */
 const CHARGE_REACH_SETTLE = 160
 /**
- * How the canvas behaves. Dependency graph and Hybrid use CLASSIC; the Code Aquarium uses AQUARIUM.
+ * How the canvas behaves. Graph and Hybrid use CLASSIC; the Code Aquarium uses AQUARIUM.
  * Nothing in CLASSIC may change when tuning the aquarium.
  */
 interface GraphProfile {
@@ -119,6 +119,8 @@ const STEP_GAP = 100
 const OFFSCREEN_WATCH = 2000
 /** Margin kept around the graph when fitting, in graph units. */
 const FIT_PAD = 16
+/** The aquarium fits, then backs off by this factor so the codefish have open water around the maps. */
+const AQUARIUM_ROOM = 0.66
 const FIT_TWEEN = 1800
 /**
  * The layout never fully cools: gravity needs a live simulation, so alpha is held at
@@ -351,6 +353,9 @@ export class GraphCanvas {
   /** Fractional simulation ticks carried between frames. */
   private tickDebt = 0
 
+  /** The next render lays the graph out afresh (set when leaving the aquarium). */
+  private forceNextLayout = false
+
   /** An eased re-fit in progress; its target is recomputed each frame as nodes settle. */
   private tween: { from: { x: number; y: number; k: number }; start: number } | null = null
 
@@ -366,6 +371,8 @@ export class GraphCanvas {
     }
     this.tickDebt = 0
     if (profile.autoCamera) this.userMoved = false
+    // Either way the camera eases to its new fit (the aquarium's has room to swim); nothing to do before the first layout.
+    if (this.placed) this.smoothFit()
     this.sim.force(
       'current',
       profile.current
@@ -386,7 +393,13 @@ export class GraphCanvas {
   /** Render `maps`/`orphans` into `host`, keeping layout state from earlier mounts. */
   mount(host: HTMLElement, maps: MapTree[], orphans: Ticket[], options: GraphMountOptions): void {
     this.options = options
+    const leavingAquarium = !options.aquarium && this.profile === AQUARIUM
     this.setProfile(options.aquarium ? AQUARIUM : CLASSIC)
+    // The tank's drifted layout is not a graph layout: lay the maps out afresh, as Spread does.
+    if (leavingAquarium && this.shown) {
+      this.forgetLayout(this.shown)
+      this.forceNextLayout = true
+    }
     host.classList.toggle('wf-hide-node-labels', !!options.aquarium && !options.nodeLabels)
     const graph = buildGraph(maps, orphans)
     this.targetMaps = new Map(
@@ -496,7 +509,8 @@ export class GraphCanvas {
     // is a reshape: nothing is re-laid, the others just re-settle gently.
     const previousMaps = new Set(this.lastMapIds === '' ? [] : this.lastMapIds.split(','))
     const arrived = graph.nodes.some((node) => node.kind === 'map' && !previousMaps.has(node.id))
-    const firstLayout = initial || forceLayout || arrived
+    const firstLayout = initial || forceLayout || arrived || this.forceNextLayout
+    this.forceNextLayout = false
     // Tickets or dependencies added/removed: re-settle. Only sizes changed (a ticket
     // closed or reopened): nudge, so the rest of the graph stays where it is.
     const reshaped = !firstLayout && topology !== this.lastTopology
@@ -605,15 +619,20 @@ export class GraphCanvas {
     // Finish a running playback first, so the layout is for the synced graph.
     const graph = this.playback?.to ?? this.shown
     this.stopPlayback()
+    this.forgetLayout(graph)
+    this.render(graph, new Map(), [], {
+      smoothFit: this.options.animate && !prefersReducedMotion(),
+      forceLayout: true,
+    })
+  }
+
+  /** Drop every node's position (but not the user's pins) so the next layout starts afresh. */
+  private forgetLayout(graph: GraphData): void {
     for (const node of graph.nodes) {
       if (node.kind !== 'map') continue
       this.measuredDiscs.delete(node.id)
     }
     this.simNodes = new Map([...this.simNodes].filter(([id]) => this.pinned.has(id)))
-    this.render(graph, new Map(), [], {
-      smoothFit: this.options.animate && !prefersReducedMotion(),
-      forceLayout: true,
-    })
   }
 
   /**
@@ -772,10 +791,23 @@ export class GraphCanvas {
     const target = this.fitTarget()
     if (!target) return
     this.tween = null
-    this.view = target.view
+    this.view = this.profile.autoCamera ? target.view : this.withRoom(target.view)
     this.placed = true
     this.userMoved = false
     this.applyView()
+  }
+
+  /** Zoom a fitted view out about the center of the screen, leaving swimming room. */
+  private withRoom(view: { x: number; y: number; k: number }): { x: number; y: number; k: number } {
+    const rect = this.viewSize()
+    if (!rect) return view
+    const k = clamp(view.k * AQUARIUM_ROOM, ZOOM_MIN, ZOOM_MAX)
+    const f = k / view.k
+    return {
+      k,
+      x: rect.width / 2 - (rect.width / 2 - view.x) * f,
+      y: rect.height / 2 - (rect.height / 2 - view.y) * f,
+    }
   }
 
   /**
@@ -889,7 +921,8 @@ export class GraphCanvas {
 
   private stepTween(ms: number): void {
     const tween = this.tween
-    const target = this.fitTarget()?.view
+    const fitted = this.fitTarget()?.view
+    const target = fitted && !this.profile.autoCamera ? this.withRoom(fitted) : fitted
     const rect = this.viewSize()
     if (!tween || !target || !rect) {
       this.tween = null

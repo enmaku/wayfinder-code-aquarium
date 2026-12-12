@@ -13,7 +13,7 @@ export interface ShortcutDef {
   action: ShortcutAction
   /** Event keys that trigger it. */
   keys: string[]
-  /** Shown in the cheat sheet. */
+  /** Shown in the About dialog. */
   display: string
   description: string
 }
@@ -28,7 +28,7 @@ export const SHORTCUTS: ShortcutDef[] = [
   { action: 'zoomOut', keys: ['-'], display: '-', description: 'Zoom out' },
   { action: 'cycleMode', keys: ['m'], display: 'M', description: 'Cycle view mode' },
   { action: 'settings', keys: [','], display: ',', description: 'Open settings' },
-  { action: 'help', keys: ['?'], display: '?', description: 'Show this cheat sheet' },
+  { action: 'help', keys: ['?'], display: '?', description: 'Show help and shortcuts' },
 ]
 
 export const FIXED_SHORTCUTS: { display: string; description: string }[] = [
