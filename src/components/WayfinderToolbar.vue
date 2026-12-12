@@ -263,6 +263,19 @@
       <q-tooltip>Settings</q-tooltip>
     </q-btn>
 
+    <q-btn
+      flat
+      dense
+      round
+      size="sm"
+      icon="mdi-keyboard-outline"
+      class="wf-tb-btn"
+      aria-label="Keyboard shortcuts"
+      @click="view.shortcutsOpen = true"
+    >
+      <q-tooltip>Keyboard shortcuts (?)</q-tooltip>
+    </q-btn>
+
     <SyncStatus class="wf-sync-row" />
   </div>
 </template>

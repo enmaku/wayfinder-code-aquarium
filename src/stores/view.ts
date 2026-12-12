@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref, shallowRef } from 'vue'
+import { computed, reactive, ref, shallowRef } from 'vue'
 import {
   DEFAULT_DEATH_RANGE,
   deathCutoff,
@@ -9,6 +9,7 @@ import {
   type DeathRange,
   type ViewMode,
 } from '../domain/view-state'
+import type { MapTree } from '../domain/model'
 
 const MODE_KEY = 'wayfinder-view-mode'
 const GRAPH_ANIMATE_KEY = 'wayfinder-graph-animate'
@@ -59,6 +60,14 @@ export const useViewStore = defineStore('view', () => {
   const settingsOpen = ref(false)
   /** Not persisted: the mounted graph canvas, registered by GraphCanvasHost for the toolbar. */
   const canvas = shallowRef<CanvasControls | null>(null)
+  /** Not persisted: whether the keyboard cheat sheet is open. */
+  const shortcutsOpen = ref(false)
+  /** Not persisted: the maps the graph currently shows, shared with the hybrid side panel. */
+  const visibleMaps = shallowRef<MapTree[]>([])
+  /** Not persisted: folded list headers (`map:<key>`, `group:<key>:<label>`). */
+  const collapsed = reactive(new Set<string>())
+  /** Maps whose Resolved group has had its first-seen default applied. */
+  const resolvedDefaulted = new Set<string>()
   const mode = ref<ViewMode>(parseViewMode(read(MODE_KEY)) ?? 'graph')
   const animateSetting = ref(read(GRAPH_ANIMATE_KEY) === 'true')
   const hiddenRepoNames = ref<string[]>(readHiddenRepos())
@@ -81,6 +90,19 @@ export const useViewStore = defineStore('view', () => {
   /** The aquarium is always in motion; other modes follow the setting. */
   const graphAnimate = computed(() => mode.value === 'aquarium' || animateSetting.value)
 
+  function toggleCollapsed(key: string): void {
+    if (!collapsed.delete(key)) collapsed.add(key)
+  }
+  /** Resolved starts folded the first time a map is seen; later toggles are the user's. */
+  function defaultMapCollapse(mapKey: string): void {
+    if (resolvedDefaulted.has(mapKey)) return
+    resolvedDefaulted.add(mapKey)
+    collapsed.add(`group:${mapKey}:Resolved`)
+  }
+  const MODE_ORDER: ViewMode[] = ['graph', 'hybrid', 'aquarium']
+  function cycleMode(): void {
+    setMode(MODE_ORDER[(MODE_ORDER.indexOf(mode.value) + 1) % MODE_ORDER.length]!)
+  }
   function setMode(next: ViewMode): void {
     mode.value = next
     write(MODE_KEY, next)
@@ -136,6 +158,12 @@ export const useViewStore = defineStore('view', () => {
 
   return {
     settingsOpen,
+    shortcutsOpen,
+    visibleMaps,
+    collapsed,
+    toggleCollapsed,
+    defaultMapCollapse,
+    cycleMode,
     canvas,
     mode,
     selectedMapKey,
