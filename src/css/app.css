@@ -99,6 +99,7 @@ body {
 .wf-dialog-card {
   width: 44rem;
   max-width: 95vw;
+  border-left: 3px solid var(--tc, var(--text-faint));
   background: var(--background-primary);
   color: var(--text-normal);
 }

@@ -1,16 +1,16 @@
 <template>
   <q-dialog v-model="open">
-    <q-card v-if="target" class="wf-modal wf-dialog-card">
+    <q-card v-if="target" class="wf-modal wf-dialog-card" :class="typeClass">
       <q-card-section class="wf-modal-head">
         <div class="wf-row1">
           <span class="wf-num">#{{ target.issue.number }}</span>
           <template v-if="ticket">
-            <span class="wf-type" :class="`wf-hc-${ticket.type}`">{{ ticket.type }}</span>
+            <span class="wf-type">{{ ticket.type }}</span>
             <span class="wf-mode" :class="`wf-mode-${ticket.mode.toLowerCase()}`">
               {{ ticket.mode }}
             </span>
           </template>
-          <span v-else class="wf-type wf-hc-map">map</span>
+          <span v-else class="wf-type">map</span>
           <span class="wf-modal-state">{{ stateText }}</span>
         </div>
         <div class="wf-modal-title">{{ target.issue.title }}</div>
@@ -128,6 +128,9 @@ const target = computed(() => {
 const progress = computed(() =>
   props.map && props.map.total ? props.map.resolved / props.map.total : 0,
 )
+
+/** Sets --tc (the type colour) for the card's border and the type tag's tint; maps are purple. */
+const typeClass = computed(() => (props.ticket ? `wf-t-${props.ticket.type}` : 'wf-t-map'))
 
 const stateText = computed(() => {
   const issue = target.value?.issue
