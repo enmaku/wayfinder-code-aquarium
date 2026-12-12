@@ -788,7 +788,7 @@
 .wf-gnode-closed .wf-gnode-label {
   fill: var(--text-muted);
 }
-/* Completed-maps-only view: completed nodes are drawn like open ones. */
+/* Aquarium showing only completed maps: completed nodes are drawn like open ones. */
 .wf-gnode-vivid .wf-gnode-dot,
 .wf-gnode-map.wf-gnode-vivid .wf-gnode-dot {
   stroke: none;

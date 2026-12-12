@@ -228,7 +228,7 @@ function render(): void {
     hoverCards,
     animate: view.graphAnimate,
     aquarium: view.mode === 'aquarium',
-    vividCompleted: view.completedMaps === 'only',
+    vividCompleted: view.mode === 'aquarium' && view.completedMaps === 'only',
     deathCutoff: view.activeDeathCutoff(),
     nodeLabels: view.nodeLabels,
     fromSync: renderingSync,

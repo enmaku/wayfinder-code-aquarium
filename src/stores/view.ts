@@ -119,6 +119,14 @@ export const useViewStore = defineStore('view', () => {
     completedMaps.value = next
     write(SHOW_COMPLETED_MAPS_KEY, next === 'hide' ? 'false' : next === 'only' ? 'only' : 'true')
   }
+  /**
+   * Demo mode starts on open maps only (24 maps are a lot to take in). Applies only while the
+   * user has never chosen a completed-maps mode; it is not written, so it doesn't stick.
+   */
+  function applyDemoDefaults(demo: boolean): void {
+    if (read(SHOW_COMPLETED_MAPS_KEY) !== null) return
+    completedMaps.value = demo ? 'hide' : 'show'
+  }
   function toggleNodeLabels(): void {
     nodeLabels.value = !nodeLabels.value
     write(NODE_LABELS_KEY, String(nodeLabels.value))
@@ -179,6 +187,7 @@ export const useViewStore = defineStore('view', () => {
     toggleAnimate,
     setSelectedMap,
     setCompletedMaps,
+    applyDemoDefaults,
     toggleNodeLabels,
     setDeath,
     toggleRepo,

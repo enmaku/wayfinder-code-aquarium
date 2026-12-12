@@ -55,6 +55,12 @@
               color. They stay on the graph so you can see what each map got done.
             </li>
             <li>
+              <strong>The Code Aquarium has its own glow rules when only completed maps are
+              shown.</strong> Set the completed-maps toggle to "Only" and completed nodes are drawn
+              at full size, glowing like open ones, with no shrinking or dimming, for maximum
+              visual enjoyment. The other views keep the normal rules.
+            </li>
+            <li>
               <strong>Dashed lines</strong> mean the blocker at that end is still open.
               <strong>Solid lines</strong> mean it is satisfied. <strong>Green lines</strong> lead
               to a frontier ticket: the dependency just cleared. Thin gray lines tie root tickets to
@@ -81,6 +87,12 @@
             <li>
               <strong>Code Aquarium</strong>: the same data as a living tank. Maps drift on a slow
               current and swim now and then; click empty water to feed them.
+            </li>
+            <li>
+              <strong>Recommended way to watch the aquarium:</strong> show only completed maps, turn
+              on a death age filter so old completed work drops out, and zoom out a bit so the
+              codefish have room to swim. New codefish will appear as maps are completed, and they
+              will swim around until they are filtered out by age. It's like printing dopamine.
             </li>
           </ul>
 

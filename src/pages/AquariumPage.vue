@@ -69,6 +69,8 @@ const store = useWayfinderStore()
 const view = useViewStore()
 useSyncScheduler()
 
+watch(() => store.demo, (demo) => view.applyDemoDefaults(demo), { immediate: true })
+
 const hasData = computed(() => store.configuredRepos.some((repo) => store.snapshots[repo]))
 
 const errorLines = computed(() => {

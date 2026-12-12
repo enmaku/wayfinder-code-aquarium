@@ -1,0 +1,2554 @@
+{
+ "repo": "demo/aquarium",
+ "maps": [
+  {
+   "monthsAgo": 23,
+   "title": "Launch a public status page",
+   "body": "## Destination\n\nCustomers can see live uptime and incident history without filing a ticket.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research uptime data sources",
+     "body": "Gather prior art and constraints for uptime data sources. End with a short recommendation.",
+     "day": 6.1,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "task",
+     "title": "Wire up incident templates",
+     "body": "Do the work for incident templates.",
+     "day": 13.1,
+     "ready": "human",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship page hosting",
+     "body": "Do the work for page hosting.",
+     "day": 20.1,
+     "ready": "agent",
+     "blockedBy": [
+      "t2"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 20.6
+  },
+  {
+   "monthsAgo": 22,
+   "title": "Replace the legacy login form",
+   "body": "## Destination\n\nOne modern sign-in flow, with no support tickets about lost sessions.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research session cookie lifetime",
+     "body": "Gather prior art and constraints for session cookie lifetime. End with a short recommendation.",
+     "day": 2.5,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "grilling",
+     "title": "Settle the open questions on password reset flow",
+     "body": "Walk through the open questions on password reset flow and record the decisions.",
+     "day": 10.4,
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship login rate limiting",
+     "body": "Do the work for login rate limiting.",
+     "day": 20.8,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 21.3
+  },
+  {
+   "monthsAgo": 21,
+   "title": "Search on the docs site",
+   "body": "## Destination\n\nReaders find the right page in two keystrokes.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research search index strategy",
+     "body": "Gather prior art and constraints for search index strategy. End with a short recommendation.",
+     "day": 4.9,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "task",
+     "title": "Wire up ranking rules",
+     "body": "Do the work for ranking rules.",
+     "day": 11.8,
+     "ready": "human",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship typeahead UI",
+     "body": "Do the work for typeahead UI.",
+     "day": 17.1,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "prototype",
+     "title": "Prototype empty-result states",
+     "body": "Build a throwaway prototype to answer how empty-result states should feel.",
+     "day": 15.4,
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up search analytics events",
+     "body": "Do the work for search analytics events.",
+     "day": 22.4,
+     "ready": "agent",
+     "blockedBy": [
+      "t2",
+      "t3"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 22.9
+  },
+  {
+   "monthsAgo": 20,
+   "title": "Dark mode",
+   "body": "## Destination\n\nEvery screen has a readable dark theme that follows the OS.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research color token audit",
+     "body": "Gather prior art and constraints for color token audit. End with a short recommendation.",
+     "day": 5.1,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "task",
+     "title": "Wire up contrast checks",
+     "body": "Do the work for contrast checks.",
+     "day": 9.3,
+     "ready": "human",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship theme switcher",
+     "body": "Do the work for theme switcher.",
+     "day": 13.4,
+     "ready": "agent",
+     "blockedBy": [
+      "t2"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "prototype",
+     "title": "Prototype image and logo variants",
+     "body": "Build a throwaway prototype to answer how image and logo variants should feel.",
+     "day": 17.6,
+     "blockedBy": [
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up print styles",
+     "body": "Do the work for print styles.",
+     "day": 25.9,
+     "ready": "agent",
+     "blockedBy": [
+      "t4"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 26.4
+  },
+  {
+   "monthsAgo": 19,
+   "title": "Billing migration",
+   "body": "## Destination\n\nMove all accounts to the new billing provider with no missed invoices.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research invoice export",
+     "body": "Gather prior art and constraints for invoice export. End with a short recommendation.",
+     "day": 4.9,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "grilling",
+     "title": "Settle the open questions on tax rules by region",
+     "body": "Walk through the open questions on tax rules by region and record the decisions.",
+     "day": 12.7,
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "research",
+     "title": "Research proration logic",
+     "body": "Gather prior art and constraints for proration logic. End with a short recommendation.",
+     "day": 10.2,
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "task",
+     "title": "Build webhook handling",
+     "body": "Do the work for webhook handling.",
+     "day": 20.7,
+     "ready": "human",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up dunning emails",
+     "body": "Do the work for dunning emails.",
+     "day": 18.2,
+     "ready": "agent",
+     "blockedBy": [
+      "t2",
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t6",
+     "type": "task",
+     "title": "Ship cutover plan",
+     "body": "Do the work for cutover plan.",
+     "day": 15.7,
+     "ready": "human",
+     "blockedBy": [
+      "t3"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 21.2
+  },
+  {
+   "monthsAgo": 18,
+   "title": "Mobile push notifications",
+   "body": "## Destination\n\nUsers get timely pushes they can control.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research push provider choice",
+     "body": "Gather prior art and constraints for push provider choice. End with a short recommendation.",
+     "day": 9.1,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "task",
+     "title": "Wire up opt-in prompt",
+     "body": "Do the work for opt-in prompt.",
+     "day": 19.5,
+     "ready": "human",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship topic model",
+     "body": "Do the work for topic model.",
+     "day": 17,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "task",
+     "title": "Build quiet hours",
+     "body": "Do the work for quiet hours.",
+     "day": 24.9,
+     "ready": "human",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up delivery metrics",
+     "body": "Do the work for delivery metrics.",
+     "day": 22.4,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 25.4
+  },
+  {
+   "monthsAgo": 17,
+   "title": "Accessibility audit",
+   "body": "## Destination\n\nMeet WCAG AA across the core flows.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research keyboard navigation",
+     "body": "Gather prior art and constraints for keyboard navigation. End with a short recommendation.",
+     "day": 3,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "grilling",
+     "title": "Settle the open questions on screen reader labels",
+     "body": "Walk through the open questions on screen reader labels and record the decisions.",
+     "day": 10.8,
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "research",
+     "title": "Research focus rings",
+     "body": "Gather prior art and constraints for focus rings. End with a short recommendation.",
+     "day": 8.4,
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "grilling",
+     "title": "Settle the open questions on motion preferences",
+     "body": "Walk through the open questions on motion preferences and record the decisions.",
+     "day": 5.9,
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up audit report",
+     "body": "Do the work for audit report.",
+     "day": 16.3,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 16.8
+  },
+  {
+   "monthsAgo": 16,
+   "title": "Offline sync",
+   "body": "## Destination\n\nThe app stays useful with no connection and reconciles cleanly afterward.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research conflict policy",
+     "body": "Gather prior art and constraints for conflict policy. End with a short recommendation.",
+     "day": 4.2,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "grilling",
+     "title": "Settle the open questions on local storage limits",
+     "body": "Walk through the open questions on local storage limits and record the decisions.",
+     "day": 3,
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship queue persistence",
+     "body": "Do the work for queue persistence.",
+     "day": 13.3,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "prototype",
+     "title": "Prototype retry backoff",
+     "body": "Build a throwaway prototype to answer how retry backoff should feel.",
+     "day": 12.1,
+     "blockedBy": [
+      "t2",
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up delta format",
+     "body": "Do the work for delta format.",
+     "day": 10.9,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t6",
+     "type": "task",
+     "title": "Ship merge UI",
+     "body": "Do the work for merge UI.",
+     "day": 16.1,
+     "ready": "human",
+     "blockedBy": [
+      "t3",
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t7",
+     "type": "prototype",
+     "title": "Prototype background sync",
+     "body": "Build a throwaway prototype to answer how background sync should feel.",
+     "day": 14.9,
+     "blockedBy": [
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t8",
+     "type": "task",
+     "title": "Wire up sync status banner",
+     "body": "Do the work for sync status banner.",
+     "day": 18.8,
+     "ready": "human",
+     "blockedBy": [
+      "t5",
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t9",
+     "type": "task",
+     "title": "Ship stale data warnings",
+     "body": "Do the work for stale data warnings.",
+     "day": 24,
+     "ready": "agent",
+     "blockedBy": [
+      "t6"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t10",
+     "type": "task",
+     "title": "Build offline test matrix",
+     "body": "Do the work for offline test matrix.",
+     "day": 22.8,
+     "ready": "human",
+     "blockedBy": [
+      "t7",
+      "t8"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 24.5
+  },
+  {
+   "monthsAgo": 15,
+   "title": "Team permissions",
+   "body": "## Destination\n\nAdmins can grant exactly the access a teammate needs.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research role vocabulary",
+     "body": "Gather prior art and constraints for role vocabulary. End with a short recommendation.",
+     "day": 5.3,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "task",
+     "title": "Wire up permission inheritance",
+     "body": "Do the work for permission inheritance.",
+     "day": 9.5,
+     "ready": "human",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship invite flow",
+     "body": "Do the work for invite flow.",
+     "day": 8.5,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "prototype",
+     "title": "Prototype role editor",
+     "body": "Build a throwaway prototype to answer how role editor should feel.",
+     "day": 12.6,
+     "blockedBy": [
+      "t2",
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up API scopes",
+     "body": "Do the work for API scopes.",
+     "day": 15.8,
+     "ready": "agent",
+     "blockedBy": [
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t6",
+     "type": "task",
+     "title": "Ship permission checks",
+     "body": "Do the work for permission checks.",
+     "day": 14.8,
+     "ready": "human",
+     "blockedBy": [
+      "t2",
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t7",
+     "type": "prototype",
+     "title": "Prototype audit of existing users",
+     "body": "Build a throwaway prototype to answer how audit of existing users should feel.",
+     "day": 19,
+     "blockedBy": [
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t8",
+     "type": "task",
+     "title": "Wire up upgrade prompts",
+     "body": "Do the work for upgrade prompts.",
+     "day": 18,
+     "ready": "human",
+     "blockedBy": [
+      "t5",
+      "t6"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t9",
+     "type": "task",
+     "title": "Ship migration of old roles",
+     "body": "Do the work for migration of old roles.",
+     "day": 26.3,
+     "ready": "agent",
+     "blockedBy": [
+      "t7",
+      "t8"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 26.8
+  },
+  {
+   "monthsAgo": 14,
+   "title": "Import wizard",
+   "body": "## Destination\n\nBring data in from a CSV or a competitor export in under five minutes.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research import formats",
+     "body": "Gather prior art and constraints for import formats. End with a short recommendation.",
+     "day": 2.8,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "task",
+     "title": "Wire up column mapping model",
+     "body": "Do the work for column mapping model.",
+     "day": 7,
+     "ready": "human",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship dry-run preview",
+     "body": "Do the work for dry-run preview.",
+     "day": 10.2,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "spec",
+     "title": "Spec: Import wizard",
+     "body": "Spec for import wizard spec; its implementation tickets hang below.",
+     "day": 26.1,
+     "blockedBy": [
+      "t2",
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "impl",
+     "title": "Implement file upload step",
+     "body": "Implement file upload step as described in the spec.",
+     "day": 18.5,
+     "ready": "agent",
+     "parent": "t4",
+     "state": "closed"
+    },
+    {
+     "key": "t6",
+     "type": "impl",
+     "title": "Add mapping step",
+     "body": "Implement mapping step as described in the spec.",
+     "day": 17.5,
+     "ready": "human",
+     "parent": "t4",
+     "state": "closed"
+    },
+    {
+     "key": "t7",
+     "type": "impl",
+     "title": "Implement error report download",
+     "body": "Implement error report download as described in the spec.",
+     "day": 25.8,
+     "ready": "agent",
+     "parent": "t4",
+     "blockedBy": [
+      "t5",
+      "t6"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t8",
+     "type": "impl",
+     "title": "Add background job runner",
+     "body": "Implement background job runner as described in the spec.",
+     "day": 24.8,
+     "ready": "human",
+     "parent": "t4",
+     "blockedBy": [
+      "t6"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t9",
+     "type": "impl",
+     "title": "Implement progress screen",
+     "body": "Implement progress screen as described in the spec.",
+     "day": 23.9,
+     "ready": "agent",
+     "parent": "t4",
+     "blockedBy": [
+      "t5",
+      "t6"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 26.6
+  },
+  {
+   "monthsAgo": 13,
+   "title": "Dashboard performance",
+   "body": "## Destination\n\nThe home dashboard renders in under a second on a mid-range laptop.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research render profiling",
+     "body": "Gather prior art and constraints for render profiling. End with a short recommendation.",
+     "day": 5.4,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "grilling",
+     "title": "Settle the open questions on query audit",
+     "body": "Walk through the open questions on query audit and record the decisions.",
+     "day": 4.1,
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "research",
+     "title": "Research bundle size budget",
+     "body": "Gather prior art and constraints for bundle size budget. End with a short recommendation.",
+     "day": 2.9,
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "prototype",
+     "title": "Prototype query batching",
+     "body": "Build a throwaway prototype to answer how query batching should feel.",
+     "day": 13.3,
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up chart virtualization",
+     "body": "Do the work for chart virtualization.",
+     "day": 12,
+     "ready": "agent",
+     "blockedBy": [
+      "t2",
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t6",
+     "type": "task",
+     "title": "Ship cache headers",
+     "body": "Do the work for cache headers.",
+     "day": 10.8,
+     "ready": "human",
+     "blockedBy": [
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t7",
+     "type": "prototype",
+     "title": "Prototype skeleton loaders",
+     "body": "Build a throwaway prototype to answer how skeleton loaders should feel.",
+     "day": 9.6,
+     "blockedBy": [
+      "t1",
+      "t2"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t8",
+     "type": "task",
+     "title": "Wire up lazy panels",
+     "body": "Do the work for lazy panels.",
+     "day": 14.8,
+     "ready": "human",
+     "blockedBy": [
+      "t4",
+      "t5"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t9",
+     "type": "task",
+     "title": "Ship image sizing",
+     "body": "Do the work for image sizing.",
+     "day": 18.7,
+     "ready": "agent",
+     "blockedBy": [
+      "t5"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t10",
+     "type": "prototype",
+     "title": "Prototype prefetch on hover",
+     "body": "Build a throwaway prototype to answer how prefetch on hover should feel.",
+     "day": 17.5,
+     "blockedBy": [
+      "t6",
+      "t7"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t11",
+     "type": "task",
+     "title": "Wire up web worker for aggregation",
+     "body": "Do the work for web worker for aggregation.",
+     "day": 16.3,
+     "ready": "agent",
+     "blockedBy": [
+      "t7"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t12",
+     "type": "task",
+     "title": "Ship performance budget in CI",
+     "body": "Do the work for performance budget in CI.",
+     "day": 21.5,
+     "ready": "human",
+     "blockedBy": [
+      "t8"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t13",
+     "type": "task",
+     "title": "Build regression alerts",
+     "body": "Do the work for regression alerts.",
+     "day": 25.4,
+     "ready": "agent",
+     "blockedBy": [
+      "t9",
+      "t10"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t14",
+     "type": "task",
+     "title": "Wire up before and after report",
+     "body": "Do the work for before and after report.",
+     "day": 24.2,
+     "ready": "human",
+     "blockedBy": [
+      "t10"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 25.9
+  },
+  {
+   "monthsAgo": 12,
+   "title": "Rename the public API",
+   "body": "## Destination\n\nConsistent resource names, with a deprecation path for the old ones.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research naming conventions",
+     "body": "Gather prior art and constraints for naming conventions. End with a short recommendation.",
+     "day": 3.4,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "task",
+     "title": "Wire up alias and deprecation layer",
+     "body": "Do the work for alias and deprecation layer.",
+     "day": 24.2,
+     "ready": "human",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 24.7
+  },
+  {
+   "monthsAgo": 11,
+   "title": "CI pipeline overhaul",
+   "body": "## Destination\n\nPull request checks finish in under ten minutes.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research flaky test census",
+     "body": "Gather prior art and constraints for flaky test census. End with a short recommendation.",
+     "day": 3.8,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "grilling",
+     "title": "Settle the open questions on runner sizing",
+     "body": "Walk through the open questions on runner sizing and record the decisions.",
+     "day": 2.8,
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship dependency caching",
+     "body": "Do the work for dependency caching.",
+     "day": 7,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "prototype",
+     "title": "Prototype test sharding",
+     "body": "Build a throwaway prototype to answer how test sharding should feel.",
+     "day": 10.1,
+     "blockedBy": [
+      "t2",
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up lint split",
+     "body": "Do the work for lint split.",
+     "day": 14.3,
+     "ready": "agent",
+     "blockedBy": [
+      "t3",
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t6",
+     "type": "task",
+     "title": "Ship build matrix",
+     "body": "Do the work for build matrix.",
+     "day": 13.3,
+     "ready": "human",
+     "blockedBy": [
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t7",
+     "type": "prototype",
+     "title": "Prototype artifact retention",
+     "body": "Build a throwaway prototype to answer how artifact retention should feel.",
+     "day": 17.5,
+     "blockedBy": [
+      "t5"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t8",
+     "type": "task",
+     "title": "Wire up status reporting",
+     "body": "Do the work for status reporting.",
+     "day": 20.6,
+     "ready": "human",
+     "blockedBy": [
+      "t6",
+      "t5"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t9",
+     "type": "task",
+     "title": "Ship merge queue",
+     "body": "Do the work for merge queue.",
+     "day": 24.8,
+     "ready": "agent",
+     "blockedBy": [
+      "t7",
+      "t8"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t10",
+     "type": "task",
+     "title": "Build rollout and docs",
+     "body": "Do the work for rollout and docs.",
+     "day": 23.8,
+     "ready": "human",
+     "blockedBy": [
+      "t8"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 25.3
+  },
+  {
+   "monthsAgo": 10,
+   "title": "Public API v2",
+   "body": "## Destination\n\nA stable, versioned API that partners can build against.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research versioning policy",
+     "body": "Gather prior art and constraints for versioning policy. End with a short recommendation.",
+     "day": 5.5,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "grilling",
+     "title": "Settle the open questions on pagination style",
+     "body": "Walk through the open questions on pagination style and record the decisions.",
+     "day": 4.5,
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship authentication model",
+     "body": "Do the work for authentication model.",
+     "day": 8.7,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "spec",
+     "title": "Spec: API v2",
+     "body": "Spec for API v2 spec; its implementation tickets hang below.",
+     "day": 26.8,
+     "blockedBy": [
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "impl",
+     "title": "Implement resource endpoints",
+     "body": "Implement resource endpoints as described in the spec.",
+     "day": 21.1,
+     "ready": "agent",
+     "parent": "t4",
+     "state": "closed"
+    },
+    {
+     "key": "t6",
+     "type": "impl",
+     "title": "Add error format",
+     "body": "Implement error format as described in the spec.",
+     "day": 20.1,
+     "ready": "human",
+     "parent": "t4",
+     "state": "closed"
+    },
+    {
+     "key": "t7",
+     "type": "impl",
+     "title": "Implement rate limit headers",
+     "body": "Implement rate limit headers as described in the spec.",
+     "day": 19.2,
+     "ready": "agent",
+     "parent": "t4",
+     "state": "closed"
+    },
+    {
+     "key": "t8",
+     "type": "impl",
+     "title": "Add OpenAPI document",
+     "body": "Implement OpenAPI document as described in the spec.",
+     "day": 23.3,
+     "ready": "human",
+     "parent": "t4",
+     "blockedBy": [
+      "t5",
+      "t6"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t9",
+     "type": "impl",
+     "title": "Implement SDK generation",
+     "body": "Implement SDK generation as described in the spec.",
+     "day": 26.5,
+     "ready": "agent",
+     "parent": "t4",
+     "blockedBy": [
+      "t6"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 27.3
+  },
+  {
+   "monthsAgo": 9,
+   "title": "Localization",
+   "body": "## Destination\n\nShip the UI in six languages without code changes per language.",
+   "state": "open",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research string extraction approach",
+     "body": "Gather prior art and constraints for string extraction approach. End with a short recommendation.",
+     "day": 3,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "task",
+     "title": "Wire up translation vendor",
+     "body": "Do the work for translation vendor.",
+     "day": 7.2,
+     "ready": "human",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship plural rules",
+     "body": "Do the work for plural rules.",
+     "day": 10.3,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "prototype",
+     "title": "Prototype date and number formats",
+     "body": "Build a throwaway prototype to answer how date and number formats should feel.",
+     "day": 9.4,
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up string freeze process",
+     "body": "Do the work for string freeze process.",
+     "day": 13.5,
+     "ready": "agent",
+     "blockedBy": [
+      "t2",
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t6",
+     "type": "task",
+     "title": "Ship extract strings",
+     "body": "Do the work for extract strings.",
+     "day": 12.5,
+     "ready": "human",
+     "blockedBy": [
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t7",
+     "type": "prototype",
+     "title": "Prototype right-to-left layout",
+     "body": "Build a throwaway prototype to answer how right-to-left layout should feel.",
+     "day": 15.7,
+     "blockedBy": [
+      "t4",
+      "t2"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t8",
+     "type": "task",
+     "title": "Wire up font fallbacks",
+     "body": "Do the work for font fallbacks.",
+     "day": 14.7,
+     "ready": "human",
+     "blockedBy": [
+      "t2"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t9",
+     "type": "task",
+     "title": "Ship locale picker",
+     "body": "Do the work for locale picker.",
+     "day": 13.7,
+     "ready": "agent",
+     "blockedBy": [
+      "t3",
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t10",
+     "type": "prototype",
+     "title": "Prototype pseudo-locale testing",
+     "body": "Build a throwaway prototype to answer how pseudo-locale testing should feel.",
+     "day": 17.9,
+     "blockedBy": [
+      "t5"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t11",
+     "type": "task",
+     "title": "Wire up translation memory",
+     "body": "Do the work for translation memory.",
+     "day": 21,
+     "ready": "agent",
+     "blockedBy": [
+      "t6",
+      "t7"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t12",
+     "type": "task",
+     "title": "Ship screenshot review",
+     "body": "Do the work for screenshot review.",
+     "day": 20,
+     "ready": "human",
+     "blockedBy": [
+      "t7"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t13",
+     "type": "task",
+     "title": "Build language launch checklist",
+     "body": "Do the work for language launch checklist.",
+     "day": 23.1,
+     "ready": "agent",
+     "blockedBy": [
+      "t10",
+      "t11"
+     ],
+     "state": "open",
+     "claimed": true
+    }
+   ],
+   "day": 21.4
+  },
+  {
+   "monthsAgo": 8,
+   "title": "Audit log",
+   "body": "## Destination\n\nEvery sensitive action is recorded and searchable by admins.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research events worth logging",
+     "body": "Gather prior art and constraints for events worth logging. End with a short recommendation.",
+     "day": 7.1,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "grilling",
+     "title": "Settle the open questions on retention rules",
+     "body": "Walk through the open questions on retention rules and record the decisions.",
+     "day": 5.4,
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship event schema",
+     "body": "Do the work for event schema.",
+     "day": 12.4,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "prototype",
+     "title": "Prototype write path",
+     "body": "Build a throwaway prototype to answer how write path should feel.",
+     "day": 10.7,
+     "blockedBy": [
+      "t2",
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up search UI",
+     "body": "Do the work for search UI.",
+     "day": 16,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t6",
+     "type": "task",
+     "title": "Ship CSV export",
+     "body": "Do the work for CSV export.",
+     "day": 22.9,
+     "ready": "human",
+     "blockedBy": [
+      "t3",
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t7",
+     "type": "task",
+     "title": "Build tamper evidence",
+     "body": "Do the work for tamper evidence.",
+     "day": 21.3,
+     "ready": "agent",
+     "blockedBy": [
+      "t4"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 23.4
+  },
+  {
+   "monthsAgo": 7,
+   "title": "Onboarding emails",
+   "body": "## Destination\n\nNew users get a short, useful sequence that lifts week-one activation.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research current activation funnel",
+     "body": "Gather prior art and constraints for current activation funnel. End with a short recommendation.",
+     "day": 2.1,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "task",
+     "title": "Wire up sequence length",
+     "body": "Do the work for sequence length.",
+     "day": 9,
+     "ready": "human",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship template system",
+     "body": "Do the work for template system.",
+     "day": 8.2,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "prototype",
+     "title": "Prototype trigger rules",
+     "body": "Build a throwaway prototype to answer how trigger rules should feel.",
+     "day": 11.7,
+     "blockedBy": [
+      "t2",
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up unsubscribe handling",
+     "body": "Do the work for unsubscribe handling.",
+     "day": 10.9,
+     "ready": "agent",
+     "blockedBy": [
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t6",
+     "type": "task",
+     "title": "Ship A/B harness",
+     "body": "Do the work for A/B harness.",
+     "day": 17.8,
+     "ready": "human",
+     "blockedBy": [
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t7",
+     "type": "prototype",
+     "title": "Prototype copy review",
+     "body": "Build a throwaway prototype to answer how copy review should feel.",
+     "day": 16.9,
+     "blockedBy": [
+      "t5",
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t8",
+     "type": "task",
+     "title": "Wire up send-time tuning",
+     "body": "Do the work for send-time tuning.",
+     "day": 20.4,
+     "ready": "human",
+     "blockedBy": [
+      "t6",
+      "t7"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t9",
+     "type": "task",
+     "title": "Ship results write-up",
+     "body": "Do the work for results write-up.",
+     "day": 23.9,
+     "ready": "agent",
+     "blockedBy": [
+      "t8"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 24.4
+  },
+  {
+   "monthsAgo": 6,
+   "title": "Data warehouse export",
+   "body": "## Destination\n\nAnalysts can query product data in the warehouse within the hour.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research warehouse vendor options",
+     "body": "Gather prior art and constraints for warehouse vendor options. End with a short recommendation.",
+     "day": 4.7,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "grilling",
+     "title": "Settle the open questions on PII handling",
+     "body": "Walk through the open questions on PII handling and record the decisions.",
+     "day": 3.4,
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "research",
+     "title": "Research table naming",
+     "body": "Gather prior art and constraints for table naming. End with a short recommendation.",
+     "day": 2.2,
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "grilling",
+     "title": "Settle the open questions on change data capture",
+     "body": "Walk through the open questions on change data capture and record the decisions.",
+     "day": 6.1,
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up schema registry",
+     "body": "Do the work for schema registry.",
+     "day": 11.3,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t6",
+     "type": "task",
+     "title": "Ship initial backfill",
+     "body": "Do the work for initial backfill.",
+     "day": 10.1,
+     "ready": "human",
+     "blockedBy": [
+      "t2",
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t7",
+     "type": "prototype",
+     "title": "Prototype incremental loader",
+     "body": "Build a throwaway prototype to answer how incremental loader should feel.",
+     "day": 8.9,
+     "blockedBy": [
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t8",
+     "type": "task",
+     "title": "Wire up late-arriving data",
+     "body": "Do the work for late-arriving data.",
+     "day": 12.8,
+     "ready": "human",
+     "blockedBy": [
+      "t4",
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t9",
+     "type": "task",
+     "title": "Ship row-level security",
+     "body": "Do the work for row-level security.",
+     "day": 11.6,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t10",
+     "type": "prototype",
+     "title": "Prototype data quality tests",
+     "body": "Build a throwaway prototype to answer how data quality tests should feel.",
+     "day": 16.8,
+     "blockedBy": [
+      "t5",
+      "t6"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t11",
+     "type": "task",
+     "title": "Wire up lineage docs",
+     "body": "Do the work for lineage docs.",
+     "day": 15.5,
+     "ready": "agent",
+     "blockedBy": [
+      "t6"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t12",
+     "type": "task",
+     "title": "Ship cost alerts",
+     "body": "Do the work for cost alerts.",
+     "day": 19.5,
+     "ready": "human",
+     "blockedBy": [
+      "t7",
+      "t8"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t13",
+     "type": "prototype",
+     "title": "Prototype consumer onboarding",
+     "body": "Build a throwaway prototype to answer how consumer onboarding should feel.",
+     "day": 18.2,
+     "blockedBy": [
+      "t8"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t14",
+     "type": "task",
+     "title": "Wire up go-live review",
+     "body": "Do the work for go-live review.",
+     "day": 23.5,
+     "ready": "human",
+     "blockedBy": [
+      "t10"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 24
+  },
+  {
+   "monthsAgo": 5,
+   "title": "Plugin system",
+   "body": "## Destination\n\nThird parties can extend the app safely.",
+   "state": "open",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research extension points",
+     "body": "Gather prior art and constraints for extension points. End with a short recommendation.",
+     "day": 4,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "task",
+     "title": "Wire up sandbox model",
+     "body": "Do the work for sandbox model.",
+     "day": 6.6,
+     "ready": "human",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship manifest format",
+     "body": "Do the work for manifest format.",
+     "day": 9.2,
+     "ready": "agent",
+     "blockedBy": [
+      "t2"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "prototype",
+     "title": "Prototype loader prototype",
+     "body": "Build a throwaway prototype to answer how loader prototype should feel.",
+     "day": 11.8,
+     "blockedBy": [
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up permission prompts",
+     "body": "Do the work for permission prompts.",
+     "day": 17,
+     "ready": "agent",
+     "blockedBy": [
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t6",
+     "type": "task",
+     "title": "Ship plugin API docs",
+     "body": "Do the work for plugin API docs.",
+     "day": 19.6,
+     "ready": "human",
+     "blockedBy": [
+      "t5"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t7",
+     "type": "prototype",
+     "title": "Prototype sample plugin",
+     "body": "Build a throwaway prototype to answer how sample plugin should feel.",
+     "day": 22.2,
+     "blockedBy": [
+      "t6"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t8",
+     "type": "task",
+     "title": "Wire up marketplace listing",
+     "body": "Do the work for marketplace listing.",
+     "day": 23.5,
+     "ready": "human",
+     "blockedBy": [
+      "t7"
+     ],
+     "state": "open",
+     "claimed": true
+    }
+   ],
+   "day": 22.6
+  },
+  {
+   "monthsAgo": 4,
+   "title": "Realtime collaboration",
+   "body": "## Destination\n\nTwo people can edit the same document without stepping on each other.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research CRDT versus OT",
+     "body": "Gather prior art and constraints for CRDT versus OT. End with a short recommendation.",
+     "day": 3.2,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "grilling",
+     "title": "Settle the open questions on presence model",
+     "body": "Walk through the open questions on presence model and record the decisions.",
+     "day": 2.2,
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship transport options",
+     "body": "Do the work for transport options.",
+     "day": 10.5,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "prototype",
+     "title": "Prototype document model",
+     "body": "Build a throwaway prototype to answer how document model should feel.",
+     "day": 9.5,
+     "blockedBy": [
+      "t2",
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up cursor sync",
+     "body": "Do the work for cursor sync.",
+     "day": 8.6,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t6",
+     "type": "task",
+     "title": "Ship awareness UI",
+     "body": "Do the work for awareness UI.",
+     "day": 7.6,
+     "ready": "human",
+     "blockedBy": [
+      "t2",
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t7",
+     "type": "prototype",
+     "title": "Prototype op log storage",
+     "body": "Build a throwaway prototype to answer how op log storage should feel.",
+     "day": 15.9,
+     "blockedBy": [
+      "t3",
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t8",
+     "type": "task",
+     "title": "Wire up compaction",
+     "body": "Do the work for compaction.",
+     "day": 14.9,
+     "ready": "human",
+     "blockedBy": [
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t9",
+     "type": "task",
+     "title": "Ship undo semantics",
+     "body": "Do the work for undo semantics.",
+     "day": 13.9,
+     "ready": "agent",
+     "blockedBy": [
+      "t5",
+      "t6"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t10",
+     "type": "prototype",
+     "title": "Prototype offline edits",
+     "body": "Build a throwaway prototype to answer how offline edits should feel.",
+     "day": 12.9,
+     "blockedBy": [
+      "t6"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t11",
+     "type": "task",
+     "title": "Wire up permissions in realtime",
+     "body": "Do the work for permissions in realtime.",
+     "day": 16.1,
+     "ready": "agent",
+     "blockedBy": [
+      "t3",
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t12",
+     "type": "task",
+     "title": "Ship comment threads",
+     "body": "Do the work for comment threads.",
+     "day": 15.1,
+     "ready": "human",
+     "blockedBy": [
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t13",
+     "type": "prototype",
+     "title": "Prototype load test harness",
+     "body": "Build a throwaway prototype to answer how load test harness should feel.",
+     "day": 19.2,
+     "blockedBy": [
+      "t7"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t14",
+     "type": "task",
+     "title": "Wire up failure injection",
+     "body": "Do the work for failure injection.",
+     "day": 18.3,
+     "ready": "human",
+     "blockedBy": [
+      "t8",
+      "t9"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t15",
+     "type": "task",
+     "title": "Ship reconnect logic",
+     "body": "Do the work for reconnect logic.",
+     "day": 17.3,
+     "ready": "agent",
+     "blockedBy": [
+      "t9"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t16",
+     "type": "prototype",
+     "title": "Prototype rollout flag",
+     "body": "Build a throwaway prototype to answer how rollout flag should feel.",
+     "day": 20.4,
+     "blockedBy": [
+      "t10",
+      "t11"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t17",
+     "type": "task",
+     "title": "Wire up beta feedback triage",
+     "body": "Do the work for beta feedback triage.",
+     "day": 24.6,
+     "ready": "agent",
+     "blockedBy": [
+      "t13",
+      "t14"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t18",
+     "type": "task",
+     "title": "Ship launch readiness",
+     "body": "Do the work for launch readiness.",
+     "day": 23.6,
+     "ready": "human",
+     "blockedBy": [
+      "t14"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 25.1
+  },
+  {
+   "monthsAgo": 3,
+   "title": "Saved views",
+   "body": "## Destination\n\nUsers can save, share and pin filtered views of their data.",
+   "state": "closed",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research view model",
+     "body": "Gather prior art and constraints for view model. End with a short recommendation.",
+     "day": 4.9,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "task",
+     "title": "Wire up shareable URL format",
+     "body": "Do the work for shareable URL format.",
+     "day": 9.1,
+     "ready": "human",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship sharing permissions",
+     "body": "Do the work for sharing permissions.",
+     "day": 8.1,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "spec",
+     "title": "Spec: Saved views",
+     "body": "Spec for saved views spec; its implementation tickets hang below.",
+     "day": 26.2,
+     "blockedBy": [
+      "t2",
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "impl",
+     "title": "Implement save and rename",
+     "body": "Implement save and rename as described in the spec.",
+     "day": 20.6,
+     "ready": "agent",
+     "parent": "t4",
+     "state": "closed"
+    },
+    {
+     "key": "t6",
+     "type": "impl",
+     "title": "Add pin to sidebar",
+     "body": "Implement pin to sidebar as described in the spec.",
+     "day": 19.6,
+     "ready": "human",
+     "parent": "t4",
+     "state": "closed"
+    },
+    {
+     "key": "t7",
+     "type": "impl",
+     "title": "Implement share with team",
+     "body": "Implement share with team as described in the spec.",
+     "day": 18.6,
+     "ready": "agent",
+     "parent": "t4",
+     "state": "closed"
+    },
+    {
+     "key": "t8",
+     "type": "impl",
+     "title": "Add default view per role",
+     "body": "Implement default view per role as described in the spec.",
+     "day": 22.8,
+     "ready": "human",
+     "parent": "t4",
+     "blockedBy": [
+      "t5",
+      "t6"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t9",
+     "type": "impl",
+     "title": "Implement view limits",
+     "body": "Implement view limits as described in the spec.",
+     "day": 25.9,
+     "ready": "agent",
+     "parent": "t4",
+     "blockedBy": [
+      "t6"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t10",
+     "type": "impl",
+     "title": "Add cleanup of stale views",
+     "body": "Implement cleanup of stale views as described in the spec.",
+     "day": 24.9,
+     "ready": "human",
+     "parent": "t4",
+     "blockedBy": [
+      "t7",
+      "t5"
+     ],
+     "state": "closed"
+    }
+   ],
+   "day": 26.7
+  },
+  {
+   "monthsAgo": 2,
+   "title": "Notification center",
+   "body": "## Destination\n\nOne inbox for everything that needs the user, with sane defaults.",
+   "state": "open",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research notification inventory",
+     "body": "Gather prior art and constraints for notification inventory. End with a short recommendation.",
+     "day": 2.5,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "grilling",
+     "title": "Settle the open questions on priority tiers",
+     "body": "Walk through the open questions on priority tiers and record the decisions.",
+     "day": 5.6,
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship inbox data model",
+     "body": "Do the work for inbox data model.",
+     "day": 9.8,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "prototype",
+     "title": "Prototype unread counts",
+     "body": "Build a throwaway prototype to answer how unread counts should feel.",
+     "day": 8.8,
+     "blockedBy": [
+      "t2",
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up bell menu",
+     "body": "Do the work for bell menu.",
+     "day": 7.8,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t6",
+     "type": "task",
+     "title": "Ship email digest rules",
+     "body": "Do the work for email digest rules.",
+     "day": 16.1,
+     "ready": "human",
+     "blockedBy": [
+      "t3",
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t7",
+     "type": "prototype",
+     "title": "Prototype mark all read",
+     "body": "Build a throwaway prototype to answer how mark all read should feel.",
+     "day": 15.1,
+     "blockedBy": [
+      "t4"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t8",
+     "type": "task",
+     "title": "Wire up per-channel settings",
+     "body": "Do the work for per-channel settings.",
+     "day": 14.1,
+     "ready": "human",
+     "blockedBy": [
+      "t5",
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t9",
+     "type": "task",
+     "title": "Ship snooze",
+     "body": "Do the work for snooze.",
+     "day": 13.2,
+     "ready": "agent",
+     "blockedBy": [
+      "t3"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t10",
+     "type": "prototype",
+     "title": "Prototype mentions",
+     "body": "Build a throwaway prototype to answer how mentions should feel.",
+     "day": 17.5,
+     "blockedBy": [
+      "t6"
+     ],
+     "state": "open",
+     "claimed": true
+    },
+    {
+     "key": "t11",
+     "type": "task",
+     "title": "Wire up deep links",
+     "body": "Do the work for deep links.",
+     "day": 17.5,
+     "ready": "agent",
+     "blockedBy": [
+      "t7",
+      "t8"
+     ],
+     "state": "open"
+    },
+    {
+     "key": "t12",
+     "type": "task",
+     "title": "Ship empty inbox state",
+     "body": "Do the work for empty inbox state.",
+     "day": 17.5,
+     "ready": "human",
+     "blockedBy": [
+      "t8"
+     ],
+     "state": "open"
+    },
+    {
+     "key": "t13",
+     "type": "task",
+     "title": "Build launch comms",
+     "body": "Do the work for launch comms.",
+     "day": 17.5,
+     "ready": "agent",
+     "blockedBy": [
+      "t10",
+      "t11"
+     ],
+     "state": "open"
+    }
+   ],
+   "day": 16.5
+  },
+  {
+   "monthsAgo": 1,
+   "title": "Workspace templates",
+   "body": "## Destination\n\nStart a new workspace from a template instead of a blank slate.",
+   "state": "open",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research template gallery inspiration",
+     "body": "Gather prior art and constraints for template gallery inspiration. End with a short recommendation.",
+     "day": 4.2,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "grilling",
+     "title": "Settle the open questions on what a template contains",
+     "body": "Walk through the open questions on what a template contains and record the decisions.",
+     "day": 3.2,
+     "state": "closed"
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship workspace templates spec",
+     "body": "Do the work for workspace templates spec.",
+     "day": 7.3,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t4",
+     "type": "prototype",
+     "title": "Prototype template storage",
+     "body": "Build a throwaway prototype to answer how template storage should feel.",
+     "day": 10.5,
+     "blockedBy": [
+      "t2",
+      "t1"
+     ],
+     "state": "closed"
+    },
+    {
+     "key": "t5",
+     "type": "spec",
+     "title": "Spec: Apply template job",
+     "body": "Spec for apply template job; its implementation tickets hang below.",
+     "day": 11.7,
+     "blockedBy": [
+      "t3",
+      "t4"
+     ],
+     "state": "open"
+    },
+    {
+     "key": "t6",
+     "type": "impl",
+     "title": "Add gallery UI",
+     "body": "Implement gallery UI as described in the spec.",
+     "day": 11.7,
+     "ready": "human",
+     "parent": "t5",
+     "state": "open",
+     "claimed": true
+    },
+    {
+     "key": "t7",
+     "type": "impl",
+     "title": "Implement custom templates",
+     "body": "Implement custom templates as described in the spec.",
+     "day": 11.7,
+     "ready": "agent",
+     "parent": "t5",
+     "state": "open"
+    },
+    {
+     "key": "t8",
+     "type": "impl",
+     "title": "Add template previews",
+     "body": "Implement template previews as described in the spec.",
+     "day": 11.7,
+     "ready": "human",
+     "parent": "t5",
+     "state": "open"
+    },
+    {
+     "key": "t9",
+     "type": "impl",
+     "title": "Implement starter content",
+     "body": "Implement starter content as described in the spec.",
+     "day": 11.7,
+     "ready": "agent",
+     "parent": "t5",
+     "blockedBy": [
+      "t6",
+      "t7"
+     ],
+     "state": "open"
+    },
+    {
+     "key": "t10",
+     "type": "impl",
+     "title": "Add analytics for template use",
+     "body": "Implement analytics for template use as described in the spec.",
+     "day": 12.4,
+     "ready": "human",
+     "parent": "t5",
+     "blockedBy": [
+      "t7"
+     ],
+     "state": "open"
+    },
+    {
+     "key": "t11",
+     "type": "impl",
+     "title": "Implement curation guidelines",
+     "body": "Implement curation guidelines as described in the spec.",
+     "day": 12.4,
+     "ready": "agent",
+     "parent": "t5",
+     "blockedBy": [
+      "t8",
+      "t6"
+     ],
+     "state": "open"
+    }
+   ],
+   "day": 10.9
+  },
+  {
+   "monthsAgo": 0,
+   "title": "Command palette",
+   "body": "## Destination\n\nEvery action in the app is two keystrokes away.",
+   "state": "open",
+   "tickets": [
+    {
+     "key": "t1",
+     "type": "research",
+     "title": "Research palette conventions",
+     "body": "Gather prior art and constraints for palette conventions. End with a short recommendation.",
+     "day": 0.8,
+     "state": "closed"
+    },
+    {
+     "key": "t2",
+     "type": "task",
+     "title": "Wire up action registry",
+     "body": "Do the work for action registry.",
+     "day": 2.5,
+     "ready": "human",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "open",
+     "claimed": true
+    },
+    {
+     "key": "t3",
+     "type": "task",
+     "title": "Ship fuzzy matching",
+     "body": "Do the work for fuzzy matching.",
+     "day": 2.5,
+     "ready": "agent",
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "open"
+    },
+    {
+     "key": "t4",
+     "type": "prototype",
+     "title": "Prototype keyboard shortcut map",
+     "body": "Build a throwaway prototype to answer how keyboard shortcut map should feel.",
+     "day": 2.5,
+     "blockedBy": [
+      "t1"
+     ],
+     "state": "open"
+    },
+    {
+     "key": "t5",
+     "type": "task",
+     "title": "Wire up palette shell UI",
+     "body": "Do the work for palette shell UI.",
+     "day": 2.5,
+     "ready": "agent",
+     "blockedBy": [
+      "t2",
+      "t3"
+     ],
+     "state": "open"
+    },
+    {
+     "key": "t6",
+     "type": "task",
+     "title": "Ship recent actions",
+     "body": "Do the work for recent actions.",
+     "day": 2.5,
+     "ready": "human",
+     "blockedBy": [
+      "t3"
+     ],
+     "state": "open"
+    },
+    {
+     "key": "t7",
+     "type": "prototype",
+     "title": "Prototype context-aware actions",
+     "body": "Build a throwaway prototype to answer how context-aware actions should feel.",
+     "day": 2.5,
+     "blockedBy": [
+      "t4",
+      "t2"
+     ],
+     "state": "open"
+    },
+    {
+     "key": "t8",
+     "type": "task",
+     "title": "Wire up extension hooks",
+     "body": "Do the work for extension hooks.",
+     "day": 2.5,
+     "ready": "human",
+     "blockedBy": [
+      "t5"
+     ],
+     "state": "open"
+    },
+    {
+     "key": "t9",
+     "type": "task",
+     "title": "Ship discoverability tour",
+     "body": "Do the work for discoverability tour.",
+     "day": 2.5,
+     "ready": "agent",
+     "blockedBy": [
+      "t6",
+      "t7"
+     ],
+     "state": "open"
+    }
+   ],
+   "day": 1.2
+  }
+ ]
+}

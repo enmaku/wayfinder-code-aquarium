@@ -228,7 +228,7 @@ export interface GraphMountOptions {
   smoothFit?: boolean
   /** Code Aquarium: a current and swimming maps, gentler gravity, loose tails, a camera that only the user moves, and the view as a wall. */
   aquarium?: boolean
-  /** Draw completed tickets at open size and vibrancy (showing only completed maps). */
+  /** Draw completed tickets at open size and vibrancy (the aquarium showing only completed maps). */
   vividCompleted?: boolean
   /** Aquarium death: closed tickets closed before this epoch ms are drawn silver. */
   deathCutoff?: number
