@@ -30,27 +30,29 @@
         </span>
       </div>
       <div class="wf-ticket-title">{{ ticket.issue.title }}</div>
-      <div class="wf-meta">{{ metaText }}</div>
     </div>
-    <div class="wf-actions">
-      <button
-        type="button"
-        class="wf-iconbtn"
-        :aria-label="`Copy ${commandName(ticket.type)} command`"
-        @click.stop="claim.guardedCopy(ticket, ticket.issue)"
-      >
-        <q-icon name="mdi-content-copy" />
-      </button>
-      <a
-        class="wf-iconbtn"
-        :href="ticket.issue.html_url"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Open on GitHub"
-        @click.stop="onOpenLink"
-      >
-        <q-icon name="mdi-open-in-new" />
-      </a>
+    <div class="wf-card-foot">
+      <div class="wf-meta" @click="emit('open', ticket, map)">{{ metaText }}</div>
+      <div class="wf-actions">
+        <button
+          type="button"
+          class="wf-iconbtn"
+          :aria-label="`Copy ${commandName(ticket.type)} command`"
+          @click.stop="claim.guardedCopy(ticket, ticket.issue)"
+        >
+          <q-icon name="mdi-content-copy" />
+        </button>
+        <a
+          class="wf-iconbtn"
+          :href="ticket.issue.html_url"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open on GitHub"
+          @click.stop="onOpenLink"
+        >
+          <q-icon name="mdi-open-in-new" />
+        </a>
+      </div>
     </div>
   </div>
 </template>

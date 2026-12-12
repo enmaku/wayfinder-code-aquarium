@@ -326,24 +326,28 @@
   font-size: 0.65em;
   color: var(--text-faint);
 }
-.wf-actions {
-  position: absolute;
-  right: 0.35rem;
-  bottom: 0.3rem;
-  display: inline-flex;
-  gap: 0.15rem;
-  opacity: 0;
-  transition: opacity 120ms ease;
+/* Permanent footer: the meta line on the left, the copy/open buttons fixed at the bottom-right. */
+.wf-card-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.4rem;
 }
-.wf-ticket:hover .wf-actions,
-.wf-ticket:focus-within .wf-actions {
-  opacity: 1;
+.wf-card-foot > .wf-meta {
+  flex: 1;
+  min-width: 0;
+}
+.wf-actions {
+  flex: none;
+  display: inline-flex;
+  gap: 0.1rem;
+  margin-left: auto;
 }
 .wf-iconbtn {
   display: inline-flex;
   align-items: center;
-  padding: 0.32rem;
-  background: var(--background-secondary);
+  padding: 0.2rem;
+  background: transparent;
   border: none;
   border-radius: 5px;
   color: var(--text-muted);
@@ -355,13 +359,12 @@
   background: var(--background-modifier-hover);
 }
 .wf-iconbtn svg {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
 }
 /* touch devices: no hover — keep actions visible and give them finger-sized targets */
 @media (hover: none) {
   .wf-actions {
-    opacity: 1;
     gap: 0.3rem;
   }
   .wf-iconbtn {
@@ -425,10 +428,6 @@
 }
 .wf-ticket-row .wf-ticket-title {
   font-size: 0.85em;
-}
-.wf-ticket-row .wf-actions {
-  bottom: auto;
-  top: 0.35rem;
 }
 
 .wf-pane-heading {
