@@ -25,7 +25,7 @@
             as a living, force-directed graph. A <strong>map</strong> is a parent issue; its
             sub-issues are <strong>tickets</strong>, and GitHub's native "blocked by" relationships
             between them become the lines. A physics simulation lays the graph out: linked nodes
-            attract, nodes repel each other, and a little gravity only helps position the maps.
+            attract, nodes repel each other, and a little gravity helps position the maps.
           </p>
 
           <h3>Reading the diagram</h3>
@@ -36,7 +36,7 @@
             </li>
             <li>
               <strong>Ticket color</strong> is its type: grilling (green), research (blue),
-              prototype (amber), task (red), spec (teal) and impl (pink). Labels show the issue
+              prototype (amber), task (red), spec (teal) and implementation (pink). Labels show the issue
               number.
             </li>
             <li>
@@ -62,7 +62,7 @@
             </li>
             <li>
               <strong>Pale silver nodes</strong> are past the time filter (the codefish "death" age
-              in the aquarium), and a gray outline marks a ticket you have pinned by dragging it.
+              in the aquarium). When a map node's completed time is older than the filter, it and its tickets are hidden.
             </li>
             <li>
               New tickets grow in when a sync finds them, changed ones pulse, and a map that has
