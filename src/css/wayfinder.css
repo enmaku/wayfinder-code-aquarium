@@ -132,13 +132,6 @@
   font-size: 0.75em;
   color: var(--text-faint);
 }
-/* Desktop: the sync text sits on its own row under the chips and buttons, so its
-   changing length never shifts or re-wraps the buttons. */
-.wf-sync-row {
-  flex-basis: 100%;
-  font-size: 0.75em;
-  color: var(--text-faint);
-}
 .wf-tally-right {
   margin-left: 0;
 }
@@ -1213,13 +1206,6 @@
 }
 .wf-node-menu {
   min-width: 12rem;
-}
-.wf-sync-status {
-  font-size: 0.75em;
-  color: var(--text-faint);
-}
-.wf-sync-status.is-stale {
-  color: var(--text-muted);
 }
 .wf-settings-card {
   width: 36rem;

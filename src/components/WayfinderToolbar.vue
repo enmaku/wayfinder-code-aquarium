@@ -5,14 +5,15 @@
       flat
       dense
       no-caps
-      size="sm"
       icon="mdi-source-branch"
       :label="shownCount < repos.length ? `${shownCount}/${repos.length}` : undefined"
       class="wf-tb-btn"
       aria-label="Filter repos"
       aria-haspopup="menu"
     >
-      <q-tooltip>Choose which repositories are shown</q-tooltip>
+      <q-tooltip>
+        Choose which repositories are shown ({{ shownCount }}/{{ repos.length }} shown)
+      </q-tooltip>
       <q-menu>
         <q-list dense>
           <q-item
@@ -72,7 +73,6 @@
       flat
       dense
       no-caps
-      size="sm"
       icon="mdi-clipboard-arrow-right-outline"
       class="wf-tb-btn"
       aria-label="Copy command for the next takeable ticket"
@@ -85,7 +85,6 @@
       flat
       dense
       no-caps
-      size="sm"
       label="Completed maps"
       class="wf-tb-btn wf-filter-toggle"
       :class="{
@@ -103,7 +102,6 @@
       <q-btn
         flat
         dense
-        size="sm"
         :icon="aquarium ? 'mdi-skull-outline' : 'mdi-calendar-range'"
         class="wf-tb-btn"
         :class="{ 'is-active': view.deathEnabled }"
@@ -116,7 +114,6 @@
       <q-btn
         flat
         dense
-        size="sm"
         icon="mdi-chevron-down"
         class="wf-tb-btn"
         :aria-label="aquarium ? 'Set codefish death age' : 'Set time filter range'"
@@ -141,7 +138,6 @@
       v-if="aquarium"
       flat
       dense
-      size="sm"
       label="#"
       class="wf-tb-btn wf-labels-toggle"
       :class="{ 'is-active': view.nodeLabels }"
@@ -157,7 +153,6 @@
       v-else
       flat
       dense
-      size="sm"
       icon="mdi-waves"
       class="wf-tb-btn wf-anim-toggle"
       :class="{ 'is-active': view.animateSetting }"
@@ -173,7 +168,6 @@
     <q-btn
       flat
       dense
-      size="sm"
       icon="mdi-magnify-minus-outline"
       class="wf-tb-btn"
       aria-label="Zoom out"
@@ -185,7 +179,6 @@
       flat
       dense
       no-caps
-      size="sm"
       label="Fit"
       class="wf-tb-btn"
       aria-label="Fit graph to view"
@@ -196,7 +189,6 @@
     <q-btn
       flat
       dense
-      size="sm"
       icon="mdi-magnify-plus-outline"
       class="wf-tb-btn"
       aria-label="Zoom in"
@@ -207,7 +199,6 @@
     <q-btn
       flat
       dense
-      size="sm"
       icon="mdi-orbit"
       class="wf-tb-btn"
       aria-label="Spread maps out again (resets moved map hubs)"
@@ -220,7 +211,6 @@
       flat
       dense
       no-caps
-      size="sm"
       :icon="current.icon"
       :label="current.label"
       class="wf-tb-btn wf-mode-picker"
@@ -252,19 +242,19 @@
       <q-btn
         flat
         dense
-        size="sm"
         icon="mdi-refresh"
         class="wf-tb-btn wf-refresh-now"
-        :class="{ 'is-syncing': store.syncing }"
+        :class="{ 'is-syncing': store.syncing, 'is-stale': syncStale }"
         aria-label="Sync on-screen maps now"
         @click="store.sync(false)"
       >
-        <q-tooltip>Sync on-screen maps now (R)</q-tooltip>
+        <q-tooltip>
+          Sync on-screen maps now (R)<template v-if="syncText"><br />{{ syncText }}</template>
+        </q-tooltip>
       </q-btn>
       <q-btn
         flat
         dense
-        size="sm"
         icon="mdi-chevron-down"
         class="wf-tb-btn"
         aria-label="More sync options"
@@ -290,7 +280,6 @@
       flat
       dense
       round
-      size="sm"
       icon="mdi-cog-outline"
       class="wf-tb-btn"
       aria-label="Settings"
@@ -303,7 +292,6 @@
       flat
       dense
       round
-      size="sm"
       icon="mdi-keyboard-outline"
       class="wf-tb-btn"
       aria-label="Keyboard shortcuts"
@@ -311,19 +299,17 @@
     >
       <q-tooltip>Keyboard shortcuts (?)</q-tooltip>
     </q-btn>
-
-    <SyncStatus class="wf-sync-row" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useClaimGuard } from '../composables/useClaimGuard'
+import { useSyncSummary } from '../composables/useSyncSummary'
 import { buildModel, issueKey, mergeModels } from '../domain/model'
 import type { CompletedMapsMode, ViewMode } from '../domain/view-state'
 import { useViewStore } from '../stores/view'
 import { useWayfinderStore } from '../stores/wayfinder'
-import SyncStatus from './SyncStatus.vue'
 import TimeFilterDialog from './TimeFilterDialog.vue'
 
 defineOptions({ name: 'WayfinderToolbar' })
@@ -331,6 +317,7 @@ defineOptions({ name: 'WayfinderToolbar' })
 const store = useWayfinderStore()
 const view = useViewStore()
 const claim = useClaimGuard()
+const { text: syncText, stale: syncStale } = useSyncSummary()
 
 const timeOpen = ref(false)
 const aquarium = computed(() => view.mode === 'aquarium')

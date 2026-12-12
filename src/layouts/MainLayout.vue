@@ -1,10 +1,6 @@
 <template>
   <q-layout view="hHh lpR fFf">
     <q-header class="wf-header" bordered>
-      <q-toolbar class="wf-title-row">
-        <q-icon name="mdi-compass-outline" size="sm" class="q-mr-sm" />
-        <q-toolbar-title class="text-subtitle1">Wayfinder Code Aquarium</q-toolbar-title>
-      </q-toolbar>
       <WayfinderToolbar />
     </q-header>
 
