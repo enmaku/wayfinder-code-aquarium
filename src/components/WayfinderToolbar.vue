@@ -262,10 +262,12 @@
         class="wf-tb-btn wf-refresh-now"
         :class="{ 'is-syncing': store.syncing, 'is-stale': syncStale }"
         aria-label="Sync on-screen maps now"
+        :disable="store.demo"
         @click="store.sync(false)"
       >
         <q-tooltip>
-          Sync on-screen maps now (R)<template v-if="syncText"><br />{{ syncText }}</template>
+          <template v-if="store.demo">Sync is off while viewing demo data</template>
+          <template v-else>Sync on-screen maps now (R)</template><template v-if="syncText && !store.demo"><br />{{ syncText }}</template>
         </q-tooltip>
       </q-btn>
       <q-btn
@@ -275,6 +277,7 @@
         class="wf-tb-btn wf-tb-chevron"
         aria-label="More sync options"
         aria-haspopup="menu"
+        :disable="store.demo"
       >
         <q-tooltip>More sync options, including a full sync of all repos (Shift+R)</q-tooltip>
         <q-menu>
