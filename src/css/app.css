@@ -345,3 +345,28 @@ body {
 .wf-about-btn .q-focus-helper {
   display: none;
 }
+
+.wf-about {
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+}
+.wf-about-scroll {
+  overflow-y: auto;
+  min-height: 0;
+}
+.wf-about-body h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 1rem 0 0.35rem;
+}
+.wf-about-body ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.wf-about-body li {
+  margin-bottom: 0.35rem;
+}
+.wf-about-body p {
+  margin: 0 0 0.6rem;
+}
