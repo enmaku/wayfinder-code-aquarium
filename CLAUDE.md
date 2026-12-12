@@ -1,49 +1,56 @@
 # Wayfinder Code Aquarium — agent runbook
 
-Obsidian plugin (id `wayfinder-code-aquarium`): an art-project fork of Wayfinder Maps
-(ocuclaw/obsidian-wayfinder) that renders `wayfinder:map` GitHub issues as a living,
-gravity-driven graph (dependency-layered trees remain the other view mode). Not listed in the
-Obsidian community directory; installed by hand or `npm run deploy`. Remotes: `origin` = this
-repo, `upstream` = the original project, `fork` = the author's fork carrying the basic-graph
-PR (ocuclaw/obsidian-wayfinder#2): never push aquarium work there.
+Standalone PWA (Quasar 2 + Vue 3 + TypeScript, Vitest) that renders `wayfinder:map` GitHub issues
+as a living, gravity-driven graph / aquarium. Hosted on GitHub Pages at
+https://enmaku.github.io/wayfinder-code-aquarium/. Formerly an Obsidian plugin (final version at
+git tag `obsidian-plugin-final`); see README.md for user-facing docs.
 
 ## Commands
 
 ```bash
-npm test          # node:test units, offline — must pass before any ship
-npm run build     # tsc --noEmit + esbuild production + version-drift guard
+npm test            # Vitest units, offline; must pass before any ship
+npm run lint        # eslint over src/ and test/
+npm run typecheck   # vue-tsc --noEmit
+npm run build       # quasar build -m pwa -> dist/pwa
+npm run build:pages # same with GH_PAGES_BASE=/wayfinder-code-aquarium/
+npm run icons       # regenerate PNG icons in public/ from icon-src/*.svg (sharp)
 GH_TOKEN=$(gh auth token) SMOKE_REPO=owner/name npm run smoke   # live invariant checks
-npm run deploy    # build + copy into the vault; VAULT comes from git-ignored deploy.env
 ```
 
-## Versioning & release
+Run all of test, lint, typecheck and `build:pages` before reporting work done.
 
-- `manifest.json`, `package.json`, and `versions.json` move together; the prod build fails on
-  manifest/package drift. Every release adds a `"<version>": "<minAppVersion>"` entry to
-  versions.json.
-- Release only after all three gates (test, build, smoke) are green:
-  `gh release create <version> main.js manifest.json styles.css --title "<version>" --notes "..."`
-  Tag is the bare version — no `v` prefix. The community directory serves installs from these
-  three release assets and renders README.md live from the default branch (no release needed for
-  docs-only changes).
-- Before changes that touch plugin-review surface, self-lint with the directory's ruleset:
-  `npm install --no-save eslint eslint-plugin-obsidianmd typescript-eslint`, add a temp flat
-  `eslint.config.mjs` using `obsidianmd.configs.recommended` (+ `parserOptions.project`), run
-  `npx eslint src/`, then delete the config (it is not committed). Sentence-case warnings on
-  "Wayfinder" (product name) and the literal placeholders `owner/name` / `github_pat_…` are
-  accepted false positives.
+## Layout
+
+- `src/domain/`: pure logic (models, graph layout, gravity, shortcuts, config). No DOM, no Vue; unit-tested.
+- `src/canvas/`: hand-written DOM/SVG graph and aquarium rendering (not a Vue/chart library).
+- `src/services/`: GitHub HTTP, sync, storage (localStorage settings, IndexedDB snapshots), emitter.
+- `src/stores/`: Pinia stores (`wayfinder`, `view`).
+- `src/components/`, `src/layouts/`, `src/pages/`: Vue UI. `src/css/wayfinder.css` holds the graph styles.
+- `src-pwa/`: custom service worker (workbox InjectManifest) and manifest. It precaches the app
+  shell only; `api.github.com` is network-only.
+- Hash router, so Pages needs no rewrites. `GH_PAGES_BASE` sets the public path.
 
 ## Hard constraints
 
-- `minAppVersion` is 1.7.2 (floor set by async `revealLeaf`). Do not call APIs newer than
-  minAppVersion without a `requireApiVersion("x.y.z")` guard — the directory's linter checks this.
-  Users (including the maintainer, on a flatpak that lags stable) may run Obsidian < 1.13.
-- The settings tab is dual-path: `getSettingDefinitions()` (declarative, Obsidian 1.13+) plus the
-  imperative `display()`/`renderImperative()` fallback for older apps. Keep both in sync when
-  changing settings. The tab overrides `getControlValue`/`setControlValue` deliberately: the base
-  class persistence would clobber the issue snapshots stored alongside settings in `data.json`.
 - Relationship-fetch failures must fail closed: a ticket with unverifiable blockers is
   `unverified` and excluded from the frontier. Never treat a fetch error as "no blockers".
-- No inline `style` assignments on DOM elements — use CSS classes in `styles.css`, or
-  `setCssStyles()` for genuinely dynamic values (directory lint rule).
-- The GitHub token in settings is a user secret: never log it or include it in error messages.
+- The GitHub token is a user secret: never log it or put it in error messages or URLs.
+- Markdown from GitHub is untrusted: always render it through the sanitizer in
+  `src/utils/markdown.ts` (marked + DOMPurify); never `v-html` raw issue text.
+- Prefer CSS classes over inline styles; `setProperty`/`setCssStyles` only for genuinely dynamic
+  values in canvas code.
+- Keep the service worker from caching GitHub API responses.
+
+## Dev servers and processes
+
+- NEVER kill, restart or signal the user's dev servers or any process you did not start. Port 9000
+  is the user's: do not use it. Use your own port 9100+ and stop only the PID you started.
+- Do not `pkill`/kill by port or name.
+
+## Git and GitHub
+
+- `gh` here defaults to the upstream repo: always pass `-R enmaku/wayfinder-code-aquarium`.
+- Remotes: `origin` = this repo. `upstream` (ocuclaw/obsidian-wayfinder) and `fork` are other
+  repos: never push there.
+- Deploy: push to `main` -> GitHub Actions (`.github/workflows/publish.yml`: lint, test, build,
+  `dist/pwa`) -> GitHub Pages. Do not push or change repo settings unless asked.
