@@ -1,5 +1,5 @@
 <template>
-  <q-page class="wayfinder-view wf-graph-mode wf-page">
+  <q-page class="wayfinder-view wf-graph-mode wf-page" :style-fn="pageStyle">
     <div v-if="!store.ready" class="wf-empty">Loading…</div>
 
     <div v-else-if="!hasData" class="wf-empty">
@@ -44,6 +44,15 @@ import { useSyncScheduler } from '../composables/useSyncScheduler'
 import { issueKey, type MapTree, type Ticket } from '../domain/model'
 import { useViewStore } from '../stores/view'
 import { useWayfinderStore } from '../stores/wayfinder'
+
+/**
+ * Fix the page to the space under the header. QPage only sets a min-height, so a tall side
+ * panel (hybrid mode) would otherwise stretch the page, and the graph host with it, past the
+ * window: Fit then centers the graphs far below the visible area.
+ */
+function pageStyle(offset: number, height: number): Record<string, string> {
+  return { height: `${height - offset}px` }
+}
 
 defineOptions({ name: 'AquariumPage' })
 
