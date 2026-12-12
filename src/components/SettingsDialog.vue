@@ -7,6 +7,42 @@
         <q-btn v-close-popup icon="mdi-close" flat round dense aria-label="Close settings" />
       </q-card-section>
 
+      <q-card-section class="q-gutter-md">
+        <q-input
+          v-model="pollText"
+          dense
+          outlined
+          type="number"
+          label="Visible sync interval (minutes)"
+          :min="POLL_INTERVAL_RANGE.min"
+          :max="POLL_INTERVAL_RANGE.max"
+          step="0.5"
+          hint="How often the maps and tickets on screen re-sync. Cheap: it only reads what changed since the last full sync."
+          @update:model-value="changed"
+          @blur="normalizeIntervals"
+        />
+        <q-input
+          v-model="fullText"
+          dense
+          outlined
+          type="number"
+          label="Full sync interval (minutes)"
+          :min="FULL_SYNC_INTERVAL_RANGE.min"
+          :max="FULL_SYNC_INTERVAL_RANGE.max"
+          hint="How often all repos are re-read, including hidden maps and repos. The refresh button syncs the on-screen maps; use its menu for a full sync."
+          @update:model-value="changed"
+          @blur="normalizeIntervals"
+        />
+        <q-input
+          v-model="draft.copyTemplate"
+          dense
+          outlined
+          label="Copy template"
+          hint="What copying a ticket puts on the clipboard. {url} is replaced with the issue URL."
+          @update:model-value="changed"
+        />
+      </q-card-section>
+
       <q-card-section>
         <div class="text-subtitle2 q-mb-xs">Repositories</div>
         <div class="text-caption text-grey-5 q-mb-sm">
@@ -59,42 +95,6 @@
           </div>
         </div>
         <q-btn dense no-caps outline icon="mdi-plus" label="Add repository" @click="addRepo" />
-      </q-card-section>
-
-      <q-card-section class="q-gutter-md">
-        <q-input
-          v-model="pollText"
-          dense
-          outlined
-          type="number"
-          label="Visible sync interval (minutes)"
-          :min="POLL_INTERVAL_RANGE.min"
-          :max="POLL_INTERVAL_RANGE.max"
-          step="0.5"
-          hint="How often the maps and tickets on screen re-sync. Cheap: it only reads what changed since the last full sync."
-          @update:model-value="changed"
-          @blur="normalizeIntervals"
-        />
-        <q-input
-          v-model="fullText"
-          dense
-          outlined
-          type="number"
-          label="Full sync interval (minutes)"
-          :min="FULL_SYNC_INTERVAL_RANGE.min"
-          :max="FULL_SYNC_INTERVAL_RANGE.max"
-          hint="How often all repos are re-read, including hidden maps and repos. The refresh button syncs the on-screen maps; use its menu for a full sync."
-          @update:model-value="changed"
-          @blur="normalizeIntervals"
-        />
-        <q-input
-          v-model="draft.copyTemplate"
-          dense
-          outlined
-          label="Copy template"
-          hint="What copying a ticket puts on the clipboard. {url} is replaced with the issue URL."
-          @update:model-value="changed"
-        />
       </q-card-section>
     </q-card>
   </q-dialog>
