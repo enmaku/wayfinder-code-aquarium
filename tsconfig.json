@@ -18,8 +18,6 @@
     "node_modules",
     "dist",
     "prototype",
-    "src/legacy",
-    "src/canvas/graph.ts",
-    "src/canvas/hover.ts"
+    "src/legacy"
   ]
 }

@@ -15,19 +15,6 @@
   overflow-y: auto;
   touch-action: pan-x pan-y; /* leave panning native; pinch is ours */
 }
-body.theme-light .wayfinder-view {
-  --wf-grilling: #1a7f37;
-  --wf-research: #0969da;
-  --wf-prototype: #9a6700;
-  --wf-task: #cf222e;
-  --wf-map: #8250df;
-  --wf-spec: #0f7b76;
-  --wf-impl: #b1309a;
-  --wf-afk: #0969da;
-  --wf-hitl: #bc4c00;
-  --wf-orphan: #9a6700;
-  --wf-fx-hot: #c9b2f7;
-}
 .wf-zoom-label {
   font-size: 0.72em;
   font-variant-numeric: tabular-nums;
@@ -152,7 +139,7 @@ body.theme-light .wayfinder-view {
   font-size: 0.75em;
   color: var(--text-faint);
 }
-body:not(.is-mobile) .wf-tally-right {
+.wf-tally-right {
   margin-left: 0;
 }
 .wf-refresh-now.is-syncing {
@@ -922,8 +909,7 @@ body:not(.is-mobile) .wf-tally-right {
 }
 /* claimed (assigned) open ticket: a user glyph on the dot */
 .wf-gnode-claimed {
-  color: var(--background-primary);
-  stroke-width: 2.5;
+  fill: var(--background-primary);
   pointer-events: none;
 }
 .wf-gnode-pulse {
@@ -1131,7 +1117,7 @@ body:not(.is-mobile) .wf-tally-right {
   display: inline-flex;
   align-items: center;
 }
-body:not(.is-mobile) .wf-sync-group .wf-refresh-now {
+.wf-sync-group .wf-refresh-now {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }

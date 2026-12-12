@@ -5,7 +5,6 @@
  * its DOM on every data change, so node positions, pins and the viewport are
  * kept here and re-applied on each mount.
  */
-import { Menu, Platform, getIcon, type App } from 'obsidian'
 import {
   forceLink,
   forceManyBody,
@@ -41,10 +40,11 @@ import { confineToFrame, steerFromWalls, WallUnstick } from '../domain/aquarium-
 import { boxCollide, nodeBox } from '../domain/box-collide'
 import { sameMapRelief } from '../domain/map-cohesion'
 import { edgeRepulsion, mapGravity } from '../domain/map-gravity'
-import type WayfinderPlugin from '../legacy/main'
-import { TicketModal } from '../legacy/modal'
-import { commandName, type MapTree, type Ticket } from '../domain/model'
+import { commandName, type MapTree, type RawIssue, type Ticket } from '../domain/model'
 
+/** mdi "account" glyph (24x24), the claimed marker. */
+const MDI_ACCOUNT =
+  'M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z'
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const WAVE_AMP = 1.6
 const R_MAP = 20
@@ -198,9 +198,19 @@ interface SimLink extends SimulationLinkDatum<SimNode> {
   data: GraphLink
 }
 
+/** One entry of the node context menu; `icon` is an mdi name (e.g. `content-copy`). */
+export type NodeMenuItem =
+  { label: string; icon: string; action: () => void; disabled?: boolean } | 'separator'
+
 export interface GraphMountOptions {
-  app: App
-  plugin: WayfinderPlugin
+  /** A node was activated: its ticket (null for a map hub) and its map. */
+  onOpenTicket(ticket: Ticket | null, map: MapTree): void
+  /** Show the right-click menu for a node. */
+  onNodeMenu(event: MouseEvent, items: NodeMenuItem[]): void
+  /** Copy the command for a node (the caller does claim-guarding for takeable tickets). */
+  onCopy(ticket: Ticket | null, issue: RawIssue): void
+  /** Open a node on GitHub (the caller does claim-guarding for takeable tickets). */
+  onOpenUrl(ticket: Ticket | null, issue: RawIssue): void
   hoverCards: HoverCards
   /** Wave motion and map-complete celebrations on/off (CSS glow animations are toggled by the view). */
   animate: boolean
@@ -377,7 +387,7 @@ export class GraphCanvas {
   mount(host: HTMLElement, maps: MapTree[], orphans: Ticket[], options: GraphMountOptions): void {
     this.options = options
     this.setProfile(options.aquarium ? AQUARIUM : CLASSIC)
-    host.toggleClass('wf-hide-node-labels', !!options.aquarium && !options.nodeLabels)
+    host.classList.toggle('wf-hide-node-labels', !!options.aquarium && !options.nodeLabels)
     const graph = buildGraph(maps, orphans)
     this.targetMaps = new Map(
       graph.nodes.flatMap((node) => (node.kind === 'map' && node.map ? [[node.id, node.map]] : [])),
@@ -562,7 +572,7 @@ export class GraphCanvas {
       done()
       return
     }
-    for (const id of ids) this.nodeEls.get(id)?.addClass('wf-fading')
+    for (const id of ids) this.nodeEls.get(id)?.classList.add('wf-fading')
     // Edges share a <path> per look, so the fading map's edges move to paths of their own.
     const fadingPaths = new Map<SVGPathElement, SVGPathElement>()
     for (const edge of this.edgeEls) {
@@ -1172,7 +1182,7 @@ export class GraphCanvas {
     this.fx.stop()
     this.host = host
     const svg = document.createElementNS(SVG_NS, 'svg')
-    svg.addClass('wf-graph-svg')
+    svg.classList.add('wf-graph-svg')
     host.appendChild(svg)
     this.svg = svg
     appendBloomDefs(svg)
@@ -1248,8 +1258,8 @@ export class GraphCanvas {
         this.attachNodeHandlers(fresh, node)
         el = fresh
       }
-      el.toggleClass('wf-gnode-pinned', this.pinned.has(data.id))
-      if (entering.has(data.id)) el.addClass('wf-gnode-enter')
+      el.classList.toggle('wf-gnode-pinned', this.pinned.has(data.id))
+      if (entering.has(data.id)) el.classList.add('wf-gnode-enter')
       const pulse = pulses.get(data.id)
       if (pulse) this.addPulse(el, node, pulse)
       nextEls.set(data.id, el)
@@ -1295,49 +1305,45 @@ export class GraphCanvas {
     const g = document.createElementNS(SVG_NS, 'g')
     g.setAttribute('class', classes.join(' '))
     g.dataset.id = data.id
-    g.setAttr('tabindex', '0')
-    g.setAttr('role', 'button')
+    g.setAttribute('tabindex', '0')
+    g.setAttribute('role', 'button')
     const issue = ticket ? ticket.issue : data.map?.issue
-    g.setAttr('aria-label', `#${data.number} ${issue?.title ?? ''}`)
+    g.setAttribute('aria-label', `#${data.number} ${issue?.title ?? ''}`)
 
     if (data.kind === 'map' && data.map) {
       const ringR = node.r + 5
-      svgEl(g, 'circle', 'wf-gnode-track').setAttr('r', String(ringR))
+      svgEl(g, 'circle', 'wf-gnode-track').setAttribute('r', String(ringR))
       const progress = svgEl(g, 'circle', 'wf-gnode-progress')
-      progress.setAttr('r', String(ringR))
+      progress.setAttribute('r', String(ringR))
       const circumference = 2 * Math.PI * ringR
       const pct = data.map.total ? data.map.resolved / data.map.total : 0
-      progress.setAttr('stroke-dasharray', `${circumference * pct} ${circumference}`)
-      progress.setAttr('transform', 'rotate(-90)')
+      progress.setAttribute('stroke-dasharray', `${circumference * pct} ${circumference}`)
+      progress.setAttribute('transform', 'rotate(-90)')
     }
     if (ticket?.frontier || data.kind === 'ticket') {
-      svgEl(g, 'circle', 'wf-gnode-halo').setAttr('r', String(node.r + 3))
+      svgEl(g, 'circle', 'wf-gnode-halo').setAttribute('r', String(node.r + 3))
     }
-    svgEl(g, 'circle', 'wf-gnode-dot').setAttr('r', String(node.r))
+    svgEl(g, 'circle', 'wf-gnode-dot').setAttribute('r', String(node.r))
     if (ticket && !data.closed && ticket.issue.assignees.length > 0) {
-      const icon = getIcon('user')
-      if (icon) {
-        const size = node.r * 1.3
-        // Obsidian's .svg-icon sizes icons via CSS, which would override these attributes.
-        icon.removeClass('svg-icon')
-        icon.addClass('wf-gnode-claimed')
-        icon.setAttr('x', String(-size / 2))
-        icon.setAttr('y', String(-size / 2))
-        icon.setAttr('width', String(size))
-        icon.setAttr('height', String(size))
-        g.appendChild(icon)
-      }
+      const size = node.r * 1.3
+      const icon = svgEl(g, 'svg', 'wf-gnode-claimed')
+      icon.setAttribute('viewBox', '0 0 24 24')
+      icon.setAttribute('x', String(-size / 2))
+      icon.setAttribute('y', String(-size / 2))
+      icon.setAttribute('width', String(size))
+      icon.setAttribute('height', String(size))
+      svgEl(icon, 'path', 'wf-gnode-claimed-path').setAttribute('d', MDI_ACCOUNT)
     }
 
     const label = svgEl(g, 'text', 'wf-gnode-label')
     if (data.kind === 'map') {
       label.textContent = `#${data.number}`
-      label.setAttr('text-anchor', 'middle')
-      label.setAttr('y', String(node.r + 22))
+      label.setAttribute('text-anchor', 'middle')
+      label.setAttribute('y', String(node.r + 22))
     } else {
       label.textContent = `#${data.number}`
-      label.setAttr('x', String(node.r + 4))
-      label.setAttr('dy', '0.35em')
+      label.setAttribute('x', String(node.r + 4))
+      label.setAttribute('dy', '0.35em')
     }
 
     return g
@@ -1345,14 +1351,12 @@ export class GraphCanvas {
 
   private attachNodeHandlers(g: SVGGElement, node: SimNode): void {
     const options = this.options!
-    if (!Platform.isMobile) {
-      // Live lookup: a kept element must show the latest data, not what it was built with.
-      options.hoverCards.attachLive(
-        g,
-        () => ({ ticket: node.data.ticket ?? null, map: node.data.map ?? null }),
-        HOVER_CTA,
-      )
-    }
+    // Live lookup: a kept element must show the latest data, not what it was built with.
+    options.hoverCards.attachLive(
+      g,
+      () => ({ ticket: node.data.ticket ?? null, map: node.data.map ?? null }),
+      HOVER_CTA,
+    )
     g.addEventListener('keydown', (event: KeyboardEvent) => {
       if (event.key !== 'Enter' && event.key !== ' ') return
       event.preventDefault()
@@ -1382,13 +1386,13 @@ export class GraphCanvas {
 
   private startWaves(): void {
     this.waving = true
-    this.svg?.addClass('is-waving')
+    this.svg?.classList.add('is-waving')
     this.requestFrame()
   }
 
   private stopWaves(): void {
     this.waving = false
-    this.svg?.removeClass('is-waving')
+    this.svg?.classList.remove('is-waving')
   }
 
   private requestFrame(): void {
@@ -1420,7 +1424,7 @@ export class GraphCanvas {
       const value = `translate(${round((node.x ?? 0) + ox)},${round((node.y ?? 0) + oy)})${scale !== 1 ? ` scale(${scale.toFixed(3)})` : ''}`
       if (this.drawnTransform.get(el) === value) continue
       this.drawnTransform.set(el, value)
-      el.setAttr('transform', value)
+      el.setAttribute('transform', value)
     }
     const paths = new Map<SVGPathElement, string>()
     for (const { link, el } of this.edgeEls) {
@@ -1488,7 +1492,7 @@ export class GraphCanvas {
 
   private applyView(): void {
     const [sx, sy] = this.fx.shake()
-    this.viewport?.setAttr(
+    this.viewport?.setAttribute(
       'transform',
       `translate(${round(this.view.x + sx)},${round(this.view.y + sy)}) scale(${this.view.k})`,
     )
@@ -1549,7 +1553,7 @@ export class GraphCanvas {
         if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return
         gesture.moved = true
         this.options?.hoverCards.clear()
-        svg.addClass('is-dragging')
+        svg.classList.add('is-dragging')
         if (gesture.node) this.sim.alphaTarget(0.25).restart()
       }
       if (gesture.node) {
@@ -1568,7 +1572,7 @@ export class GraphCanvas {
       const gesture = this.gesture
       if (!gesture || gesture.pointerId !== event.pointerId) return
       this.gesture = null
-      svg.removeClass('is-dragging')
+      svg.classList.remove('is-dragging')
       if (gesture.node && gesture.moved) {
         const node = gesture.node
         if (node.data.kind === 'map') {
@@ -1580,7 +1584,7 @@ export class GraphCanvas {
           node.vy = 0
         } else {
           this.pinned.add(node.id)
-          this.nodeEls.get(node.id)?.addClass('wf-gnode-pinned')
+          this.nodeEls.get(node.id)?.classList.add('wf-gnode-pinned')
         }
         this.sim.alphaTarget(this.baseTarget())
       } else if (gesture.node && !cancelled) {
@@ -1598,79 +1602,56 @@ export class GraphCanvas {
     if (!options) return
     options.hoverCards.clear()
     const { ticket, map } = node.data
-    if (ticket) {
-      new TicketModal(options.app, options.plugin, ticket, map).open()
-    } else if (map) {
-      new TicketModal(options.app, options.plugin, null, map).open()
-    }
+    if (map) options.onOpenTicket(ticket ?? null, map)
   }
 
   private showMenu(event: MouseEvent, node: SimNode): void {
     const options = this.options
     if (!options) return
-    const { plugin } = options
-    const { ticket, map, repo, number } = node.data
+    const { ticket, map } = node.data
     const issue = ticket ? ticket.issue : map?.issue
     if (!issue) return
-    const guarded = (action: () => void, overrideLabel?: string): void => {
-      if (ticket?.frontier) void plugin.guardedAction(repo, number, action, overrideLabel)
-      else action()
-    }
 
-    const menu = new Menu()
-    menu.addItem((item) =>
-      item
-        .setTitle(`Copy ${commandName(ticket?.type ?? null)} command`)
-        .setIcon('copy')
-        .onClick(() =>
-          guarded(() => plugin.copyCommand(issue.html_url, ticket?.type ?? null), 'Copy anyway'),
-        ),
-    )
-    menu.addItem((item) =>
-      item
-        .setTitle('Open on GitHub')
-        .setIcon('external-link')
-        .onClick(() =>
-          guarded(() => {
-            window.open(issue.html_url, '_blank')
-          }, 'Open anyway'),
-        ),
-    )
-    if (map && node.data.kind === 'map' && map.issue.state === 'closed' && this.options?.animate) {
-      menu.addItem((item) =>
-        item
-          .setTitle('Celebrate again')
-          .setIcon('party-popper')
-          .onClick(() => {
-            if (!prefersReducedMotion()) this.fx.celebrate(node.id)
-          }),
-      )
+    const items: NodeMenuItem[] = [
+      {
+        label: `Copy ${commandName(ticket?.type ?? null)} command`,
+        icon: 'content-copy',
+        action: () => options.onCopy(ticket ?? null, issue),
+      },
+      {
+        label: 'Open on GitHub',
+        icon: 'open-in-new',
+        action: () => options.onOpenUrl(ticket ?? null, issue),
+      },
+    ]
+    if (map && node.data.kind === 'map' && map.issue.state === 'closed' && options.animate) {
+      items.push({
+        label: 'Celebrate again',
+        icon: 'party-popper',
+        action: () => {
+          if (!prefersReducedMotion()) this.fx.celebrate(node.id)
+        },
+      })
     }
-    if (this.pinned.size > 0) menu.addSeparator()
+    if (this.pinned.size > 0) items.push('separator')
     if (this.pinned.has(node.id)) {
-      menu.addItem((item) =>
-        item
-          .setTitle('Unpin')
-          .setIcon('pin-off')
-          .onClick(() => this.unpin([node.id])),
-      )
+      items.push({ label: 'Unpin', icon: 'pin-off-outline', action: () => this.unpin([node.id]) })
     }
     if (this.pinned.size > 0) {
-      menu.addItem((item) =>
-        item
-          .setTitle('Unpin all')
-          .setIcon('pin-off')
-          .onClick(() => this.unpin([...this.pinned])),
-      )
+      items.push({
+        label: 'Unpin all',
+        icon: 'pin-off-outline',
+        action: () => this.unpin([...this.pinned]),
+      })
     }
-    menu.showAtMouseEvent(event)
+    options.onNodeMenu(event, items)
   }
 
   /** Release dragged tickets. */
   private unpin(ids: string[]): void {
     for (const id of ids) {
       this.pinned.delete(id)
-      this.nodeEls.get(id)?.removeClass('wf-gnode-pinned')
+      this.nodeEls.get(id)?.classList.remove('wf-gnode-pinned')
       const node = this.simNodes.get(id)
       if (!node || node.data.kind === 'map') continue
       node.fx = null

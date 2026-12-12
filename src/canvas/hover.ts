@@ -1,5 +1,12 @@
-import { Platform } from 'obsidian'
 import { blockerLabel, descriptionOf, type MapTree, type Ticket } from '../domain/model'
+
+function child(parent: HTMLElement, cls: string, text?: string, tag = 'div'): HTMLElement {
+  const el = document.createElement(tag)
+  if (cls) el.className = cls
+  if (text !== undefined) el.textContent = text
+  parent.appendChild(el)
+  return el
+}
 
 export class HoverCards {
   private card: HTMLElement | null = null
@@ -31,72 +38,75 @@ export class HoverCards {
     source: () => { ticket: Ticket | null; map: MapTree | null },
     cta?: string,
   ): void {
-    if (Platform.isMobile) return
     el.addEventListener('mouseenter', () => {
       this.clear()
       const { ticket, map } = source()
-      const card = document.body.createDiv({ cls: 'wf-hovercard' })
+      const card = child(document.body, 'wf-hovercard')
       this.card = card
       this.owner = el
 
       const issue = ticket ? ticket.issue : map?.issue
       if (!issue) return
-      const row = card.createDiv({ cls: 'wf-row1' })
-      row.createSpan({ cls: 'wf-num', text: `#${issue.number}` })
+      const row = child(card, 'wf-row1')
+      child(row, 'wf-num', `#${issue.number}`, 'span')
       if (ticket) {
-        row.createSpan({ cls: `wf-type wf-hc-${ticket.type}`, text: ticket.type })
-        row.createSpan({
-          cls: `wf-mode wf-mode-${ticket.mode.toLowerCase()}`,
-          text: ticket.mode,
-        })
+        child(row, `wf-type wf-hc-${ticket.type}`, ticket.type, 'span')
+        child(row, `wf-mode wf-mode-${ticket.mode.toLowerCase()}`, ticket.mode, 'span')
       } else {
-        row.createSpan({ cls: 'wf-type wf-hc-map', text: 'map' })
+        child(row, 'wf-type wf-hc-map', 'map', 'span')
       }
-      card.createDiv({ cls: 'wf-hc-title', text: issue.title })
+      child(card, 'wf-hc-title', issue.title)
 
       const description = descriptionOf(issue.body)
       if (description) {
-        card.createDiv({
-          cls: 'wf-hc-desc',
-          text: description.length > 420 ? `${description.slice(0, 420)}…` : description,
-        })
+        child(
+          card,
+          'wf-hc-desc',
+          description.length > 420 ? `${description.slice(0, 420)}…` : description,
+        )
       }
 
       if (ticket && ticket.blockers.length > 0) {
-        const kv = card.createDiv({ cls: 'wf-hc-kv' })
-        kv.createSpan({ text: 'Blocked by: ' })
+        const kv = child(card, 'wf-hc-kv')
+        child(kv, '', 'Blocked by: ', 'span')
         const openSet = new Set(ticket.openBlockers)
-        kv.createSpan({
-          text: ticket.blockers
+        child(
+          kv,
+          '',
+          ticket.blockers
             .map((blocker) =>
               openSet.has(blocker) ? blockerLabel(blocker) : `${blockerLabel(blocker)} ✓`,
             )
             .join('  '),
-        })
+          'span',
+        )
       }
-      const details = card.createDiv({ cls: 'wf-hc-kv' })
-      details.createSpan({
-        text: `Assignee: ${issue.assignees.join(', ') || '—'} · Updated ${relativeTime(
+      const details = child(card, 'wf-hc-kv')
+      child(
+        details,
+        '',
+        `Assignee: ${issue.assignees.join(', ') || '—'} · Updated ${relativeTime(
           Date.parse(issue.updated_at),
         )}`,
-      })
-      card.createDiv({
-        cls: 'wf-hc-cta',
-        text:
-          cta ??
+        'span',
+      )
+      child(
+        card,
+        'wf-hc-cta',
+        cta ??
           (ticket
             ? 'Click for details + comments · ⧉ copies /wayfinder · ↗ opens GitHub'
             : 'Click to expand/collapse · ⓘ details + comments · ⧉ copies /wayfinder'),
-      })
+      )
 
       const rect = el.getBoundingClientRect()
-      card.setCssStyles({
-        left: `${Math.min(rect.left, window.innerWidth - 360)}px`,
-        top:
-          rect.bottom + 12 + card.offsetHeight < window.innerHeight
-            ? `${rect.bottom + 8}px`
-            : `${Math.max(8, rect.top - card.offsetHeight - 8)}px`,
-      })
+      card.style.setProperty('left', `${Math.min(rect.left, window.innerWidth - 360)}px`)
+      card.style.setProperty(
+        'top',
+        rect.bottom + 12 + card.offsetHeight < window.innerHeight
+          ? `${rect.bottom + 8}px`
+          : `${Math.max(8, rect.top - card.offsetHeight - 8)}px`,
+      )
     })
     el.addEventListener('mouseleave', () => this.clear())
   }
