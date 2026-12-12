@@ -104,16 +104,28 @@ body {
   color: var(--wf-map, #a371f7);
   border-color: var(--wf-map, #a371f7);
 }
+/* Every control in the top bar is one height (--wf-tb-h), tallies and round buttons included. */
+.wf-toolbar {
+  --wf-tb-h: 2.2rem;
+}
 .wf-toolbar .wf-stat {
-  padding: 0.3rem 0.55rem;
+  box-sizing: border-box;
+  height: var(--wf-tb-h);
+  padding: 0 0.55rem;
   border-radius: 7px;
   column-gap: 0.45rem;
+  line-height: 1.1;
 }
 .wf-toolbar .wf-stat-num {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 .wf-toolbar .wf-stat-lbl {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
+}
+.wf-toolbar .q-btn.q-btn--round {
+  height: var(--wf-tb-h);
+  min-height: var(--wf-tb-h);
+  min-width: var(--wf-tb-h);
 }
 .wf-toolbar .wf-swatch {
   width: 9px;

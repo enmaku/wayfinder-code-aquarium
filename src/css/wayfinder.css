@@ -164,11 +164,6 @@
   gap: 0.3rem;
   white-space: nowrap;
 }
-.wf-anim-toggle.is-active {
-  color: var(--text-on-accent);
-  background: var(--interactive-accent);
-  border-color: var(--interactive-accent);
-}
 
 .wf-progress {
   display: flex;

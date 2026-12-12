@@ -70,23 +70,6 @@
       <q-tooltip>Show only the maps you pick (none picked shows all maps)</q-tooltip>
     </q-select>
 
-    <div
-      v-for="{ type, tally } in visibleTallies"
-      :key="type"
-      class="wf-stat"
-      :class="`wf-t-${type}`"
-      :aria-label="`${type}: ${tally.open} open of ${tally.total} total`"
-    >
-      <span class="wf-swatch" />
-      <span class="wf-stat-num">{{ tally.open }}/{{ tally.total }}</span>
-      <span class="wf-stat-lbl">{{ statLabel(type) }}</span>
-      <q-tooltip>
-        {{ statLabel(type) }} tickets: {{ tally.open }} open of {{ tally.total }}
-      </q-tooltip>
-    </div>
-
-    <q-space />
-
     <q-btn
       flat
       dense
@@ -147,6 +130,24 @@
         }}</q-tooltip>
       </q-btn>
     </q-btn-group>
+
+    <div
+      v-for="{ type, tally } in visibleTallies"
+      :key="type"
+      class="wf-stat"
+      :class="`wf-t-${type}`"
+      :aria-label="`${type}: ${tally.open} open of ${tally.total} total`"
+    >
+      <span class="wf-swatch" />
+      <span class="wf-stat-num">{{ tally.open }}/{{ tally.total }}</span>
+      <span class="wf-stat-lbl">{{ statLabel(type) }}</span>
+      <q-tooltip>
+        {{ statLabel(type) }} tickets: {{ tally.open }} open of {{ tally.total }}
+      </q-tooltip>
+    </div>
+
+    <q-space />
+
     <TimeFilterDialog
       v-model="timeOpen"
       :range="view.deathRange"
@@ -175,7 +176,7 @@
       dense
       icon="mdi-waves"
       class="wf-tb-btn wf-anim-toggle"
-      :class="{ 'is-active': view.animateSetting }"
+      :class="{ 'is-filtering': view.animateSetting }"
       :aria-label="view.animateSetting ? 'Turn graph animation off' : 'Turn graph animation on'"
       :aria-pressed="String(view.animateSetting)"
       @click="view.toggleAnimate()"
