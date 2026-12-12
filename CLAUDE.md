@@ -29,7 +29,7 @@ Run all of test, lint, typecheck and `build:pages` before reporting work done.
 - `src/components/`, `src/layouts/`, `src/pages/`: Vue UI. `src/css/wayfinder.css` holds the graph styles.
 - `src-pwa/`: custom service worker (workbox InjectManifest) and manifest. It precaches the app
   shell only; `api.github.com` is network-only.
-- Hash router, so Pages needs no rewrites. `GH_PAGES_BASE` sets the public path (unset = `/`, correct for codeaquarium.com).
+- History-mode router with a single route (`/`), so Pages needs no rewrites; any other path redirects to `/`. `GH_PAGES_BASE` sets the public path (unset = `/`, correct for codeaquarium.com).
 
 ## Hard constraints
 
