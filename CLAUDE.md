@@ -41,6 +41,14 @@ Run all of test, lint, typecheck and `build:pages` before reporting work done.
   values in canvas code.
 - Keep the service worker from caching GitHub API responses.
 
+- **Framework CSS must not reach the viewport.** The graph (`.wf-graph-host` and everything
+  inside it) is an island: toolbar, side panel and viewport stay logically separate. Quasar's
+  reset `*, ::before, ::after { box-sizing: inherit }` made every per-frame node move a ~900 ms
+  style recalculation over ~2,300 SVG elements (about 2 fps; 17 ms per frame once overridden).
+  The override and `contain: layout style paint` live in `src/css/wayfinder.css`. Do not read
+  layout (`getBoundingClientRect`) inside the simulation or frame loop: use `viewSize()`.
+  To profile, use a trace and per-stylesheet bisection on the live page, not guesses.
+
 ## Dev servers and processes
 
 - NEVER kill, restart or signal the user's dev servers or any process you did not start. Port 9000
