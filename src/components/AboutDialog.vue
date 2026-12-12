@@ -22,10 +22,10 @@
         <q-card-section class="q-pt-none wf-about-body">
           <p>
             Reads the <code>wayfinder:map</code> issues in your GitHub repositories and draws them
-            as a living, gravity-driven graph. A <strong>map</strong> is a parent issue; its
+            as a living, force-directed graph. A <strong>map</strong> is a parent issue; its
             sub-issues are <strong>tickets</strong>, and GitHub's native "blocked by" relationships
-            between them become the lines. Gravity pulls blockers toward the map hub and pushes the
-            tickets they unblock further out.
+            between them become the lines. A physics simulation lays the graph out: linked nodes
+            attract, nodes repel each other, and a little gravity only helps position the maps.
           </p>
 
           <h3>Reading the diagram</h3>

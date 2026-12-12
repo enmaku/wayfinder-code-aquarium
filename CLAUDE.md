@@ -1,7 +1,7 @@
 # Wayfinder Code Aquarium — agent runbook
 
 Standalone PWA (Quasar 2 + Vue 3 + TypeScript, Vitest) that renders `wayfinder:map` GitHub issues
-as a living, gravity-driven graph / aquarium. Hosted on GitHub Pages at
+as a living, force-directed graph / aquarium. Hosted on GitHub Pages at
 https://enmaku.github.io/wayfinder-code-aquarium/. Formerly an Obsidian plugin (final version at
 git tag `obsidian-plugin-final`); see README.md for user-facing docs.
 
