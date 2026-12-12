@@ -61,7 +61,7 @@
             label="Repository (owner/name)"
             placeholder="owner/name"
             autocomplete="off"
-            @update:model-value="changed"
+            @update:model-value="rowChanged(index)"
           />
           <q-input
             v-model="config.token"
@@ -71,7 +71,7 @@
             placeholder="github_pat_…"
             autocomplete="off"
             :type="revealed.has(index) ? 'text' : 'password'"
-            @update:model-value="changed"
+            @update:model-value="rowChanged(index)"
           >
             <template #append>
               <q-icon
@@ -86,12 +86,36 @@
             <q-btn
               dense
               no-caps
-              outline
+              :outline="!results[index]"
+              :unelevated="!!results[index]"
+              :color="
+                results[index] === 'ok'
+                  ? 'positive'
+                  : results[index] === 'fail'
+                    ? 'negative'
+                    : undefined
+              "
+              :icon="
+                results[index] === 'ok'
+                  ? 'mdi-check'
+                  : results[index] === 'fail'
+                    ? 'mdi-close'
+                    : undefined
+              "
               label="Test connection"
               :loading="testing === index"
               @click="testRepo(index)"
             />
-            <q-btn dense no-caps flat color="negative" label="Remove" @click="removeRepo(index)" />
+            <q-btn
+              dense
+              unelevated
+              color="negative"
+              icon="mdi-delete"
+              aria-label="Remove repository"
+              @click="removeRepo(index)"
+            >
+              <q-tooltip>Remove this repository</q-tooltip>
+            </q-btn>
           </div>
         </div>
         <q-btn dense no-caps outline icon="mdi-plus" label="Add repository" @click="addRepo" />
@@ -122,6 +146,8 @@ const pollText = ref(String(draft.pollIntervalMinutes))
 const fullText = ref(String(draft.fullSyncIntervalMinutes))
 const revealed = ref(new Set<number>())
 const testing = ref<number | null>(null)
+/** Last Test connection outcome per repo row; cleared when the row is edited. */
+const results = ref<Record<number, 'ok' | 'fail'>>({})
 
 function clone(settings: WayfinderSettings): WayfinderSettings {
   return { ...settings, repos: settings.repos.map((config) => ({ ...config })) }
@@ -133,6 +159,7 @@ watch(open, (isOpen) => {
   pollText.value = String(draft.pollIntervalMinutes)
   fullText.value = String(draft.fullSyncIntervalMinutes)
   revealed.value = new Set()
+  results.value = {}
 })
 
 /** Persist the draft; intervals are clamped, and a half-typed number keeps its last good value. */
@@ -165,9 +192,15 @@ function addRepo(): void {
   changed()
 }
 
+function rowChanged(index: number): void {
+  delete results.value[index]
+  changed()
+}
+
 function removeRepo(index: number): void {
   draft.repos.splice(index, 1)
   revealed.value = new Set()
+  results.value = {}
   changed()
 }
 
@@ -181,13 +214,16 @@ async function testRepo(index: number): Promise<void> {
   const config = draft.repos[index]
   if (!config) return
   testing.value = index
+  delete results.value[index]
   try {
     const fullName = await store.testConnection({
       repo: config.repo.trim(),
       token: config.token.trim(),
     })
+    results.value[index] = 'ok'
     Notify.create({ message: `Connected: ${fullName} — issues readable`, type: 'positive' })
   } catch (e) {
+    results.value[index] = 'fail'
     Notify.create({ message: e instanceof Error ? e.message : String(e), type: 'negative' })
   } finally {
     testing.value = null
