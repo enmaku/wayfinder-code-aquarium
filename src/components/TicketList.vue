@@ -42,7 +42,6 @@
               :ticket="ticket"
               :map="map"
               :changed="changedKeys.has(issueKey(ticket.repo, ticket.issue.number))"
-              :hover-cards="hoverCards"
               @open="(t, m) => emit('openTicket', t, m)"
             />
           </div>
@@ -53,8 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, watch } from 'vue'
-import { HoverCards } from '../canvas/hover'
+import { watch } from 'vue'
 import { issueKey, type MapTree, type Ticket } from '../domain/model'
 import { groupTicketsByActionability } from '../domain/view-state'
 import { useViewStore } from '../stores/view'
@@ -66,7 +64,6 @@ const props = defineProps<{ maps: MapTree[]; changedKeys: Set<string> }>()
 const emit = defineEmits<{ openTicket: [ticket: Ticket, map: MapTree] }>()
 
 const view = useViewStore()
-const hoverCards = new HoverCards()
 
 const keyOf = (map: MapTree): string => issueKey(map.repo, map.issue.number)
 const groupKey = (map: MapTree, label: string): string => `group:${keyOf(map)}:${label}`
@@ -76,10 +73,7 @@ watch(
   () => props.maps,
   (maps) => {
     for (const map of maps) view.defaultMapCollapse(keyOf(map))
-    hoverCards.clearIfDetached()
   },
   { immediate: true },
 )
-
-onBeforeUnmount(() => hoverCards.clear())
 </script>

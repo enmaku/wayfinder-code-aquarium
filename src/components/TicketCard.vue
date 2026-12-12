@@ -1,6 +1,5 @@
 <template>
   <div
-    ref="cardEl"
     class="wf-ticket wf-ticket-row"
     :class="[
       `wf-t-${ticket.type}`,
@@ -58,8 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import type { HoverCards } from '../canvas/hover'
+import { computed } from 'vue'
 import { useClaimGuard } from '../composables/useClaimGuard'
 import { commandName, type MapTree, type Ticket } from '../domain/model'
 import { ticketMetaText } from '../domain/ticket-meta'
@@ -70,12 +68,10 @@ const props = defineProps<{
   ticket: Ticket
   map: MapTree
   changed?: boolean
-  hoverCards?: HoverCards
 }>()
 const emit = defineEmits<{ open: [ticket: Ticket, map: MapTree] }>()
 
 const claim = useClaimGuard()
-const cardEl = ref<HTMLElement | null>(null)
 
 const closed = computed(() => props.ticket.issue.state === 'closed')
 const blocked = computed(() => !closed.value && props.ticket.openBlockers.length > 0)
@@ -87,11 +83,4 @@ function onOpenLink(event: MouseEvent): void {
   event.preventDefault()
   void claim.guardedOpen(props.ticket, props.ticket.issue)
 }
-
-onMounted(() => {
-  // Hover cards are desktop-only; read the props when the card opens so they stay current.
-  if (!props.hoverCards || !cardEl.value) return
-  if (!window.matchMedia?.('(hover: hover)').matches) return
-  props.hoverCards.attachLive(cardEl.value, () => ({ ticket: props.ticket, map: props.map }))
-})
 </script>
