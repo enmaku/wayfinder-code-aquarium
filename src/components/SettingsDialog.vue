@@ -88,23 +88,25 @@
               no-caps
               unelevated
               :color="
-                results[index] === 'ok'
+                results[index]?.ok === true
                   ? 'positive'
-                  : results[index] === 'fail'
+                  : results[index]?.ok === false
                     ? 'negative'
                     : 'primary'
               "
               :icon="
-                results[index] === 'ok'
+                results[index]?.ok === true
                   ? 'mdi-check'
-                  : results[index] === 'fail'
+                  : results[index]?.ok === false
                     ? 'mdi-close'
                     : undefined
               "
               label="Test connection"
               :loading="testing === index"
               @click="testRepo(index)"
-            />
+            >
+              <q-tooltip v-if="results[index]">{{ results[index]?.message }}</q-tooltip>
+            </q-btn>
             <q-btn
               dense
               unelevated
@@ -124,7 +126,6 @@
 </template>
 
 <script setup lang="ts">
-import { Notify } from 'quasar'
 import { reactive, ref, watch } from 'vue'
 import {
   DEFAULT_SETTINGS,
@@ -146,7 +147,7 @@ const fullText = ref(String(draft.fullSyncIntervalMinutes))
 const revealed = ref(new Set<number>())
 const testing = ref<number | null>(null)
 /** Last Test connection outcome per repo row; cleared when the row is edited. */
-const results = ref<Record<number, 'ok' | 'fail'>>({})
+const results = ref<Record<number, { ok: boolean; message: string }>>({})
 
 function clone(settings: WayfinderSettings): WayfinderSettings {
   return { ...settings, repos: settings.repos.map((config) => ({ ...config })) }
@@ -219,11 +220,9 @@ async function testRepo(index: number): Promise<void> {
       repo: config.repo.trim(),
       token: config.token.trim(),
     })
-    results.value[index] = 'ok'
-    Notify.create({ message: `Connected: ${fullName} — issues readable`, type: 'positive' })
+    results.value[index] = { ok: true, message: `Connected: ${fullName} — issues readable` }
   } catch (e) {
-    results.value[index] = 'fail'
-    Notify.create({ message: e instanceof Error ? e.message : String(e), type: 'negative' })
+    results.value[index] = { ok: false, message: e instanceof Error ? e.message : String(e) }
   } finally {
     testing.value = null
   }
