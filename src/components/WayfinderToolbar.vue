@@ -21,6 +21,7 @@
       icon="mdi-source-branch"
       :label="shownCount < repos.length ? `${shownCount}/${repos.length}` : undefined"
       class="wf-tb-btn"
+      :class="{ 'is-filtering': shownCount < repos.length }"
       aria-label="Filter repos"
       aria-haspopup="menu"
     >
@@ -50,19 +51,23 @@
     </q-btn>
 
     <q-select
-      :model-value="view.selectedMapKey ?? ''"
-      :options="mapOptions"
+      :model-value="view.selectedMapKeys"
+      :options="mapChoices"
       :disable="mapChoices.length === 0"
+      :display-value="mapPickerText"
+      multiple
+      clearable
       emit-value
       map-options
       dense
       outlined
       options-dense
       class="wf-map-picker"
+      :class="{ 'is-filtering': view.selectedMapKeys.length > 0 }"
       aria-label="Choose a Wayfinder map"
-      @update:model-value="(key: string) => view.setSelectedMap(key || null)"
+      @update:model-value="(keys: string[] | null) => view.setSelectedMaps(keys ?? [])"
     >
-      <q-tooltip>Show a single map, or all maps</q-tooltip>
+      <q-tooltip>Show only the maps you pick (none picked shows all maps)</q-tooltip>
     </q-select>
 
     <div
@@ -118,7 +123,7 @@
         dense
         :icon="aquarium ? 'mdi-skull-outline' : 'mdi-calendar-range'"
         class="wf-tb-btn"
-        :class="{ 'is-active': view.deathEnabled }"
+        :class="{ 'is-filtering': view.deathEnabled }"
         :aria-label="deathLabel"
         :aria-pressed="String(view.deathEnabled)"
         @click="view.setDeath(!view.deathEnabled, view.deathRange)"
@@ -130,6 +135,7 @@
         dense
         icon="mdi-chevron-down"
         class="wf-tb-btn wf-tb-chevron"
+        :class="{ 'is-filtering': view.deathEnabled }"
         :aria-label="aquarium ? 'Set codefish death age' : 'Set time filter range'"
         aria-haspopup="dialog"
         @click="timeOpen = true"
@@ -384,7 +390,11 @@ const mapChoices = computed(() => {
     }`,
   }))
 })
-const mapOptions = computed(() => [{ value: '', label: 'All maps' }, ...mapChoices.value])
+const mapPickerText = computed(() => {
+  const picked = mapChoices.value.filter((choice) => view.selectedMapKeys.includes(choice.value))
+  if (picked.length === 0) return 'All maps'
+  return picked.length === 1 ? picked[0]!.label : `${picked.length} maps`
+})
 
 const completedOptions: { mode: CompletedMapsMode; label: string }[] = [
   { mode: 'hide', label: 'Open maps' },

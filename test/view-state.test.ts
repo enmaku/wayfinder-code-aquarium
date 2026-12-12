@@ -93,7 +93,7 @@ function model(): Model {
 }
 
 const defaults: ViewFilters = {
-  selectedMapKey: null,
+  selectedMapKeys: [],
   showCompletedMaps: true,
 }
 
@@ -133,10 +133,10 @@ test('projectView can show only completed maps, with no orphans', () => {
 test('focused map identity is repository-qualified and hides orphans', () => {
   const projection = projectView(model(), {
     ...defaults,
-    selectedMapKey: 'owner/two#10',
+    selectedMapKeys: ['owner/two#10'],
   })
 
-  assert.equal(projection.selectedMapKey, 'owner/two#10')
+  assert.deepEqual(projection.selectedMapKeys, ['owner/two#10'])
   assert.deepEqual(
     projection.model.maps.map((candidate) => candidate.repo),
     ['owner/two'],
@@ -144,21 +144,32 @@ test('focused map identity is repository-qualified and hides orphans', () => {
   assert.deepEqual(projection.model.orphans, [])
 })
 
+test('several selected maps are shown together, unknown ones dropped, orphans hidden', () => {
+  const projection = projectView(model(), {
+    ...defaults,
+    selectedMapKeys: ['owner/two#10', 'owner/one#10', 'deleted/repo#99'],
+  })
+
+  assert.equal(projection.model.maps.length, 2)
+  assert.deepEqual([...projection.selectedMapKeys].sort(), ['owner/one#10', 'owner/two#10'])
+  assert.deepEqual(projection.model.orphans, [])
+})
+
 test('missing, hidden-repository, and completed-filtered focus falls back to All maps', () => {
   const source = model()
-  for (const selectedMapKey of ['deleted/repo#99', 'hidden/repo#10']) {
-    const projection = projectView(source, { ...defaults, selectedMapKey })
-    assert.equal(projection.selectedMapKey, null)
+  for (const missing of ['deleted/repo#99', 'hidden/repo#10']) {
+    const projection = projectView(source, { ...defaults, selectedMapKeys: [missing] })
+    assert.deepEqual(projection.selectedMapKeys, [])
     assert.equal(projection.model.maps.length, 3)
     assert.equal(projection.model.orphans.length, 2)
   }
 
   const filtered = projectView(source, {
     ...defaults,
-    selectedMapKey: 'owner/one#30',
+    selectedMapKeys: ['owner/one#30'],
     showCompletedMaps: false,
   })
-  assert.equal(filtered.selectedMapKey, null)
+  assert.deepEqual(filtered.selectedMapKeys, [])
   assert.deepEqual(
     filtered.model.maps.map((candidate) => candidate.issue.number),
     [10, 10],
@@ -257,7 +268,7 @@ test('death: dead nodes stay in the model; a map with no live node is dropped', 
   const empty = map('a/b', 20, 'open', [])
   const orphan = closedAt(ticket('a/b', 99), OLD)
   const m = { maps: [mixed, openOnly, allOld, empty], orphans: [orphan] } as unknown as Model
-  const out = projectView(m, { selectedMapKey: null, showCompletedMaps: true, deathCutoff: cutoff })
+  const out = projectView(m, { selectedMapKeys: [], showCompletedMaps: true, deathCutoff: cutoff })
   assert.deepEqual(
     out.model.maps.map((x) => x.issue.number),
     [1, 5],

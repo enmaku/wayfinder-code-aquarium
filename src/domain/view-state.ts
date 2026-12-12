@@ -35,7 +35,8 @@ export function deathCutoff(range: DeathRange, now: number): number {
 }
 
 export interface ViewFilters {
-  selectedMapKey: string | null
+  /** Maps to show (repo-qualified keys); empty shows every eligible map. */
+  selectedMapKeys: readonly string[]
   showCompletedMaps: boolean
   /** Show only completed maps (implies showCompletedMaps). */
   onlyCompletedMaps?: boolean
@@ -47,7 +48,8 @@ export interface ViewFilters {
 
 export interface ViewProjection {
   model: Model
-  selectedMapKey: string | null
+  /** The requested keys that are actually shown (unknown or filtered-out ones dropped). */
+  selectedMapKeys: string[]
 }
 
 export interface ActionabilityGroup {
@@ -76,13 +78,12 @@ export function projectView(model: Model, filters: ViewFilters): ViewProjection 
             map.issue.state === 'open' ||
             (filters.keepMaps?.has(issueKey(map.repo, map.issue.number)) ?? false),
         )
-  const focusedMap = filters.selectedMapKey
-    ? eligibleMaps.find((map) => issueKey(map.repo, map.issue.number) === filters.selectedMapKey)
-    : undefined
-  const selectedMapKey = focusedMap ? issueKey(focusedMap.repo, focusedMap.issue.number) : null
-  const visibleMaps = focusedMap ? [focusedMap] : eligibleMaps
-  let maps = [...visibleMaps]
-  const orphans = selectedMapKey || filters.onlyCompletedMaps ? [] : [...model.orphans]
+  const requested = new Set(filters.selectedMapKeys)
+  const focusedMaps = eligibleMaps.filter((map) => requested.has(issueKey(map.repo, map.issue.number)))
+  const selectedMapKeys = focusedMaps.map((map) => issueKey(map.repo, map.issue.number))
+  let maps = focusedMaps.length > 0 ? focusedMaps : [...eligibleMaps]
+  const orphans =
+    selectedMapKeys.length > 0 || filters.onlyCompletedMaps ? [] : [...model.orphans]
   const cutoff = filters.deathCutoff
   // Dead nodes stay drawn (silver, see isDead); a map whose every node is dead is not drawn.
   if (cutoff !== undefined) {
@@ -90,7 +91,7 @@ export function projectView(model: Model, filters: ViewFilters): ViewProjection 
   }
 
   return {
-    selectedMapKey,
+    selectedMapKeys,
     model: { ...model, maps, orphans },
   }
 }

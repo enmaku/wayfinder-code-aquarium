@@ -199,15 +199,17 @@ function render(): void {
 
   const model = shownModel(repos)
   trackClosedMaps(model)
-  const requestedMapKey = view.selectedMapKey
+  const requestedMapKeys = view.selectedMapKeys
   const projection = projectView(model, {
-    selectedMapKey: requestedMapKey,
+    selectedMapKeys: requestedMapKeys,
     showCompletedMaps: view.showCompletedMaps,
     onlyCompletedMaps: view.completedMaps === 'only',
     keepMaps: new Set(lingeringMaps.keys()),
     deathCutoff: view.activeDeathCutoff(),
   })
-  if (requestedMapKey !== null && projection.selectedMapKey === null) view.setSelectedMap(null)
+  // Drop selected maps that no longer exist or are filtered out.
+  if (projection.selectedMapKeys.length !== requestedMapKeys.length)
+    view.setSelectedMaps(projection.selectedMapKeys)
   const visible = projection.model
   view.visibleMaps = visible.maps
   store.setVisibleScope(visibleScopeOf(visible, repos))
@@ -276,7 +278,7 @@ watch(() => store.revision, onDataUpdated)
 watch(
   () => [
     view.mode,
-    view.selectedMapKey,
+    view.selectedMapKeys,
     view.completedMaps,
     view.animateSetting,
     view.nodeLabels,

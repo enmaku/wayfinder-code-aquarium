@@ -81,6 +81,25 @@ body {
   background: var(--interactive-accent);
   border-color: var(--interactive-accent);
 }
+/* A filter that is narrowing the view: purple outline (toggles use the filled is-active). */
+.wf-tb-btn.is-filtering {
+  color: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+  box-shadow: inset 0 0 0 1px var(--interactive-accent);
+}
+/* A button group lit as one control: the ring runs round the pair, with a single divider between. */
+.wf-tb-group .wf-tb-btn.is-filtering:not(:last-child) {
+  box-shadow:
+    inset 1px 0 0 var(--interactive-accent),
+    inset 0 1px 0 var(--interactive-accent),
+    inset 0 -1px 0 var(--interactive-accent);
+}
+.wf-tb-group .wf-tb-btn.is-filtering:last-child {
+  box-shadow:
+    inset -1px 0 0 var(--interactive-accent),
+    inset 0 1px 0 var(--interactive-accent),
+    inset 0 -1px 0 var(--interactive-accent);
+}
 .wf-tb-btn.is-outlined {
   color: var(--wf-map, #a371f7);
   border-color: var(--wf-map, #a371f7);
@@ -103,6 +122,17 @@ body {
 .wf-toolbar .wf-map-picker .q-field__control {
   min-height: 2.2rem;
   height: 2.2rem;
+}
+/* Filtered to some maps: the same purple outline as the other active filters. */
+.wf-toolbar .wf-map-picker.is-filtering .q-field__control,
+.wf-toolbar .wf-map-picker.is-filtering .q-field__native,
+.wf-toolbar .wf-map-picker.is-filtering .q-field__append {
+  color: var(--interactive-accent);
+}
+/* The field's visible border is its control's ::before: recolor it like the filter buttons (1px + 1px inset). */
+.wf-toolbar .wf-map-picker.is-filtering .q-field__control::before {
+  border-color: var(--interactive-accent);
+  box-shadow: inset 0 0 0 1px var(--interactive-accent);
 }
 /* Match the map select to the toolbar dropdown buttons. */
 .wf-toolbar .wf-map-picker .q-field__control {

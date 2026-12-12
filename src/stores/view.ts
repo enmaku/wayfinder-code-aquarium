@@ -15,6 +15,7 @@ const MODE_KEY = 'wayfinder-view-mode'
 const GRAPH_ANIMATE_KEY = 'wayfinder-graph-animate'
 const HIDDEN_REPOS_KEY = 'wayfinder-hidden-repos'
 const SELECTED_MAP_KEY = 'wayfinder-selected-map'
+const SELECTED_MAPS_KEY = 'wayfinder-selected-maps'
 const SHOW_COMPLETED_MAPS_KEY = 'wayfinder-show-completed-maps'
 const NODE_LABELS_KEY = 'wayfinder-node-labels'
 const DEATH_ENABLED_KEY = 'wayfinder-death-enabled'
@@ -47,6 +48,18 @@ function readHiddenRepos(): string[] {
   }
 }
 
+/** The saved map selection, falling back to the single map older versions saved. */
+function readSelectedMaps(): string[] {
+  try {
+    const stored: unknown = JSON.parse(read(SELECTED_MAPS_KEY) ?? 'null')
+    if (Array.isArray(stored)) return stored.filter((k): k is string => typeof k === 'string')
+  } catch {
+    // fall through to the legacy single selection
+  }
+  const legacy = read(SELECTED_MAP_KEY)
+  return legacy ? [legacy] : []
+}
+
 /** What the toolbar can ask of the mounted graph canvas. */
 export interface CanvasControls {
   fit: () => void
@@ -71,7 +84,7 @@ export const useViewStore = defineStore('view', () => {
   const mode = ref<ViewMode>(parseViewMode(read(MODE_KEY)) ?? 'hybrid')
   const animateSetting = ref(read(GRAPH_ANIMATE_KEY) !== 'false')
   const hiddenRepoNames = ref<string[]>(readHiddenRepos())
-  const selectedMapKey = ref<string | null>(read(SELECTED_MAP_KEY) || null)
+  const selectedMapKeys = ref<string[]>(readSelectedMaps())
   const completedMaps = ref<CompletedMapsMode>(
     ((stored) => (stored === 'only' ? 'only' : stored === 'false' ? 'hide' : 'show'))(
       read(SHOW_COMPLETED_MAPS_KEY),
@@ -111,9 +124,9 @@ export const useViewStore = defineStore('view', () => {
     animateSetting.value = !animateSetting.value
     write(GRAPH_ANIMATE_KEY, String(animateSetting.value))
   }
-  function setSelectedMap(key: string | null): void {
-    selectedMapKey.value = key
-    write(SELECTED_MAP_KEY, key)
+  function setSelectedMaps(keys: readonly string[]): void {
+    selectedMapKeys.value = [...keys]
+    write(SELECTED_MAPS_KEY, keys.length > 0 ? JSON.stringify(keys) : null)
   }
   function setCompletedMaps(next: CompletedMapsMode): void {
     completedMaps.value = next
@@ -174,7 +187,7 @@ export const useViewStore = defineStore('view', () => {
     cycleMode,
     canvas,
     mode,
-    selectedMapKey,
+    selectedMapKeys,
     completedMaps,
     showCompletedMaps,
     graphAnimate,
@@ -185,7 +198,7 @@ export const useViewStore = defineStore('view', () => {
     hiddenRepoNames,
     setMode,
     toggleAnimate,
-    setSelectedMap,
+    setSelectedMaps,
     setCompletedMaps,
     applyDemoDefaults,
     toggleNodeLabels,
