@@ -1,6 +1,15 @@
 <template>
   <q-dialog v-model="open">
     <q-card v-if="target" class="wf-modal wf-dialog-card" :class="typeClass">
+      <q-btn
+        v-close-popup
+        icon="mdi-close"
+        flat
+        round
+        dense
+        class="wf-dialog-close"
+        aria-label="Close"
+      />
       <q-card-section class="wf-modal-head">
         <div class="wf-row1">
           <span class="wf-num">#{{ target.issue.number }}</span>
@@ -83,10 +92,6 @@
           </div>
         </div>
       </q-card-section>
-
-      <q-card-actions align="right">
-        <q-btn v-close-popup flat no-caps label="Close" />
-      </q-card-actions>
     </q-card>
   </q-dialog>
 </template>

@@ -294,3 +294,15 @@ body {
   border-left-color: var(--interactive-accent);
   background: rgba(255, 255, 255, 0.12);
 }
+
+/* "X" close button pinned to the top-right of a dialog card. */
+.wf-dialog-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+}
+.wf-dialog-card .wf-modal-head,
+.wf-dialog-card > .text-h6 {
+  padding-right: 3rem;
+}

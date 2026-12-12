@@ -1,6 +1,15 @@
 <template>
   <q-dialog v-model="open">
     <q-card class="wf-dialog-card">
+      <q-btn
+        v-close-popup
+        icon="mdi-close"
+        flat
+        round
+        dense
+        class="wf-dialog-close"
+        aria-label="Close"
+      />
       <q-card-section class="text-h6">{{ title }}</q-card-section>
       <q-card-section class="q-pt-none text-grey-5">
         {{
@@ -33,7 +42,6 @@
         />
       </q-card-section>
       <q-card-actions align="right">
-        <q-btn flat no-caps label="Cancel" @click="open = false" />
         <q-btn color="primary" no-caps label="Apply" @click="apply" />
       </q-card-actions>
     </q-card>

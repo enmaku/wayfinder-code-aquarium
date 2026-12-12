@@ -1,6 +1,15 @@
 <template>
   <q-dialog v-model="open">
     <q-card class="wf-modal wf-dialog-card wf-shortcuts">
+      <q-btn
+        v-close-popup
+        icon="mdi-close"
+        flat
+        round
+        dense
+        class="wf-dialog-close"
+        aria-label="Close"
+      />
       <q-card-section class="wf-modal-head">
         <div class="wf-modal-title">Keyboard shortcuts</div>
       </q-card-section>
@@ -19,9 +28,6 @@
           Shortcuts are ignored while typing in a field or with a dialog open.
         </div>
       </q-card-section>
-      <q-card-actions align="right">
-        <q-btn v-close-popup flat no-caps label="Close" />
-      </q-card-actions>
     </q-card>
   </q-dialog>
 </template>
