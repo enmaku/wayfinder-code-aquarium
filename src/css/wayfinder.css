@@ -679,6 +679,20 @@
   border: 1px solid var(--background-modifier-border);
   border-radius: 8px;
   background: var(--background-primary-alt, var(--background-primary));
+  /* The viewport is its own island: style, layout and paint changes inside it (the nodes move
+     every frame) never invalidate the toolbar or the side panel, and vice versa. */
+  contain: layout style paint;
+}
+/* Quasar's reset is `*, ::before, ::after { box-sizing: inherit }`. Applied to the ~2,300 SVG
+   elements of a live aquarium it made every per-frame transform change a ~900 ms style
+   recalculation (about 2 fps); with it undone inside the viewport a frame takes ~17 ms. Do not
+   let framework CSS reach the canvas: add overrides here, not in the canvas code. */
+.wf-graph-host,
+.wf-graph-host *,
+.wf-graph-host *::before,
+.wf-graph-host *::after {
+  box-sizing: content-box;
+  -webkit-tap-highlight-color: initial;
 }
 .wf-graph-side {
   min-height: 0;
