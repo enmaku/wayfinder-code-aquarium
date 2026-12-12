@@ -15,30 +15,30 @@
  */
 
 export interface GravityNode {
-  x?: number;
-  y?: number;
-  vx?: number;
-  vy?: number;
-  fx?: number | null;
-  fy?: number | null;
+  x?: number
+  y?: number
+  vx?: number
+  vy?: number
+  fx?: number | null
+  fy?: number | null
 }
 
 /** A map as the gravity sees it: its hub and its weight (its node count, or less while it fades out). */
 export interface GravityMap<N extends GravityNode> {
-  hub: N;
-  mass: number;
+  hub: N
+  mass: number
 }
 
 /** Map-to-map pull at REF distance, for two equal maps. */
-export const MAP_GRAVITY = 0.1;
+export const MAP_GRAVITY = 0.1
 /** Pull toward the centre of the view, per unit of a map's mass, once CENTRE_EASE or more away. */
-export const CENTRE_GRAVITY = 2.75;
+export const CENTRE_GRAVITY = 2.75
 /** Distance at which the map-to-map pull is MAP_GRAVITY. */
-const REF = 400;
+const REF = 400
 /** The pull grows with distance (a spring), up to this many times its strength at REF. */
-const GROW_CAP = 5;
+const GROW_CAP = 5
 /** Within this distance of the centre the pull eases off linearly (no overshoot in the middle). */
-const CENTRE_EASE = 300;
+const CENTRE_EASE = 300
 
 /**
  * Map gravity, on hubs only. Every pair of maps pulls on each other's hubs with the
@@ -61,54 +61,54 @@ export function mapGravity<N extends GravityNode>(
   pairScale: () => number = scale,
 ): (alpha: number) => void {
   return (alpha) => {
-    const gs = scale();
-    const ps = pairScale();
-    const all = maps();
-    const { x: cx, y: cy, aspect } = centre();
+    const gs = scale()
+    const ps = pairScale()
+    const all = maps()
+    const { x: cx, y: cy, aspect } = centre()
     for (const a of all) {
-      if (a.hub.fx != null) continue; // held: being dragged, or settling at a layout
-      const ax0 = a.hub.x ?? 0;
-      const ay0 = a.hub.y ?? 0;
-      let fx = 0;
-      let fy = 0;
+      if (a.hub.fx != null) continue // held: being dragged, or settling at a layout
+      const ax0 = a.hub.x ?? 0
+      const ay0 = a.hub.y ?? 0
+      let fx = 0
+      let fy = 0
       for (const b of all) {
-        if (b === a) continue;
-        const dx = (b.hub.x ?? 0) - ax0;
-        const dy = (b.hub.y ?? 0) - ay0;
-        const d = Math.hypot(dx, dy) || 1;
-        const pair = a.mass + b.mass > 0 ? (2 * a.mass * b.mass) / (a.mass + b.mass) : 0;
-        const f = MAP_GRAVITY * ps * pair * Math.min(GROW_CAP, d / REF);
-        fx += (dx / d) * f;
-        fy += (dy / d) * f;
+        if (b === a) continue
+        const dx = (b.hub.x ?? 0) - ax0
+        const dy = (b.hub.y ?? 0) - ay0
+        const d = Math.hypot(dx, dy) || 1
+        const pair = a.mass + b.mass > 0 ? (2 * a.mass * b.mass) / (a.mass + b.mass) : 0
+        const f = MAP_GRAVITY * ps * pair * Math.min(GROW_CAP, d / REF)
+        fx += (dx / d) * f
+        fy += (dy / d) * f
       }
-      const dx = cx - ax0;
-      const dy = cy - ay0;
-      const u = dx / aspect;
-      const dn = (u ** 4 + dy ** 4) ** 0.25;
+      const dx = cx - ax0
+      const dy = cy - ay0
+      const u = dx / aspect
+      const dn = (u ** 4 + dy ** 4) ** 0.25
       if (dn > 1) {
-        const f = CENTRE_GRAVITY * gs * a.mass * Math.min(1, dn / CENTRE_EASE);
-        const k = dn ** 3;
-        fx += ((Math.sign(u) * Math.abs(u) ** 3) / aspect / k) * f;
-        fy += ((Math.sign(dy) * Math.abs(dy) ** 3) / k) * f;
+        const f = CENTRE_GRAVITY * gs * a.mass * Math.min(1, dn / CENTRE_EASE)
+        const k = dn ** 3
+        fx += ((Math.sign(u) * Math.abs(u) ** 3) / aspect / k) * f
+        fy += ((Math.sign(dy) * Math.abs(dy) ** 3) / k) * f
       }
-      a.hub.vx = (a.hub.vx ?? 0) + fx * alpha;
-      a.hub.vy = (a.hub.vy ?? 0) + fy * alpha;
+      a.hub.vx = (a.hub.vx ?? 0) + fx * alpha
+      a.hub.vy = (a.hub.vy ?? 0) + fy * alpha
     }
-  };
+  }
 }
 
 /** Strength of the push at (or past) an edge. */
-export const EDGE_PUSH = 40;
+export const EDGE_PUSH = 40
 /** How far in from an edge (screen px) the push has decayed to 1/e. */
-export const EDGE_REACH = 60;
+export const EDGE_REACH = 60
 
 /** The visible area in world coordinates, and the zoom (screen px per world unit). */
 export interface EdgeFrame {
-  l: number;
-  t: number;
-  r: number;
-  b: number;
-  k: number;
+  l: number
+  t: number
+  r: number
+  b: number
+  k: number
 }
 
 /**
@@ -122,21 +122,21 @@ export function edgeRepulsion<N extends GravityNode>(
   frame: () => EdgeFrame | null,
 ): (alpha: number) => void {
   return (alpha) => {
-    const f = frame();
-    if (!f) return;
-    const w = (f.r - f.l) * f.k;
-    const h = (f.b - f.t) * f.k;
-    const longest = Math.max(w, h, 1);
-    const sideScale = h / longest; // the left and right edges are `h` long
-    const capScale = w / longest; // the top and bottom edges are `w` long
+    const f = frame()
+    if (!f) return
+    const w = (f.r - f.l) * f.k
+    const h = (f.b - f.t) * f.k
+    const longest = Math.max(w, h, 1)
+    const sideScale = h / longest // the left and right edges are `h` long
+    const capScale = w / longest // the top and bottom edges are `w` long
     const push = (dWorld: number, scale: number): number =>
-      EDGE_PUSH * scale * Math.exp(-Math.max(0, dWorld * f.k) / EDGE_REACH);
+      EDGE_PUSH * scale * Math.exp(-Math.max(0, dWorld * f.k) / EDGE_REACH)
     for (const hub of hubs()) {
-      if (hub.fx != null) continue;
-      const x = hub.x ?? 0;
-      const y = hub.y ?? 0;
-      hub.vx = (hub.vx ?? 0) + (push(x - f.l, sideScale) - push(f.r - x, sideScale)) * alpha;
-      hub.vy = (hub.vy ?? 0) + (push(y - f.t, capScale) - push(f.b - y, capScale)) * alpha;
+      if (hub.fx != null) continue
+      const x = hub.x ?? 0
+      const y = hub.y ?? 0
+      hub.vx = (hub.vx ?? 0) + (push(x - f.l, sideScale) - push(f.r - x, sideScale)) * alpha
+      hub.vy = (hub.vy ?? 0) + (push(y - f.t, capScale) - push(f.b - y, capScale)) * alpha
     }
-  };
+  }
 }

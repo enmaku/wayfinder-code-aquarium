@@ -1,0 +1,8 @@
+dist
+.quasar
+node_modules
+prototype
+src/legacy
+package-lock.json
+pr-screenshots
+deploy.env

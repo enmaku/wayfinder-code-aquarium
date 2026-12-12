@@ -1,6 +1,6 @@
-import { setIcon, type App } from "obsidian";
-import type WayfinderPlugin from "./main";
-import { TicketModal } from "./modal";
+import { setIcon, type App } from 'obsidian'
+import type WayfinderPlugin from './main'
+import { TicketModal } from './modal'
 import {
   blockerLabel,
   commandName,
@@ -8,14 +8,14 @@ import {
   type RawIssue,
   type Ticket,
   type TicketType,
-} from "../domain/model";
+} from '../domain/model'
 
 export interface TicketCardOptions {
-  app: App;
-  plugin: WayfinderPlugin;
-  asRow?: boolean;
-  changed(ticket: Ticket): boolean;
-  makeInteractive(el: HTMLElement, activate: () => void): void;
+  app: App
+  plugin: WayfinderPlugin
+  asRow?: boolean
+  changed(ticket: Ticket): boolean
+  makeInteractive(el: HTMLElement, activate: () => void): void
 }
 
 /** Ticket card rendered as a row in the actionability list. */
@@ -26,55 +26,53 @@ export function renderTicketCard(
   options: TicketCardOptions,
 ): HTMLElement {
   const card = root.createDiv({
-    cls: `wf-ticket wf-t-${ticket.type}${options.asRow ? " wf-ticket-row" : ""}`,
-  });
-  card.dataset.issue = String(ticket.issue.number);
-  const closed = ticket.issue.state === "closed";
-  const blocked = !closed && ticket.openBlockers.length > 0;
-  if (closed) card.addClass("wf-closed");
-  if (blocked) card.addClass("wf-blocked");
+    cls: `wf-ticket wf-t-${ticket.type}${options.asRow ? ' wf-ticket-row' : ''}`,
+  })
+  card.dataset.issue = String(ticket.issue.number)
+  const closed = ticket.issue.state === 'closed'
+  const blocked = !closed && ticket.openBlockers.length > 0
+  if (closed) card.addClass('wf-closed')
+  if (blocked) card.addClass('wf-blocked')
   if (ticket.frontier) {
-    card.addClass("wf-frontier");
-    card.createSpan({ cls: "wf-frontier-flag", text: "FRONTIER" });
+    card.addClass('wf-frontier')
+    card.createSpan({ cls: 'wf-frontier-flag', text: 'FRONTIER' })
   }
-  const main = card.createDiv({ cls: "wf-card-main" });
+  const main = card.createDiv({ cls: 'wf-card-main' })
 
-  const row1 = main.createDiv({ cls: "wf-row1" });
-  row1.createSpan({ cls: "wf-num", text: `#${ticket.issue.number}` });
-  row1.createSpan({ cls: "wf-type", text: ticket.type });
+  const row1 = main.createDiv({ cls: 'wf-row1' })
+  row1.createSpan({ cls: 'wf-num', text: `#${ticket.issue.number}` })
+  row1.createSpan({ cls: 'wf-type', text: ticket.type })
   row1.createSpan({
     cls: `wf-mode wf-mode-${ticket.mode.toLowerCase()}`,
     text: ticket.mode,
-  });
+  })
 
-  main.createDiv({ cls: "wf-ticket-title", text: ticket.issue.title });
+  main.createDiv({ cls: 'wf-ticket-title', text: ticket.issue.title })
 
-  let metaText: string;
-  if (ticket.type === "spec") {
-    const impl = map.tickets.filter(
-      (t) => t.type === "impl" && t.parent === ticket.issue.number,
-    );
-    const done = impl.filter((t) => t.issue.state === "closed").length;
-    const progress = impl.length > 0 ? `${done}/${impl.length} tickets done` : "no tickets yet";
-    metaText = closed ? `✓ implemented · ${progress}` : `● spec · ${progress}`;
+  let metaText: string
+  if (ticket.type === 'spec') {
+    const impl = map.tickets.filter((t) => t.type === 'impl' && t.parent === ticket.issue.number)
+    const done = impl.filter((t) => t.issue.state === 'closed').length
+    const progress = impl.length > 0 ? `${done}/${impl.length} tickets done` : 'no tickets yet'
+    metaText = closed ? `✓ implemented · ${progress}` : `● spec · ${progress}`
   } else if (closed) {
-    metaText = "✓ resolved";
+    metaText = '✓ resolved'
   } else if (ticket.unverified) {
-    metaText = "⚠ blockers unverified";
+    metaText = '⚠ blockers unverified'
   } else if (blocked) {
-    metaText = `🔒 blocked by ${ticket.openBlockers.map(blockerLabel).join(" ")}`;
+    metaText = `🔒 blocked by ${ticket.openBlockers.map(blockerLabel).join(' ')}`
   } else if (ticket.issue.assignees.length > 0) {
-    const idle = claimedIdleAge(ticket.issue.updated_at);
-    metaText = `● claimed by ${ticket.issue.assignees.join(", ")}${idle ? ` · idle ${idle}` : ""}`;
+    const idle = claimedIdleAge(ticket.issue.updated_at)
+    metaText = `● claimed by ${ticket.issue.assignees.join(', ')}${idle ? ` · idle ${idle}` : ''}`
   } else {
-    metaText = "● open · takeable now";
+    metaText = '● open · takeable now'
   }
   if (!closed && ticket.downstreamImpact > 0) {
-    metaText += ` · unblocks ${ticket.downstreamImpact}`;
+    metaText += ` · unblocks ${ticket.downstreamImpact}`
   }
-  main.createDiv({ cls: "wf-meta", text: metaText });
+  main.createDiv({ cls: 'wf-meta', text: metaText })
 
-  if (options.changed(ticket)) card.addClass("wf-changed");
+  if (options.changed(ticket)) card.addClass('wf-changed')
   addIconActions(
     card,
     ticket.repo,
@@ -83,11 +81,11 @@ export function renderTicketCard(
     undefined,
     ticket.frontier,
     ticket.type,
-  );
+  )
   options.makeInteractive(main, () => {
-    new TicketModal(options.app, options.plugin, ticket, map).open();
-  });
-  return card;
+    new TicketModal(options.app, options.plugin, ticket, map).open()
+  })
+  return card
 }
 
 /**
@@ -103,54 +101,54 @@ export function addIconActions(
   claimCheck = false,
   type: TicketType | null = null,
 ): void {
-  const actions = card.createDiv({ cls: "wf-actions" });
+  const actions = card.createDiv({ cls: 'wf-actions' })
   if (onInfo) {
-    const info = actions.createEl("button", {
-      cls: "wf-iconbtn",
-      attr: { "aria-label": "Show details" },
-    });
-    setIcon(info, "info");
-    info.addEventListener("click", (event) => {
-      event.stopPropagation();
-      onInfo();
-    });
+    const info = actions.createEl('button', {
+      cls: 'wf-iconbtn',
+      attr: { 'aria-label': 'Show details' },
+    })
+    setIcon(info, 'info')
+    info.addEventListener('click', (event) => {
+      event.stopPropagation()
+      onInfo()
+    })
   }
 
   const guarded = async (action: () => void, overrideLabel: string): Promise<void> => {
     if (claimCheck) {
-      await plugin.guardedAction(repo, issue.number, action, overrideLabel);
-      return;
+      await plugin.guardedAction(repo, issue.number, action, overrideLabel)
+      return
     }
-    action();
-  };
+    action()
+  }
 
-  const copy = actions.createEl("button", {
-    cls: "wf-iconbtn",
-    attr: { "aria-label": `Copy ${commandName(type)} command` },
-  });
-  setIcon(copy, "copy");
-  copy.addEventListener("click", (event) => {
-    event.stopPropagation();
-    void guarded(() => plugin.copyCommand(issue.html_url, type), "Copy anyway");
-  });
+  const copy = actions.createEl('button', {
+    cls: 'wf-iconbtn',
+    attr: { 'aria-label': `Copy ${commandName(type)} command` },
+  })
+  setIcon(copy, 'copy')
+  copy.addEventListener('click', (event) => {
+    event.stopPropagation()
+    void guarded(() => plugin.copyCommand(issue.html_url, type), 'Copy anyway')
+  })
 
-  const open = actions.createEl("a", {
-    cls: "wf-iconbtn",
+  const open = actions.createEl('a', {
+    cls: 'wf-iconbtn',
     href: issue.html_url,
-    attr: { "aria-label": "Open on GitHub" },
-  });
-  setIcon(open, "external-link");
-  open.addEventListener("click", (event) => {
-    event.stopPropagation();
-    if (!claimCheck) return;
-    event.preventDefault();
-    void guarded(() => window.open(issue.html_url, "_blank"), "Open anyway");
-  });
+    attr: { 'aria-label': 'Open on GitHub' },
+  })
+  setIcon(open, 'external-link')
+  open.addEventListener('click', (event) => {
+    event.stopPropagation()
+    if (!claimCheck) return
+    event.preventDefault()
+    void guarded(() => window.open(issue.html_url, '_blank'), 'Open anyway')
+  })
 }
 
 function claimedIdleAge(updatedAt: string): string | null {
-  const elapsed = Date.now() - Date.parse(updatedAt);
-  if (!Number.isFinite(elapsed) || elapsed <= 24 * 60 * 60 * 1000) return null;
-  const hours = Math.round(elapsed / (60 * 60 * 1000));
-  return hours < 24 ? `${hours}h` : `${Math.round(hours / 24)}d`;
+  const elapsed = Date.now() - Date.parse(updatedAt)
+  if (!Number.isFinite(elapsed) || elapsed <= 24 * 60 * 60 * 1000) return null
+  const hours = Math.round(elapsed / (60 * 60 * 1000))
+  return hours < 24 ? `${hours}h` : `${Math.round(hours / 24)}d`
 }

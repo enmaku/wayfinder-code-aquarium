@@ -1,5 +1,5 @@
-import assert from "node:assert/strict";
-import { test } from "vitest";
+import assert from 'node:assert/strict'
+import { test } from 'vitest'
 import {
   buildModel,
   blockerLabel,
@@ -13,365 +13,364 @@ import {
   wayfinderType,
   type RawIssue,
   type Snapshot,
-} from "../src/domain/model";
+} from '../src/domain/model'
 
-function issue(
-  number: number,
-  labels: string[],
-  options: Partial<RawIssue> = {},
-): RawIssue {
+function issue(number: number, labels: string[], options: Partial<RawIssue> = {}): RawIssue {
   return {
     number,
     title: `Issue ${number}`,
-    state: "open",
+    state: 'open',
     body: null,
     labels,
     assignees: [],
     html_url: `https://github.test/issues/${number}`,
-    updated_at: `2026-01-${String((number % 28) + 1).padStart(2, "0")}T00:00:00Z`,
+    updated_at: `2026-01-${String((number % 28) + 1).padStart(2, '0')}T00:00:00Z`,
     ...options,
-  };
+  }
 }
 
-test("wayfinderType finds known labels and ignores unknown wayfinder suffixes", () => {
-  assert.equal(wayfinderType(["bug", "wayfinder:research"]), "research");
-  assert.equal(wayfinderType(["wayfinder:unknown", "wayfinder:task"]), "task");
-  assert.equal(wayfinderType(["wayfinder:unknown", "enhancement"]), null);
-  assert.equal(wayfinderType(["wayfinder:map", "wayfinder:prototype"]), "map");
-});
+test('wayfinderType finds known labels and ignores unknown wayfinder suffixes', () => {
+  assert.equal(wayfinderType(['bug', 'wayfinder:research']), 'research')
+  assert.equal(wayfinderType(['wayfinder:unknown', 'wayfinder:task']), 'task')
+  assert.equal(wayfinderType(['wayfinder:unknown', 'enhancement']), null)
+  assert.equal(wayfinderType(['wayfinder:map', 'wayfinder:prototype']), 'map')
+})
 
-test("wayfinderType uses conservative fixed precedence regardless of label order", () => {
-  assert.equal(wayfinderType(["wayfinder:task", "wayfinder:research"]), "research");
-  assert.equal(wayfinderType(["wayfinder:research", "wayfinder:task"]), "research");
-  assert.equal(wayfinderType(["wayfinder:prototype", "wayfinder:map"]), "map");
-});
+test('wayfinderType uses conservative fixed precedence regardless of label order', () => {
+  assert.equal(wayfinderType(['wayfinder:task', 'wayfinder:research']), 'research')
+  assert.equal(wayfinderType(['wayfinder:research', 'wayfinder:task']), 'research')
+  assert.equal(wayfinderType(['wayfinder:prototype', 'wayfinder:map']), 'map')
+})
 
-test("hasConflictingLabels detects type and readiness conflicts", () => {
-  assert.equal(hasConflictingLabels(["ready-for-agent", "ready-for-human"]), true);
-  assert.equal(hasConflictingLabels(["wayfinder:task", "wayfinder:research"]), true);
-  assert.equal(hasConflictingLabels(["wayfinder:task", "ready-for-agent"]), false);
-});
+test('hasConflictingLabels detects type and readiness conflicts', () => {
+  assert.equal(hasConflictingLabels(['ready-for-agent', 'ready-for-human']), true)
+  assert.equal(hasConflictingLabels(['wayfinder:task', 'wayfinder:research']), true)
+  assert.equal(hasConflictingLabels(['wayfinder:task', 'ready-for-agent']), false)
+})
 
-test("parentOf reads the body fallback case-insensitively", () => {
-  assert.equal(parentOf("Context\n\nPart of #429\n"), 429);
-  assert.equal(parentOf("PART OF #7"), 7);
-  assert.equal(parentOf("  Part of #7  \n"), 7);
-  assert.equal(parentOf("This was once part of #429 in prose"), null);
-  assert.equal(parentOf("Related to #429"), null);
-  assert.equal(parentOf(null), null);
-});
+test('parentOf reads the body fallback case-insensitively', () => {
+  assert.equal(parentOf('Context\n\nPart of #429\n'), 429)
+  assert.equal(parentOf('PART OF #7'), 7)
+  assert.equal(parentOf('  Part of #7  \n'), 7)
+  assert.equal(parentOf('This was once part of #429 in prose'), null)
+  assert.equal(parentOf('Related to #429'), null)
+  assert.equal(parentOf(null), null)
+})
 
-test("modeOf covers fixed modes and both task readiness labels", () => {
-  assert.equal(modeOf("research", []), "AFK");
-  assert.equal(modeOf("prototype", []), "HITL");
-  assert.equal(modeOf("grilling", []), "HITL");
-  assert.equal(modeOf("task", ["ready-for-agent"]), "AFK");
-  assert.equal(modeOf("task", ["ready-for-human"]), "HITL");
-  assert.equal(modeOf("task", []), "either");
-});
+test('modeOf covers fixed modes and both task readiness labels', () => {
+  assert.equal(modeOf('research', []), 'AFK')
+  assert.equal(modeOf('prototype', []), 'HITL')
+  assert.equal(modeOf('grilling', []), 'HITL')
+  assert.equal(modeOf('task', ['ready-for-agent']), 'AFK')
+  assert.equal(modeOf('task', ['ready-for-human']), 'HITL')
+  assert.equal(modeOf('task', []), 'either')
+})
 
-test("buildModel forces HITL when recognized labels conflict", () => {
-  const base = syntheticSnapshot();
+test('buildModel forces HITL when recognized labels conflict', () => {
+  const base = syntheticSnapshot()
   base.issues.push(
-    issue(121, ["wayfinder:task", "ready-for-agent", "ready-for-human"]),
-    issue(122, ["wayfinder:task", "wayfinder:research"]),
-    issue(123, ["wayfinder:research", "wayfinder:task"]),
-  );
+    issue(121, ['wayfinder:task', 'ready-for-agent', 'ready-for-human']),
+    issue(122, ['wayfinder:task', 'wayfinder:research']),
+    issue(123, ['wayfinder:research', 'wayfinder:task']),
+  )
 
-  const tickets = new Map(
-    buildModel(base).orphans.map((ticket) => [ticket.issue.number, ticket]),
-  );
+  const tickets = new Map(buildModel(base).orphans.map((ticket) => [ticket.issue.number, ticket]))
   assert.deepEqual(
     [121, 122, 123].map((number) => [tickets.get(number)?.type, tickets.get(number)?.mode]),
     [
-      ["task", "HITL"],
-      ["research", "HITL"],
-      ["research", "HITL"],
+      ['task', 'HITL'],
+      ['research', 'HITL'],
+      ['research', 'HITL'],
     ],
-  );
-});
+  )
+})
 
-test("buildModel assigns layers, flattens cycles, and computes impact", () => {
-  const model = buildModel(syntheticSnapshot());
-  const map = model.maps.find((candidate) => candidate.issue.number === 100);
-  assert.ok(map);
-  const tickets = new Map(map.tickets.map((ticket) => [ticket.issue.number, ticket]));
+test('buildModel assigns layers, flattens cycles, and computes impact', () => {
+  const model = buildModel(syntheticSnapshot())
+  const map = model.maps.find((candidate) => candidate.issue.number === 100)
+  assert.ok(map)
+  const tickets = new Map(map.tickets.map((ticket) => [ticket.issue.number, ticket]))
 
-  assert.equal(tickets.get(101)?.layer, 0);
-  assert.equal(tickets.get(102)?.layer, 1);
-  assert.equal(tickets.get(103)?.layer, 2);
-  assert.equal(tickets.get(108)?.layer, 0);
-  assert.equal(tickets.get(109)?.layer, 0);
-  assert.equal(tickets.get(101)?.downstreamImpact, 2);
-  assert.equal(tickets.get(102)?.downstreamImpact, 1);
-  assert.equal(tickets.get(103)?.downstreamImpact, 0);
-});
+  assert.equal(tickets.get(101)?.layer, 0)
+  assert.equal(tickets.get(102)?.layer, 1)
+  assert.equal(tickets.get(103)?.layer, 2)
+  assert.equal(tickets.get(108)?.layer, 0)
+  assert.equal(tickets.get(109)?.layer, 0)
+  assert.equal(tickets.get(101)?.downstreamImpact, 2)
+  assert.equal(tickets.get(102)?.downstreamImpact, 1)
+  assert.equal(tickets.get(103)?.downstreamImpact, 0)
+})
 
-test("buildModel excludes assigned, blocked, unverified, and closed tickets from frontier", () => {
+test('buildModel excludes assigned, blocked, unverified, and closed tickets from frontier', () => {
   const map = buildModel(syntheticSnapshot()).maps.find(
     (candidate) => candidate.issue.number === 100,
-  );
-  assert.ok(map);
+  )
+  assert.ok(map)
   const frontier = map.tickets
     .filter((ticket) => ticket.frontier)
-    .map((ticket) => ticket.issue.number);
+    .map((ticket) => ticket.issue.number)
 
-  assert.deepEqual(frontier, [101]);
-  assert.deepEqual(
-    map.tickets.find((ticket) => ticket.issue.number === 106)?.openBlockers,
-    [{ number: 999 }],
-  );
-});
+  assert.deepEqual(frontier, [101])
+  assert.deepEqual(map.tickets.find((ticket) => ticket.issue.number === 106)?.openBlockers, [
+    { number: 999 },
+  ])
+})
 
-test("buildModel resolves blocker state conservatively and preserves blocker identity", () => {
-  const snap = syntheticSnapshot();
+test('buildModel resolves blocker state conservatively and preserves blocker identity', () => {
+  const snap = syntheticSnapshot()
   snap.issues.push(
-    issue(130, ["wayfinder:task"], { body: "Part of #100" }),
-    issue(131, ["wayfinder:task"], { body: "Part of #100" }),
-    issue(132, ["wayfinder:task"], { body: "Part of #100" }),
-    issue(133, ["wayfinder:task"], { body: "Part of #100" }),
-    issue(134, ["wayfinder:task"], { body: "Part of #100" }),
-    issue(140, ["bug"], { state: "closed" }),
-  );
-  snap.deps["130"] = { updatedAt: "", blockedBy: [{ number: 140, state: "open" }] };
-  snap.deps["131"] = { updatedAt: "", blockedBy: [{ number: 141, state: "open" }] };
-  snap.deps["132"] = { updatedAt: "", blockedBy: [{ number: 142, state: "closed" }] };
-  snap.deps["133"] = { updatedAt: "", blockedBy: [{ number: 143 }] };
-  snap.deps["134"] = {
-    updatedAt: "",
-    blockedBy: [{ number: 144, state: "open", repo: "other/repo" }],
-  };
+    issue(130, ['wayfinder:task'], { body: 'Part of #100' }),
+    issue(131, ['wayfinder:task'], { body: 'Part of #100' }),
+    issue(132, ['wayfinder:task'], { body: 'Part of #100' }),
+    issue(133, ['wayfinder:task'], { body: 'Part of #100' }),
+    issue(134, ['wayfinder:task'], { body: 'Part of #100' }),
+    issue(140, ['bug'], { state: 'closed' }),
+  )
+  snap.deps['130'] = { updatedAt: '', blockedBy: [{ number: 140, state: 'open' }] }
+  snap.deps['131'] = { updatedAt: '', blockedBy: [{ number: 141, state: 'open' }] }
+  snap.deps['132'] = { updatedAt: '', blockedBy: [{ number: 142, state: 'closed' }] }
+  snap.deps['133'] = { updatedAt: '', blockedBy: [{ number: 143 }] }
+  snap.deps['134'] = {
+    updatedAt: '',
+    blockedBy: [{ number: 144, state: 'open', repo: 'other/repo' }],
+  }
 
-  const map = buildModel(snap).maps.find((candidate) => candidate.issue.number === 100);
-  assert.ok(map);
-  const tickets = new Map(map.tickets.map((ticket) => [ticket.issue.number, ticket]));
+  const map = buildModel(snap).maps.find((candidate) => candidate.issue.number === 100)
+  assert.ok(map)
+  const tickets = new Map(map.tickets.map((ticket) => [ticket.issue.number, ticket]))
 
-  assert.deepEqual(tickets.get(130)?.openBlockers, []);
-  assert.deepEqual(tickets.get(131)?.openBlockers, [{ number: 141, state: "open" }]);
-  assert.deepEqual(tickets.get(132)?.openBlockers, []);
-  assert.deepEqual(tickets.get(133)?.openBlockers, [{ number: 143 }]);
-  assert.deepEqual(tickets.get(134)?.blockedBy, []);
+  assert.deepEqual(tickets.get(130)?.openBlockers, [])
+  assert.deepEqual(tickets.get(131)?.openBlockers, [{ number: 141, state: 'open' }])
+  assert.deepEqual(tickets.get(132)?.openBlockers, [])
+  assert.deepEqual(tickets.get(133)?.openBlockers, [{ number: 143 }])
+  assert.deepEqual(tickets.get(134)?.blockedBy, [])
   assert.deepEqual(tickets.get(134)?.openBlockers, [
-    { number: 144, state: "open", repo: "other/repo" },
-  ]);
-  assert.equal(blockerLabel(tickets.get(134)!.openBlockers[0]), "other/repo#144");
-  assert.equal(blockerLabel({ number: 140 }), "#140");
-});
+    { number: 144, state: 'open', repo: 'other/repo' },
+  ])
+  assert.equal(blockerLabel(tickets.get(134)!.openBlockers[0]), 'other/repo#144')
+  assert.equal(blockerLabel({ number: 140 }), '#140')
+})
 
-test("buildModel detects both missing-parent and parent-not-map orphans", () => {
-  const model = buildModel(syntheticSnapshot());
+test('buildModel detects both missing-parent and parent-not-map orphans', () => {
+  const model = buildModel(syntheticSnapshot())
   assert.deepEqual(
     model.orphans.map((ticket) => [ticket.issue.number, ticket.parent]),
     [
       [111, 999],
       [110, null],
     ],
-  );
-});
+  )
+})
 
-test("buildModel reports exact tallies and overall issue counts", () => {
-  const model = buildModel(syntheticSnapshot());
+test('buildModel reports exact tallies and overall issue counts', () => {
+  const model = buildModel(syntheticSnapshot())
   assert.deepEqual(model.tallies, [
-    { type: "map", tally: { open: 2, total: 4 } },
-    { type: "grilling", tally: { open: 1, total: 1 } },
-    { type: "research", tally: { open: 1, total: 2 } },
-    { type: "prototype", tally: { open: 3, total: 3 } },
-    { type: "task", tally: { open: 5, total: 5 } },
-    { type: "spec", tally: { open: 0, total: 0 } },
-    { type: "impl", tally: { open: 0, total: 0 } },
-  ]);
-  assert.equal(model.totalIssues, 17);
-  assert.equal(model.totalOpen, 14);
-  assert.equal(model.maps.find((map) => map.issue.number === 100)?.resolved, 1);
-  assert.equal(model.maps.find((map) => map.issue.number === 100)?.total, 9);
-});
+    { type: 'map', tally: { open: 2, total: 4 } },
+    { type: 'grilling', tally: { open: 1, total: 1 } },
+    { type: 'research', tally: { open: 1, total: 2 } },
+    { type: 'prototype', tally: { open: 3, total: 3 } },
+    { type: 'task', tally: { open: 5, total: 5 } },
+    { type: 'spec', tally: { open: 0, total: 0 } },
+    { type: 'impl', tally: { open: 0, total: 0 } },
+  ])
+  assert.equal(model.totalIssues, 17)
+  assert.equal(model.totalOpen, 14)
+  assert.equal(model.maps.find((map) => map.issue.number === 100)?.resolved, 1)
+  assert.equal(model.maps.find((map) => map.issue.number === 100)?.total, 9)
+})
 
-test("buildModel sorts open maps newest first and closed maps last", () => {
+test('buildModel sorts open maps newest first and closed maps last', () => {
   assert.deepEqual(
     buildModel(syntheticSnapshot()).maps.map((map) => map.issue.number),
     [200, 100, 300, 250],
-  );
-});
+  )
+})
 
-test("issueKey distinguishes matching issue numbers across repositories", () => {
-  assert.equal(issueKey("owner/one", 42), "owner/one#42");
-  assert.notEqual(issueKey("owner/one", 42), issueKey("owner/two", 42));
-});
+test('issueKey distinguishes matching issue numbers across repositories', () => {
+  assert.equal(issueKey('owner/one', 42), 'owner/one#42')
+  assert.notEqual(issueKey('owner/one', 42), issueKey('owner/two', 42))
+})
 
-test("buildModel stamps repository identity on maps and tickets", () => {
-  const model = buildModel(syntheticSnapshot());
-  const populatedMap = model.maps.find((map) => map.issue.number === 100);
+test('buildModel stamps repository identity on maps and tickets', () => {
+  const model = buildModel(syntheticSnapshot())
+  const populatedMap = model.maps.find((map) => map.issue.number === 100)
 
-  assert.equal(model.maps[0].repo, "owner/repo");
-  assert.equal(populatedMap?.tickets[0].repo, "owner/repo");
-  assert.equal(model.orphans[0].repo, "owner/repo");
-});
+  assert.equal(model.maps[0].repo, 'owner/repo')
+  assert.equal(populatedMap?.tickets[0].repo, 'owner/repo')
+  assert.equal(model.orphans[0].repo, 'owner/repo')
+})
 
-test("mergeModels sums tallies and orders maps and orphans across repositories", () => {
-  const first = buildModel(syntheticSnapshot());
-  const secondSnapshot = syntheticSnapshot();
-  secondSnapshot.repo = "another/repo";
-  secondSnapshot.fetchedAt = 456;
+test('mergeModels sums tallies and orders maps and orphans across repositories', () => {
+  const first = buildModel(syntheticSnapshot())
+  const secondSnapshot = syntheticSnapshot()
+  secondSnapshot.repo = 'another/repo'
+  secondSnapshot.fetchedAt = 456
   secondSnapshot.issues = [
-    issue(200, ["wayfinder:map"]),
-    issue(400, ["wayfinder:map"], { state: "closed" }),
-    issue(110, ["wayfinder:task"]),
-  ];
-  secondSnapshot.deps = { "110": { updatedAt: "", blockedBy: [] } };
-  secondSnapshot.parents = {};
+    issue(200, ['wayfinder:map']),
+    issue(400, ['wayfinder:map'], { state: 'closed' }),
+    issue(110, ['wayfinder:task']),
+  ]
+  secondSnapshot.deps = { '110': { updatedAt: '', blockedBy: [] } }
+  secondSnapshot.parents = {}
 
-  const merged = mergeModels([first, buildModel(secondSnapshot)]);
+  const merged = mergeModels([first, buildModel(secondSnapshot)])
 
   assert.deepEqual(
     merged.maps.map((map) => `${map.repo}#${map.issue.number}`),
     [
-      "another/repo#200",
-      "owner/repo#200",
-      "owner/repo#100",
-      "another/repo#400",
-      "owner/repo#300",
-      "owner/repo#250",
+      'another/repo#200',
+      'owner/repo#200',
+      'owner/repo#100',
+      'another/repo#400',
+      'owner/repo#300',
+      'owner/repo#250',
     ],
-  );
+  )
   assert.deepEqual(
     merged.orphans.map((ticket) => `${ticket.repo}#${ticket.issue.number}`),
-    ["owner/repo#111", "another/repo#110", "owner/repo#110"],
-  );
+    ['owner/repo#111', 'another/repo#110', 'owner/repo#110'],
+  )
   assert.deepEqual(merged.tallies, [
-    { type: "map", tally: { open: 3, total: 6 } },
-    { type: "grilling", tally: { open: 1, total: 1 } },
-    { type: "research", tally: { open: 1, total: 2 } },
-    { type: "prototype", tally: { open: 3, total: 3 } },
-    { type: "task", tally: { open: 6, total: 6 } },
-    { type: "spec", tally: { open: 0, total: 0 } },
-    { type: "impl", tally: { open: 0, total: 0 } },
-  ]);
-  assert.equal(merged.totalIssues, 20);
-  assert.equal(merged.totalOpen, 16);
-  assert.equal(merged.fetchedAt, 123);
-  assert.equal(mergeModels([]).fetchedAt, 0);
-});
+    { type: 'map', tally: { open: 3, total: 6 } },
+    { type: 'grilling', tally: { open: 1, total: 1 } },
+    { type: 'research', tally: { open: 1, total: 2 } },
+    { type: 'prototype', tally: { open: 3, total: 3 } },
+    { type: 'task', tally: { open: 6, total: 6 } },
+    { type: 'spec', tally: { open: 0, total: 0 } },
+    { type: 'impl', tally: { open: 0, total: 0 } },
+  ])
+  assert.equal(merged.totalIssues, 20)
+  assert.equal(merged.totalOpen, 16)
+  assert.equal(merged.fetchedAt, 123)
+  assert.equal(mergeModels([]).fetchedAt, 0)
+})
 
 function specSnapshot(): Snapshot {
   return {
     schemaVersion: 2,
-    repo: "owner/repo",
+    repo: 'owner/repo',
     fetchedAt: 1,
     issues: [
-      issue(1, ["wayfinder:map"]),
-      issue(2, ["wayfinder:grilling"], { state: "closed" }),
-      issue(10, ["ready-for-agent"]),
-      issue(11, ["ready-for-agent"]),
-      issue(12, ["ready-for-agent"]),
-      issue(13, ["wayfinder:task"], { state: "closed" }),
+      issue(1, ['wayfinder:map']),
+      issue(2, ['wayfinder:grilling'], { state: 'closed' }),
+      issue(10, ['ready-for-agent']),
+      issue(11, ['ready-for-agent']),
+      issue(12, ['ready-for-agent']),
+      issue(13, ['wayfinder:task'], { state: 'closed' }),
       issue(50, []),
       issue(60, []),
     ],
     deps: {
-      "2": { updatedAt: "", blockedBy: [] },
-      "10": { updatedAt: "", blockedBy: [] },
-      "11": { updatedAt: "", blockedBy: [] },
-      "12": { updatedAt: "", blockedBy: [{ number: 11 }] },
-      "13": { updatedAt: "", blockedBy: [] },
+      '2': { updatedAt: '', blockedBy: [] },
+      '10': { updatedAt: '', blockedBy: [] },
+      '11': { updatedAt: '', blockedBy: [] },
+      '12': { updatedAt: '', blockedBy: [{ number: 11 }] },
+      '13': { updatedAt: '', blockedBy: [] },
     },
     // 10 is an unlabeled sub-issue of map 1 (a spec); 11-13 are its tickets;
     // 60 hangs under a ticket, not a spec, and 50 has no parent at all.
-    parents: { "2": 1, "10": 1, "11": 10, "12": 10, "13": 10, "60": 11 },
-  };
+    parents: { '2': 1, '10': 1, '11': 10, '12': 10, '13': 10, '60': 11 },
+  }
 }
 
-test("an unlabeled sub-issue of a map is a spec; its sub-issues are impl tickets", () => {
-  const model = buildModel(specSnapshot());
-  const map = model.maps[0];
-  const types = new Map(map.tickets.map((t) => [t.issue.number, t.type]));
+test('an unlabeled sub-issue of a map is a spec; its sub-issues are impl tickets', () => {
+  const model = buildModel(specSnapshot())
+  const map = model.maps[0]
+  const types = new Map(map.tickets.map((t) => [t.issue.number, t.type]))
 
   assert.deepEqual(
     [...types.entries()],
-    [[2, "grilling"], [10, "spec"], [11, "impl"], [12, "impl"], [13, "impl"]],
-  );
-  assert.deepEqual(model.orphans, []);
-  assert.equal(map.tickets.find((t) => t.issue.number === 11)?.parent, 10);
-});
-
-test("a spec is never on the frontier; its unblocked impl tickets are", () => {
-  const map = buildModel(specSnapshot()).maps[0];
-  const frontier = map.tickets.filter((t) => t.frontier).map((t) => t.issue.number);
-
-  assert.deepEqual(frontier, [11]);
-  assert.equal(map.tickets.find((t) => t.issue.number === 11)?.mode, "AFK");
-});
-
-test("impl tickets are laid out below their spec, then by their blockers", () => {
-  const map = buildModel(specSnapshot()).maps[0];
-  const layers = map.layers.map((layer) => layer.map((t) => t.issue.number));
-
-  assert.deepEqual(layers, [[2, 10], [11, 13], [12]]);
-});
-
-test("map progress and tallies count specs and impl tickets", () => {
-  const model = buildModel(specSnapshot());
-
-  assert.equal(model.maps[0].total, 5);
-  assert.equal(model.maps[0].resolved, 2);
-  assert.deepEqual(
-    model.tallies.filter(({ type }) => type === "spec" || type === "impl"),
     [
-      { type: "spec", tally: { open: 1, total: 1 } },
-      { type: "impl", tally: { open: 2, total: 3 } },
+      [2, 'grilling'],
+      [10, 'spec'],
+      [11, 'impl'],
+      [12, 'impl'],
+      [13, 'impl'],
     ],
-  );
-});
+  )
+  assert.deepEqual(model.orphans, [])
+  assert.equal(map.tickets.find((t) => t.issue.number === 11)?.parent, 10)
+})
 
-test("commandFor picks the implement commands for specs and impl tickets", () => {
-  const url = "https://github.test/issues/9";
-  assert.equal(commandFor("spec", url, "/wayfinder {url}"), `/implement-spec ${url}`);
-  assert.equal(commandFor("impl", url, "/wayfinder {url}"), `/implement ${url}`);
-  assert.equal(commandFor("task", url, "/wayfinder {url} go"), `/wayfinder ${url} go`);
-  assert.equal(commandName("spec"), "/implement-spec");
-  assert.equal(commandName(null), "/wayfinder");
-});
+test('a spec is never on the frontier; its unblocked impl tickets are', () => {
+  const map = buildModel(specSnapshot()).maps[0]
+  const frontier = map.tickets.filter((t) => t.frontier).map((t) => t.issue.number)
+
+  assert.deepEqual(frontier, [11])
+  assert.equal(map.tickets.find((t) => t.issue.number === 11)?.mode, 'AFK')
+})
+
+test('impl tickets are laid out below their spec, then by their blockers', () => {
+  const map = buildModel(specSnapshot()).maps[0]
+  const layers = map.layers.map((layer) => layer.map((t) => t.issue.number))
+
+  assert.deepEqual(layers, [[2, 10], [11, 13], [12]])
+})
+
+test('map progress and tallies count specs and impl tickets', () => {
+  const model = buildModel(specSnapshot())
+
+  assert.equal(model.maps[0].total, 5)
+  assert.equal(model.maps[0].resolved, 2)
+  assert.deepEqual(
+    model.tallies.filter(({ type }) => type === 'spec' || type === 'impl'),
+    [
+      { type: 'spec', tally: { open: 1, total: 1 } },
+      { type: 'impl', tally: { open: 2, total: 3 } },
+    ],
+  )
+})
+
+test('commandFor picks the implement commands for specs and impl tickets', () => {
+  const url = 'https://github.test/issues/9'
+  assert.equal(commandFor('spec', url, '/wayfinder {url}'), `/implement-spec ${url}`)
+  assert.equal(commandFor('impl', url, '/wayfinder {url}'), `/implement ${url}`)
+  assert.equal(commandFor('task', url, '/wayfinder {url} go'), `/wayfinder ${url} go`)
+  assert.equal(commandName('spec'), '/implement-spec')
+  assert.equal(commandName(null), '/wayfinder')
+})
 
 function syntheticSnapshot(): Snapshot {
   const issues = [
-    issue(100, ["wayfinder:map"]),
-    issue(200, ["wayfinder:map"]),
-    issue(300, ["wayfinder:map"], { state: "closed" }),
-    issue(101, ["wayfinder:research"], { body: "Part of #100" }),
-    issue(102, ["wayfinder:prototype"]),
-    issue(103, ["wayfinder:task", "ready-for-agent"], { body: "Part of #100" }),
-    issue(104, ["wayfinder:task", "ready-for-human"], {
-      body: "Part of #100",
-      assignees: ["octo"],
+    issue(100, ['wayfinder:map']),
+    issue(200, ['wayfinder:map']),
+    issue(300, ['wayfinder:map'], { state: 'closed' }),
+    issue(101, ['wayfinder:research'], { body: 'Part of #100' }),
+    issue(102, ['wayfinder:prototype']),
+    issue(103, ['wayfinder:task', 'ready-for-agent'], { body: 'Part of #100' }),
+    issue(104, ['wayfinder:task', 'ready-for-human'], {
+      body: 'Part of #100',
+      assignees: ['octo'],
     }),
-    issue(105, ["wayfinder:grilling"], { body: "Part of #100" }),
-    issue(106, ["wayfinder:task"], { body: "Part of #100" }),
-    issue(107, ["wayfinder:research"], { body: "Part of #100", state: "closed" }),
-    issue(108, ["wayfinder:task"], { body: "Part of #100" }),
-    issue(109, ["wayfinder:task"], { body: "Part of #100" }),
-    issue(110, ["wayfinder:prototype"]),
-    issue(111, ["wayfinder:prototype"], { body: "Part of #999" }),
-    issue(999, ["bug"]),
-    issue(120, ["wayfinder:unknown"]),
-    issue(250, ["wayfinder:map"], { state: "closed" }),
-  ];
+    issue(105, ['wayfinder:grilling'], { body: 'Part of #100' }),
+    issue(106, ['wayfinder:task'], { body: 'Part of #100' }),
+    issue(107, ['wayfinder:research'], { body: 'Part of #100', state: 'closed' }),
+    issue(108, ['wayfinder:task'], { body: 'Part of #100' }),
+    issue(109, ['wayfinder:task'], { body: 'Part of #100' }),
+    issue(110, ['wayfinder:prototype']),
+    issue(111, ['wayfinder:prototype'], { body: 'Part of #999' }),
+    issue(999, ['bug']),
+    issue(120, ['wayfinder:unknown']),
+    issue(250, ['wayfinder:map'], { state: 'closed' }),
+  ]
   return {
     schemaVersion: 2,
-    repo: "owner/repo",
+    repo: 'owner/repo',
     fetchedAt: 123,
     issues,
-    parents: { "102": 100 },
+    parents: { '102': 100 },
     deps: {
-      "101": { updatedAt: issues[3].updated_at, blockedBy: [] },
-      "102": { updatedAt: issues[4].updated_at, blockedBy: [{ number: 101 }] },
-      "103": { updatedAt: issues[5].updated_at, blockedBy: [{ number: 102 }] },
-      "104": { updatedAt: issues[6].updated_at, blockedBy: [] },
-      "105": { updatedAt: "", blockedBy: [], unverified: true },
-      "106": { updatedAt: issues[8].updated_at, blockedBy: [{ number: 999 }] },
-      "107": { updatedAt: issues[9].updated_at, blockedBy: [] },
-      "108": { updatedAt: issues[10].updated_at, blockedBy: [{ number: 109 }] },
-      "109": { updatedAt: issues[11].updated_at, blockedBy: [{ number: 108 }] },
-      "110": { updatedAt: issues[12].updated_at, blockedBy: [] },
-      "111": { updatedAt: issues[13].updated_at, blockedBy: [] },
+      '101': { updatedAt: issues[3].updated_at, blockedBy: [] },
+      '102': { updatedAt: issues[4].updated_at, blockedBy: [{ number: 101 }] },
+      '103': { updatedAt: issues[5].updated_at, blockedBy: [{ number: 102 }] },
+      '104': { updatedAt: issues[6].updated_at, blockedBy: [] },
+      '105': { updatedAt: '', blockedBy: [], unverified: true },
+      '106': { updatedAt: issues[8].updated_at, blockedBy: [{ number: 999 }] },
+      '107': { updatedAt: issues[9].updated_at, blockedBy: [] },
+      '108': { updatedAt: issues[10].updated_at, blockedBy: [{ number: 109 }] },
+      '109': { updatedAt: issues[11].updated_at, blockedBy: [{ number: 108 }] },
+      '110': { updatedAt: issues[12].updated_at, blockedBy: [] },
+      '111': { updatedAt: issues[13].updated_at, blockedBy: [] },
     },
-  };
+  }
 }
