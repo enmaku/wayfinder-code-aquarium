@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { forceManyBody, forceSimulation } from "d3-force";
-import { sameMapRelief } from "../src/map-cohesion";
+import { sameMapRelief } from "../src/domain/map-cohesion";
 
 interface N { id: string; map: string; x?: number; y?: number; vx?: number; vy?: number; fx?: number | null; fy?: number | null }
 

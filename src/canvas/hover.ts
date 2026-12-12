@@ -1,5 +1,5 @@
 import { Platform } from "obsidian";
-import { blockerLabel, descriptionOf, type MapTree, type Ticket } from "./model";
+import { blockerLabel, descriptionOf, type MapTree, type Ticket } from "../domain/model";
 
 export class HoverCards {
   private card: HTMLElement | null = null;

@@ -5,7 +5,7 @@ import {
   sanitizeSettings,
   type RepoConfig,
   type WayfinderSettings,
-} from "./config";
+} from "../domain/config";
 import {
   GitHubClient,
   fetchSnapshot,
@@ -13,14 +13,14 @@ import {
   type Http,
   type IssueComment,
   type VisibleScope,
-} from "./github";
+} from "../domain/github";
 import {
   buildModel,
   commandFor,
   type RawIssue,
   type Snapshot,
   type TicketType,
-} from "./model";
+} from "../domain/model";
 import { WayfinderSettingTab } from "./settings";
 import { VIEW_TYPE_WAYFINDER, WayfinderView } from "./view";
 

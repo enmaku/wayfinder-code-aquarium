@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { CENTRE_GRAVITY, EDGE_PUSH, edgeRepulsion, mapGravity, type GravityNode } from "../src/map-gravity";
+import { test } from "vitest";
+import { CENTRE_GRAVITY, EDGE_PUSH, edgeRepulsion, mapGravity, type GravityNode } from "../src/domain/map-gravity";
 
 const hub = (x: number, y: number): GravityNode => ({ x, y, vx: 0, vy: 0 });
 const middle = (aspect = 1) => () => ({ x: 0, y: 0, aspect });

@@ -1,27 +1,42 @@
 {
-  "name": "obsidian-wayfinder-code-aquarium",
+  "name": "wayfinder-code-aquarium",
   "version": "0.1.0",
-  "description": "Visualize wayfinder maps from GitHub issues inside Obsidian",
-  "main": "main.js",
+  "description": "Visualize wayfinder maps from GitHub issues as a living aquarium",
+  "productName": "Wayfinder Code Aquarium",
   "type": "module",
+  "private": true,
+  "license": "MIT",
   "scripts": {
-    "dev": "node esbuild.config.mjs",
-    "build": "tsc --noEmit && node esbuild.config.mjs production",
-    "deploy": "npm run build && ./deploy.sh",
-    "test": "esbuild test/config.test.ts test/model.test.ts test/github.test.ts test/view-state.test.ts test/graph-model.test.ts test/map-gravity.test.ts test/graph-celebration.test.ts test/graph-playback.test.ts test/map-packing.test.ts test/map-cohesion.test.ts test/aquarium-current.test.ts test/aquarium-food.test.ts test/aquarium-tank.test.ts test/box-collide.test.ts --bundle --format=esm --platform=node --outdir=/tmp/obsidian-wayfinder-tests --out-extension:.js=.mjs && node --test /tmp/obsidian-wayfinder-tests/config.test.mjs /tmp/obsidian-wayfinder-tests/model.test.mjs /tmp/obsidian-wayfinder-tests/github.test.mjs /tmp/obsidian-wayfinder-tests/view-state.test.mjs /tmp/obsidian-wayfinder-tests/graph-model.test.mjs /tmp/obsidian-wayfinder-tests/map-gravity.test.mjs /tmp/obsidian-wayfinder-tests/graph-celebration.test.mjs /tmp/obsidian-wayfinder-tests/graph-playback.test.mjs /tmp/obsidian-wayfinder-tests/map-packing.test.mjs /tmp/obsidian-wayfinder-tests/map-cohesion.test.mjs /tmp/obsidian-wayfinder-tests/aquarium-current.test.mjs /tmp/obsidian-wayfinder-tests/aquarium-food.test.mjs /tmp/obsidian-wayfinder-tests/aquarium-tank.test.mjs /tmp/obsidian-wayfinder-tests/box-collide.test.mjs",
-    "smoke": "esbuild test/smoke.ts --bundle --format=esm --platform=node --outfile=test/smoke.bundle.mjs && node test/smoke.bundle.mjs",
-    "prototype:swim": "node prototype/map-swim/build.mjs && open prototype/map-swim/map-swim.prototype.html",
-    "prototype:gravity": "node prototype/graph-gravity/build.mjs && open prototype/graph-gravity/graph-gravity.prototype.html"
+    "dev": "quasar dev",
+    "build": "quasar build",
+    "build:pages": "GH_PAGES_BASE=/wayfinder-code-aquarium/ quasar build",
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "eslint -c ./eslint.config.js \"./src/**/*.{js,mjs,cjs,ts,vue}\" \"./test/**/*.ts\"",
+    "format": "prettier --write \"**/*.{js,ts,vue,css,html,md,json}\" --ignore-path .gitignore",
+    "test": "vitest run",
+    "smoke": "vitest run test/smoke.test.ts",
+    "postinstall": "quasar prepare"
+  },
+  "dependencies": {
+    "@quasar/extras": "^1.16.4",
+    "d3-force": "^3.0.1",
+    "pinia": "^3.0.1",
+    "quasar": "^2.16.0",
+    "vue": "^3.5.22",
+    "vue-router": "^5.0.0"
   },
   "devDependencies": {
+    "@quasar/app-vite": "^2.5.1",
     "@types/d3-force": "^3.0.10",
-    "@types/node": "^20.11.0",
-    "esbuild": "^0.21.0",
-    "obsidian": "^1.13.1",
-    "typescript": "^5.4.0"
+    "@types/node": "^22.0.0",
+    "autoprefixer": "^10.4.2",
+    "postcss": "^8.4.14",
+    "typescript": "^5.4.0",
+    "vitest": "^3.2.6",
+    "vue-tsc": "^3.0.0"
   },
-  "license": "MIT",
-  "dependencies": {
-    "d3-force": "^3.0.1"
+  "engines": {
+    "node": "^28 || ^26 || ^24 || ^22 || ^20",
+    "npm": ">= 6.13.4"
   }
 }

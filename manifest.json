@@ -1,9 +1,0 @@
-{
-  "id": "wayfinder-code-aquarium",
-  "name": "Wayfinder Code Aquarium",
-  "version": "0.1.0",
-  "minAppVersion": "1.7.2",
-  "description": "An art-project fork of Wayfinder Maps: wayfinder maps from GitHub issues, drawn as a living, drifting aquarium of ticket nodes. More graphical and a little less useful than the original.",
-  "author": "enmaku",
-  "isDesktopOnly": false
-}

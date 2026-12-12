@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { createAquariumFood, FOOD, makeShape, pelletLook, type FoodNode } from "../src/aquarium-food";
+import { test } from "vitest";
+import { createAquariumFood, FOOD, makeShape, pelletLook, type FoodNode } from "../src/domain/aquarium-food";
 
 interface N extends FoodNode {
   hub: boolean;

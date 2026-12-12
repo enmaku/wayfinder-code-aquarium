@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import type { GraphData, GraphLink, GraphNode } from "../src/graph-model";
-import { planPlayback, playbackFrame, type Pulse } from "../src/graph-playback";
-import type { Ticket } from "../src/model";
+import { test } from "vitest";
+import type { GraphData, GraphLink, GraphNode } from "../src/domain/graph-model";
+import { planPlayback, playbackFrame, type Pulse } from "../src/domain/graph-playback";
+import type { Ticket } from "../src/domain/model";
 
 function map(id: string): GraphNode {
   return { id, kind: "map", repo: "r", number: Number(id.slice(1)), mapId: null, ticket: null, map: null, closed: false };

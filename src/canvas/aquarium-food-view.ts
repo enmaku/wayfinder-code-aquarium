@@ -3,7 +3,7 @@
  * glowing graphs, the rings and crumbs of bites. Look comes from the .wf-food* classes in styles.css
  * (the glow is the halo circle's gradient fill); only geometry and opacity are set here, per frame. The layer ignores pointer events.
  */
-import { FOOD, pelletLook, pelletSize, type AquariumFood, type FoodCrumb, type FoodNode, type FoodRing, type Pellet } from "./aquarium-food";
+import { FOOD, pelletLook, pelletSize, type AquariumFood, type FoodCrumb, type FoodNode, type FoodRing, type Pellet } from "../domain/aquarium-food";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const num = (n: number): string => String(Math.round(n * 100) / 100);

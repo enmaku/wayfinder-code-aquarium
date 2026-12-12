@@ -5,18 +5,19 @@
  * frontier for eyeballing.
  *
  * Usage: GH_TOKEN=$(gh auth token) SMOKE_REPO=owner/name npm run smoke
+ * Skipped unless both GH_TOKEN and SMOKE_REPO are set.
  */
-import { GitHubClient, fetchSnapshot, type Http } from "../src/github";
-import type { RepoConfig } from "../src/config";
-import { buildModel, type Snapshot } from "../src/model";
+import assert from "node:assert/strict";
+import { test } from "vitest";
+import { GitHubClient, fetchSnapshot, type Http } from "../src/domain/github";
+import type { RepoConfig } from "../src/domain/config";
+import { buildModel, type Snapshot } from "../src/domain/model";
 
-const token = process.env.GH_TOKEN;
-const repo = process.env.SMOKE_REPO;
-if (!token || !repo?.includes("/")) {
-  console.error("Set GH_TOKEN and SMOKE_REPO=owner/name");
-  process.exit(1);
-}
+const token = process.env.GH_TOKEN ?? "";
+const repo = process.env.SMOKE_REPO ?? "";
+const enabled = Boolean(token && repo.includes("/"));
 
+test.skipIf(!enabled)("live smoke", { timeout: 300_000 }, async () => {
 const http: Http = async (url, headers) => {
   const res = await fetch(url, { headers });
   const responseHeaders: Record<string, string> = {};
@@ -126,4 +127,5 @@ for (const o of model.orphans) {
   console.log(`  body head: ${JSON.stringify((o.issue.body ?? "").slice(0, 120))}`);
 }
 
-process.exit(failures ? 1 : 0);
+assert.equal(failures, 0, `${failures} smoke check(s) failed`);
+});

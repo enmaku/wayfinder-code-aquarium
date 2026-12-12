@@ -1,8 +1,10 @@
 node_modules/
-main.js
-test/smoke.bundle.mjs
+dist/
+.quasar/
+src-pwa/node_modules/
 .DS_Store
 deploy.env
+*.local
 
 # Generated prototype pages (rebuild with the prototype build scripts)
 prototype/**/*.prototype.html

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import {
   buildModel,
   blockerLabel,
@@ -13,7 +13,7 @@ import {
   wayfinderType,
   type RawIssue,
   type Snapshot,
-} from "../src/model";
+} from "../src/domain/model";
 
 function issue(
   number: number,

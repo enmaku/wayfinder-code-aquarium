@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { packCircles, type Circle } from "../src/map-packing";
+import { test } from "vitest";
+import { packCircles, type Circle } from "../src/domain/map-packing";
 
 const GAP = 30;
 

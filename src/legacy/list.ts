@@ -1,6 +1,6 @@
 import { renderTicketCard, type TicketCardOptions } from "./cards";
-import { issueKey, type MapTree } from "./model";
-import { groupTicketsByActionability } from "./view-state";
+import { issueKey, type MapTree } from "../domain/model";
+import { groupTicketsByActionability } from "../domain/view-state";
 
 /** Which collapsible headers are folded; owned by the view so it survives re-renders. */
 export interface CollapseState {

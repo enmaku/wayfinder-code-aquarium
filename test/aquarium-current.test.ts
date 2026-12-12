@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { aquariumCurrent, DEFAULT_AQUARIUM, type AquariumSettings } from "../src/aquarium-current";
+import { test } from "vitest";
+import { aquariumCurrent, DEFAULT_AQUARIUM, type AquariumSettings } from "../src/domain/aquarium-current";
 
 interface N {
   id: string;

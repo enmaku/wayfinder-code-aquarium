@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { buildGraph, structureKey, topologyKey } from "../src/graph-model";
-import type { MapTree, RawIssue, Ticket } from "../src/model";
+import { test } from "vitest";
+import { buildGraph, structureKey, topologyKey } from "../src/domain/graph-model";
+import type { MapTree, RawIssue, Ticket } from "../src/domain/model";
 
 const REPO = "owner/repo";
 

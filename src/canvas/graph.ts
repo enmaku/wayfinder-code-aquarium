@@ -23,22 +23,22 @@ import {
   type GraphData,
   type GraphLink,
   type GraphNode,
-} from "./graph-model";
+} from "../domain/graph-model";
 import { Celebrations, newlyCompleted } from "./graph-celebration";
-import { isDead } from "./view-state";
-import { planPlayback, playbackFrame, type PlaybackStep, type Pulse } from "./graph-playback";
+import { isDead } from "../domain/view-state";
+import { planPlayback, playbackFrame, type PlaybackStep, type Pulse } from "../domain/graph-playback";
 import type { HoverCards } from "./hover";
-import { packCircles } from "./map-packing";
-import { aquariumCurrent, DEFAULT_AQUARIUM } from "./aquarium-current";
-import { createAquariumFood } from "./aquarium-food";
+import { packCircles } from "../domain/map-packing";
+import { aquariumCurrent, DEFAULT_AQUARIUM } from "../domain/aquarium-current";
+import { createAquariumFood } from "../domain/aquarium-food";
 import { FoodView } from "./aquarium-food-view";
-import { confineToFrame, steerFromWalls, WallUnstick } from "./aquarium-tank";
-import { boxCollide, nodeBox } from "./box-collide";
-import { sameMapRelief } from "./map-cohesion";
-import { edgeRepulsion, mapGravity } from "./map-gravity";
-import type WayfinderPlugin from "./main";
-import { TicketModal } from "./modal";
-import { commandName, type MapTree, type Ticket } from "./model";
+import { confineToFrame, steerFromWalls, WallUnstick } from "../domain/aquarium-tank";
+import { boxCollide, nodeBox } from "../domain/box-collide";
+import { sameMapRelief } from "../domain/map-cohesion";
+import { edgeRepulsion, mapGravity } from "../domain/map-gravity";
+import type WayfinderPlugin from "../legacy/main";
+import { TicketModal } from "../legacy/modal";
+import { commandName, type MapTree, type Ticket } from "../domain/model";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const WAVE_AMP = 1.6;

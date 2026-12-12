@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import type { MapTree, Model, RawIssue, Ticket } from "../src/model";
+import { test } from "vitest";
+import type { MapTree, Model, RawIssue, Ticket } from "../src/domain/model";
 import {
   groupTicketsByActionability,
   isDead,
   parseViewMode,
   projectView,
   type ViewFilters,
-} from "../src/view-state";
+} from "../src/domain/view-state";
 
 function issue(number: number, state: "open" | "closed" = "open"): RawIssue {
   return {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import {
   GitHubClient,
   classifyError,
@@ -7,8 +7,8 @@ import {
   fetchVisible,
   type Http,
   type HttpResponse,
-} from "../src/github";
-import type { RawIssue, Snapshot } from "../src/model";
+} from "../src/domain/github";
+import type { RawIssue, Snapshot } from "../src/domain/model";
 
 const okHeaders: Record<string, string> = {};
 

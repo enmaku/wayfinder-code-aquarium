@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { boxCollide, nodeBox, type BoxNode } from "../src/box-collide";
+import { test } from "vitest";
+import { boxCollide, nodeBox, type BoxNode } from "../src/domain/box-collide";
 
 /** The collision as it was before the grid: every pair, in order. The grid must match it. */
 function bruteForce(nodes: BoxNode[], alpha: number, weightOf: (n: BoxNode) => number): void {

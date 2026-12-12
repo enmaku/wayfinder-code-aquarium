@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { confineToFrame, steerFromWalls, WallUnstick, TANK_PAD, type TankBox, type TankFrame, type TankNode } from "../src/aquarium-tank";
+import { test } from "vitest";
+import { confineToFrame, steerFromWalls, WallUnstick, TANK_PAD, type TankBox, type TankFrame, type TankNode } from "../src/domain/aquarium-tank";
 
 /** A 1000x600 view at zoom 1, origin top-left. */
 const frame: TankFrame = { l: 0, t: 0, r: 1000, b: 600, k: 1 };

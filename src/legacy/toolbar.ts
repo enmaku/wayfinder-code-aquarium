@@ -1,6 +1,6 @@
 import { App, Menu, Modal, Platform, Setting, setIcon } from "obsidian";
-import type { Model } from "./model";
-import { parseDeathUnit, type CompletedMapsMode, type DeathRange, type DeathUnit, type ViewMode } from "./view-state";
+import type { Model } from "../domain/model";
+import { parseDeathUnit, type CompletedMapsMode, type DeathRange, type DeathUnit, type ViewMode } from "../domain/view-state";
 
 export interface MapChoice {
   key: string;

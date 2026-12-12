@@ -9,7 +9,7 @@ import {
   FULL_SYNC_INTERVAL_RANGE,
   POLL_INTERVAL_RANGE,
   clampedNumber,
-} from "./config";
+} from "../domain/config";
 import type WayfinderPlugin from "./main";
 
 const VISIBLE_SYNC_NAME = "Visible sync interval (minutes)";

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { DEFAULT_SETTINGS, isValidRepoConfig, sanitizeSettings } from "../src/config";
+import { test } from "vitest";
+import { DEFAULT_SETTINGS, isValidRepoConfig, sanitizeSettings } from "../src/domain/config";
 
 test("sanitizeSettings migrates a legacy token and repo into one entry", () => {
   assert.deepEqual(sanitizeSettings({ token: " secret ", repo: " owner/repo " }).repos, [

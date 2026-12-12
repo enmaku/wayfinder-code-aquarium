@@ -1,6 +1,6 @@
 import { App, Component, MarkdownRenderer, Modal } from "obsidian";
 import type WayfinderPlugin from "./main";
-import { blockerLabel, commandName, descriptionOf, type MapTree, type Ticket } from "./model";
+import { blockerLabel, commandName, descriptionOf, type MapTree, type Ticket } from "../domain/model";
 
 /** Detail card for a ticket or map: description, blockers, progress, comments. */
 export class TicketModal extends Modal {

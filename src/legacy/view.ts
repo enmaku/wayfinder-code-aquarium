@@ -1,6 +1,6 @@
 import { ItemView, Platform, WorkspaceLeaf } from "obsidian";
 import { type TicketCardOptions } from "./cards";
-import { HoverCards, relativeTime } from "./hover";
+import { HoverCards, relativeTime } from "../canvas/hover";
 import { makeCollapsible, renderList } from "./list";
 import type WayfinderPlugin from "./main";
 import {
@@ -9,11 +9,11 @@ import {
   mergeModels,
   type Model,
   type RawIssue,
-} from "./model";
+} from "../domain/model";
 import { renderToolbar, type MapChoice, type ToolbarControls } from "./toolbar";
-import { GraphCanvas } from "./graph";
-import type { VisibleScope } from "./github";
-import { newlyCompleted } from "./graph-celebration";
+import { GraphCanvas } from "../canvas/graph";
+import type { VisibleScope } from "../domain/github";
+import { newlyCompleted } from "../canvas/graph-celebration";
 import {
   DEFAULT_DEATH_RANGE,
   deathCutoff,
@@ -23,7 +23,7 @@ import {
   type CompletedMapsMode,
   type DeathRange,
   type ViewMode,
-} from "./view-state";
+} from "../domain/view-state";
 
 export const VIEW_TYPE_WAYFINDER = "wayfinder-code-aquarium-view";
 

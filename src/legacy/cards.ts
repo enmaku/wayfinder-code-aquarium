@@ -8,7 +8,7 @@ import {
   type RawIssue,
   type Ticket,
   type TicketType,
-} from "./model";
+} from "../domain/model";
 
 export interface TicketCardOptions {
   app: App;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { blastPlan, newlyCompleted } from "../src/graph-celebration";
+import { test } from "vitest";
+import { blastPlan, newlyCompleted } from "../src/canvas/graph-celebration";
 
 const closed = (entries: [string, boolean][]): Map<string, boolean> => new Map(entries);
 
