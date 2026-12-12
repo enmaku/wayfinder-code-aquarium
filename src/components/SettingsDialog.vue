@@ -86,14 +86,13 @@
             <q-btn
               dense
               no-caps
-              :outline="!results[index]"
-              :unelevated="!!results[index]"
+              unelevated
               :color="
                 results[index] === 'ok'
                   ? 'positive'
                   : results[index] === 'fail'
                     ? 'negative'
-                    : undefined
+                    : 'primary'
               "
               :icon="
                 results[index] === 'ok'
