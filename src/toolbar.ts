@@ -35,7 +35,10 @@ export interface ToolbarControls {
   setCompletedMaps: (mode: CompletedMapsMode) => void;
   toggleRepo: (repo: string) => void;
   showAllRepos: () => void;
+  /** Sync what is on screen (a complete sync if one is due anyway). */
   refresh: () => void;
+  /** Re-read the whole repo and every dependency edge. */
+  fullSync: () => void;
 }
 
 export function renderToolbar(
@@ -64,12 +67,7 @@ export function renderToolbar(
   }
   if (!Platform.isMobile) renderDesktopControls(right, controls);
 
-  const refresh = right.createEl("button", {
-    cls: `wf-refresh wf-refresh-now${controls.syncing ? " is-syncing" : ""}`,
-    attr: { "aria-label": "Refresh now" },
-  });
-  setIcon(refresh, "refresh-cw");
-  refresh.addEventListener("click", controls.refresh);
+  renderSyncControl(right, controls);
   if (!Platform.isMobile) {
     bar.createDiv({ cls: "wf-sync-status wf-sync-row", text: controls.syncStatusText });
   }
@@ -83,6 +81,37 @@ export function renderToolbar(
       showMobileMenu(event, model, controls),
     );
   }
+}
+
+/** Split button: the main half syncs what is on screen, the arrow offers a full sync. */
+function renderSyncControl(right: HTMLElement, controls: ToolbarControls): void {
+  const group = right.createDiv({ cls: "wf-sync-group" });
+  const refresh = group.createEl("button", {
+    cls: `wf-refresh wf-refresh-now${controls.syncing ? " is-syncing" : ""}`,
+    attr: { "aria-label": "Sync on-screen maps now" },
+  });
+  setIcon(refresh, "refresh-cw");
+  refresh.addEventListener("click", controls.refresh);
+  if (Platform.isMobile) return; // the overflow menu carries the full sync
+  const arrow = group.createEl("button", {
+    cls: "wf-refresh wf-sync-arrow",
+    attr: { "aria-label": "More sync options", "aria-haspopup": "menu" },
+  });
+  setIcon(arrow, "chevron-down");
+  arrow.addEventListener("click", (event: MouseEvent) => {
+    const menu = new Menu();
+    addSyncItems(menu, controls);
+    menu.showAtMouseEvent(event);
+  });
+}
+
+function addSyncItems(menu: Menu, controls: ToolbarControls): void {
+  menu.addItem((item) =>
+    item.setTitle("Sync on-screen maps").setIcon("refresh-cw").onClick(controls.refresh),
+  );
+  menu.addItem((item) =>
+    item.setTitle("Full sync (whole repo)").setIcon("refresh-ccw-dot").onClick(controls.fullSync),
+  );
 }
 
 function renderMapPicker(bar: HTMLElement, controls: ToolbarControls): void {
@@ -370,6 +399,8 @@ function showMobileMenu(event: MouseEvent, model: Model, controls: ToolbarContro
   menu.addItem((item) =>
     item.setTitle("Fit graph to view").setIcon("rotate-ccw").onClick(controls.fit),
   );
+  menu.addSeparator();
+  addSyncItems(menu, controls);
   menu.addSeparator();
   for (const { type, tally } of model.tallies) {
     menu.addItem((item) => item.setTitle(`${type} ${tally.open}/${tally.total}`).setDisabled(true));

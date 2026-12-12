@@ -4,6 +4,7 @@ import {
   GitHubClient,
   classifyError,
   fetchSnapshot,
+  fetchVisible,
   type Http,
   type HttpResponse,
 } from "../src/github";
@@ -472,4 +473,207 @@ test("fetchSnapshot replaces lastFullSync when a full refresh is requested", asy
 
   assert.equal(snap.lastFullSync, snap.fetchedAt);
   assert.ok(snap.lastFullSync > 5);
+});
+
+test("fetchSnapshot records when the complete listing started as lastCompleteSync", async () => {
+  const before = Date.now();
+  const snap = await fetchSnapshot(
+    client(async (url) => {
+      if (url.includes("/issues?")) return response(200, []);
+      throw new Error(`Unexpected request: ${url}`);
+    }),
+    null,
+    false,
+  );
+  assert.ok(snap.lastCompleteSync !== undefined);
+  assert.ok(snap.lastCompleteSync >= before && snap.lastCompleteSync <= snap.fetchedAt);
+});
+
+const T0 = Date.parse("2026-06-01T12:00:00Z");
+
+/** A parsed (snapshot-shaped) issue, as opposed to rawIssue's API shape. */
+function issue(number: number, labels: string[] = ["wayfinder:task"]): RawIssue {
+  return {
+    number,
+    title: `Issue ${number}`,
+    state: "open",
+    body: null,
+    labels,
+    assignees: [],
+    html_url: `https://github.test/issues/${number}`,
+    updated_at: "2026-01-01T00:00:00Z",
+  };
+}
+
+function visiblePrev(overrides: Partial<Snapshot> = {}): Snapshot {
+  return {
+    schemaVersion: 2,
+    repo: "owner/repo",
+    fetchedAt: T0,
+    lastFullSync: T0,
+    lastCompleteSync: T0,
+    // Map 7 (on screen) holds 41 and 42; map 8 (off screen) holds 50.
+    issues: [
+      issue(7, ["wayfinder:map"]),
+      issue(8, ["wayfinder:map"]),
+      issue(41),
+      issue(42),
+      issue(50),
+    ],
+    deps: {
+      "41": { updatedAt: "2026-01-01T00:00:00Z", blockedBy: [] },
+      "42": { updatedAt: "2026-01-01T00:00:00Z", blockedBy: [{ number: 41 }] },
+      "50": { updatedAt: "2026-01-01T00:00:00Z", blockedBy: [] },
+    },
+    parents: { "41": 7, "42": 7, "50": 8 },
+    ...overrides,
+  };
+}
+
+test("fetchVisible lists only changes since the last complete sync and touches only shown maps", async () => {
+  const calls: string[] = [];
+  const snap = await fetchVisible(
+    client(async (url) => {
+      calls.push(url);
+      if (url.includes("/issues?")) {
+        // 42 (shown) and 50 (off screen) changed; 43 is new under the shown map.
+        return response(200, [
+          rawIssue(43, undefined, { updated_at: "2026-06-01T12:30:00Z" }),
+          rawIssue(42, undefined, { updated_at: "2026-06-01T12:30:00Z", state: "closed" }),
+          rawIssue(50, undefined, { updated_at: "2026-06-01T12:30:00Z" }),
+        ]);
+      }
+      if (url.includes("/issues/7/sub_issues")) {
+        return response(200, [{ number: 41 }, { number: 42 }, { number: 43 }]);
+      }
+      if (url.match(/issues\/4[23]\/dependencies\/blocked_by/)) return response(200, []);
+      throw new Error(`Unexpected request: ${url}`);
+    }),
+    visiblePrev(),
+    { maps: [7], tickets: [41, 42] },
+  );
+
+  assert.ok(snap);
+  const since = new URL(calls[0]).searchParams.get("since");
+  assert.equal(since, new Date(T0 - 5 * 60_000).toISOString());
+  // No requests for the off-screen map 8 or its ticket 50, nor for unchanged 41.
+  assert.equal(calls.some((url) => /issues\/(8|50|41)\//.test(url)), false);
+  assert.deepEqual(snap.issues.map((i) => i.number), [43, 7, 8, 41, 42, 50]);
+  assert.equal(snap.issues.find((i) => i.number === 42)?.state, "closed");
+  assert.deepEqual(snap.parents, { "41": 7, "42": 7, "43": 7, "50": 8 });
+  assert.deepEqual(snap.deps["42"], { updatedAt: "2026-06-01T12:30:00Z", blockedBy: [] });
+  assert.deepEqual(snap.deps["43"], { updatedAt: "2026-06-01T12:30:00Z", blockedBy: [] });
+  // Off screen: merged issue data, but its cached edges wait for the complete sync.
+  assert.deepEqual(snap.deps["50"], { updatedAt: "2026-01-01T00:00:00Z", blockedBy: [] });
+  assert.equal(snap.lastCompleteSync, T0);
+  assert.equal(snap.lastFullSync, T0);
+});
+
+test("fetchVisible records a new off-screen ticket as unverified, never as unblocked", async () => {
+  const snap = await fetchVisible(
+    client(async (url) => {
+      if (url.includes("/issues?")) return response(200, [rawIssue(60)]);
+      if (url.includes("/issues/7/sub_issues")) return response(200, [{ number: 41 }, { number: 42 }]);
+      throw new Error(`Unexpected request: ${url}`);
+    }),
+    visiblePrev(),
+    { maps: [7], tickets: [41, 42] },
+  );
+
+  assert.deepEqual(snap?.deps["60"], { updatedAt: "", blockedBy: [], unverified: true });
+});
+
+test("fetchVisible drops children removed from a shown map and keeps them when the lookup fails", async () => {
+  const removed = await fetchVisible(
+    client(async (url) => {
+      if (url.includes("/issues?")) return response(200, []);
+      if (url.includes("/issues/7/sub_issues")) return response(200, [{ number: 41 }]);
+      throw new Error(`Unexpected request: ${url}`);
+    }),
+    visiblePrev(),
+    { maps: [7], tickets: [41, 42] },
+  );
+  assert.deepEqual(removed?.parents, { "41": 7, "50": 8 });
+
+  const warnings: string[] = [];
+  const failed = await fetchVisible(
+    client(async (url) => {
+      if (url.includes("/issues?")) return response(200, []);
+      if (url.includes("/issues/7/sub_issues")) return response(500, []);
+      throw new Error(`Unexpected request: ${url}`);
+    }),
+    visiblePrev(),
+    { maps: [7], tickets: [41, 42] },
+    (message) => warnings.push(message),
+  );
+  assert.deepEqual(failed?.parents, { "41": 7, "42": 7, "50": 8 });
+  assert.deepEqual(warnings, [
+    "Couldn't refresh sub-issues for 1 map(s) — tree structure may be stale",
+  ]);
+});
+
+test("fetchVisible follows a shown map's specs to their impl tickets", async () => {
+  const depLookups: number[] = [];
+  const prev = visiblePrev({
+    issues: [issue(7, ["wayfinder:map"]), issue(9, [])],
+    deps: { "9": { updatedAt: "2026-01-01T00:00:00Z", blockedBy: [] } },
+    parents: { "9": 7 },
+  });
+  const snap = await fetchVisible(
+    client(async (url) => {
+      if (url.includes("/issues?")) return response(200, [rawIssue(20, [])]);
+      if (url.includes("/issues/7/sub_issues")) return response(200, [{ number: 9 }]);
+      if (url.includes("/issues/9/sub_issues")) return response(200, [{ number: 20 }]);
+      const dep = url.match(/issues\/(\d+)\/dependencies\/blocked_by/);
+      if (dep) {
+        depLookups.push(Number(dep[1]));
+        return response(200, []);
+      }
+      throw new Error(`Unexpected request: ${url}`);
+    }),
+    prev,
+    { maps: [7], tickets: [9] },
+  );
+
+  assert.deepEqual(snap?.parents, { "9": 7, "20": 9 });
+  assert.deepEqual(depLookups, [20]);
+});
+
+test("fetchVisible skips sub-issues when no map is shown but still merges changes", async () => {
+  const calls: string[] = [];
+  const snap = await fetchVisible(
+    client(async (url) => {
+      calls.push(url);
+      if (url.includes("/issues?")) return response(200, [rawIssue(9, ["wayfinder:map"])]);
+      throw new Error(`Unexpected request: ${url}`);
+    }),
+    visiblePrev(),
+    { maps: [], tickets: [] },
+  );
+  assert.equal(calls.length, 1);
+  assert.equal(snap?.issues[0].number, 9);
+});
+
+test("fetchVisible gives up when there is no cursor or too many changes", async () => {
+  const noCursor = await fetchVisible(
+    client(async () => {
+      throw new Error("should not request");
+    }),
+    visiblePrev({ lastCompleteSync: undefined }),
+    { maps: [7], tickets: [] },
+  );
+  assert.equal(noCursor, null);
+
+  let pages = 0;
+  const fullPage = Array.from({ length: 100 }, (_, index) => rawIssue(1000 + index));
+  const overflow = await fetchVisible(
+    client(async () => {
+      pages++;
+      return response(200, fullPage);
+    }),
+    visiblePrev(),
+    { maps: [7], tickets: [] },
+  );
+  assert.equal(overflow, null);
+  assert.equal(pages, 10);
 });

@@ -51,7 +51,13 @@ export interface Snapshot {
   schemaVersion: 2;
   repo: string;
   fetchedAt: number;
+  /** When every dependency edge was last re-fetched regardless of updated_at. */
   lastFullSync?: number;
+  /**
+   * When the last complete sync (every issue in the repo listed) started. A visible
+   * sync lists only issues updated since then, so this is its cursor.
+   */
+  lastCompleteSync?: number;
   issues: RawIssue[];
   deps: Record<string, DepEntry>;
   /**

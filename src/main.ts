@@ -6,7 +6,14 @@ import {
   type RepoConfig,
   type WayfinderSettings,
 } from "./config";
-import { GitHubClient, fetchSnapshot, type Http, type IssueComment } from "./github";
+import {
+  GitHubClient,
+  fetchSnapshot,
+  fetchVisible,
+  type Http,
+  type IssueComment,
+  type VisibleScope,
+} from "./github";
 import {
   buildModel,
   commandFor,
@@ -38,6 +45,7 @@ const obsidianHttp: Http = async (url, headers) => {
   };
 };
 
+/** Every dependency edge is re-fetched at least this often, changed or not. */
 const FULL_SYNC_MAX_AGE = 24 * 60 * 60 * 1000;
 
 export default class WayfinderPlugin extends Plugin {
@@ -48,6 +56,11 @@ export default class WayfinderPlugin extends Plugin {
   errors: Record<string, string> = {};
   configError: string | null = null;
   private pendingSync: boolean | null = null;
+  /**
+   * What the open view has on screen, per shown repo; a hidden repo has no entry.
+   * Null when no view is open, which makes every sync a complete one.
+   */
+  visibleScope: Record<string, VisibleScope> | null = null;
 
   // Async so a missing repo config rejects instead of throwing into the caller.
   async fetchComments(repo: string, issueNumber: number): Promise<IssueComment[]> {
@@ -183,7 +196,7 @@ export default class WayfinderPlugin extends Plugin {
     });
     this.addCommand({
       id: "sync",
-      name: "Sync now",
+      name: "Full sync now",
       callback: () => this.sync(true),
     });
     this.addCommand({
@@ -206,7 +219,12 @@ export default class WayfinderPlugin extends Plugin {
     if (leaf) await this.app.workspace.revealLeaf(leaf);
   }
 
-  /** Sync from GitHub. `full` re-fetches every dependency edge. */
+  /**
+   * Sync from GitHub. `full` (manual refresh) re-reads everything and re-fetches
+   * every dependency edge. Otherwise each repo gets a complete sync once its last
+   * one is older than the full-sync interval, and in between a visible sync of
+   * only what is on screen (see `fetchVisible`).
+   */
   async sync(full = false): Promise<void> {
     if (this.syncing) {
       this.pendingSync = (this.pendingSync ?? false) || full;
@@ -255,20 +273,34 @@ export default class WayfinderPlugin extends Plugin {
           const prev = this.snapshots[config.repo]?.repo === config.repo
             ? this.snapshots[config.repo]
             : null;
-          const full =
+          const now = Date.now();
+          const completeDue =
             requestedFull ||
-            !prev?.lastFullSync ||
-            Date.now() - prev.lastFullSync >= FULL_SYNC_MAX_AGE;
+            !prev?.lastCompleteSync ||
+            now - prev.lastCompleteSync >= this.settings.fullSyncIntervalMinutes * 60_000 ||
+            this.visibleScope === null;
           let warning: string | null = null;
+          const onWarning = (message: string): void => {
+            warning = message;
+          };
           try {
-            this.snapshots[config.repo] = await fetchSnapshot(
-              this.createClient(config),
-              prev,
-              full,
-              (message) => {
-                warning = message;
-              },
-            );
+            const client = this.createClient(config);
+            let snapshot: Snapshot | null = null;
+            if (!completeDue && prev) {
+              const scope = this.visibleScope?.[config.repo];
+              // A hidden repo has nothing on screen: leave it for its next complete sync.
+              if (!scope) return null;
+              snapshot = await fetchVisible(client, prev, scope, onWarning);
+            }
+            if (!snapshot) {
+              warning = null;
+              const full =
+                requestedFull ||
+                !prev?.lastFullSync ||
+                now - prev.lastFullSync >= FULL_SYNC_MAX_AGE;
+              snapshot = await fetchSnapshot(client, prev, full, onWarning);
+            }
+            this.snapshots[config.repo] = snapshot;
             if (warning) this.errors[config.repo] = warning;
             else delete this.errors[config.repo];
             return null;

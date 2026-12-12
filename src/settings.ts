@@ -4,8 +4,22 @@ import type {
   SettingDefinitionItem,
   SettingDefinitionList,
 } from "obsidian";
-import { DEFAULT_SETTINGS } from "./config";
+import {
+  DEFAULT_SETTINGS,
+  FULL_SYNC_INTERVAL_RANGE,
+  POLL_INTERVAL_RANGE,
+  clampedNumber,
+} from "./config";
 import type WayfinderPlugin from "./main";
+
+const VISIBLE_SYNC_NAME = "Visible sync interval (minutes)";
+const VISIBLE_SYNC_DESCRIPTION =
+  "How often the maps and tickets on screen re-sync while the view is open. " +
+  "Cheap: it only reads what changed since the last full sync.";
+const FULL_SYNC_NAME = "Full sync interval (minutes)";
+const FULL_SYNC_DESCRIPTION =
+  "How often the whole repo is re-read, including hidden maps and repos. " +
+  "The refresh button always runs a full sync.";
 
 const TOKEN_DESCRIPTION =
   "Fine-grained personal access token with read-only Issues permission for the repo. " +
@@ -75,13 +89,21 @@ export class WayfinderSettingTab extends PluginSettingTab {
       })),
     };
     const syncInterval: SettingDefinitionControl = {
-      name: "Sync interval (minutes)",
-      desc: "How often the view re-syncs while it is open. Manual refresh is always available.",
+      name: VISIBLE_SYNC_NAME,
+      desc: VISIBLE_SYNC_DESCRIPTION,
       control: {
         type: "number",
         key: "pollIntervalMinutes",
-        min: 0.5,
-        max: 120,
+        ...POLL_INTERVAL_RANGE,
+      },
+    };
+    const fullSyncInterval: SettingDefinitionControl = {
+      name: FULL_SYNC_NAME,
+      desc: FULL_SYNC_DESCRIPTION,
+      control: {
+        type: "number",
+        key: "fullSyncIntervalMinutes",
+        ...FULL_SYNC_INTERVAL_RANGE,
       },
     };
     const copyTemplate: SettingDefinitionControl = {
@@ -93,7 +115,7 @@ export class WayfinderSettingTab extends PluginSettingTab {
         defaultValue: DEFAULT_SETTINGS.copyTemplate,
       },
     };
-    return [repos, syncInterval, copyTemplate];
+    return [repos, syncInterval, fullSyncInterval, copyTemplate];
   }
 
   /** Fallback for Obsidian < 1.13, where getSettingDefinitions() is never called. */
@@ -164,18 +186,19 @@ export class WayfinderSettingTab extends PluginSettingTab {
         }),
       );
 
-    new Setting(containerEl)
-      .setName("Sync interval (minutes)")
-      .setDesc("How often the view re-syncs while it is open. Manual refresh is always available.")
-      .addText((text) =>
-        text.setValue(String(this.plugin.settings.pollIntervalMinutes)).onChange(async (value) => {
-          const n = Number(value);
-          if (Number.isFinite(n)) {
-            this.plugin.settings.pollIntervalMinutes = Math.min(120, Math.max(0.5, n));
-            await this.plugin.saveSettings();
-          }
-        }),
-      );
+    for (const [key, name, desc] of [
+      ["pollIntervalMinutes", VISIBLE_SYNC_NAME, VISIBLE_SYNC_DESCRIPTION],
+      ["fullSyncIntervalMinutes", FULL_SYNC_NAME, FULL_SYNC_DESCRIPTION],
+    ] as const) {
+      new Setting(containerEl)
+        .setName(name)
+        .setDesc(desc)
+        .addText((text) =>
+          text.setValue(String(this.plugin.settings[key])).onChange(async (value) => {
+            await this.setControlValue(key, value);
+          }),
+        );
+    }
 
     new Setting(containerEl)
       .setName("Copy template")
@@ -193,10 +216,11 @@ export class WayfinderSettingTab extends PluginSettingTab {
   }
 
   async setControlValue(key: string, value: unknown): Promise<void> {
-    if (key === "pollIntervalMinutes") {
-      const n = Number(value);
+    if (key === "pollIntervalMinutes" || key === "fullSyncIntervalMinutes") {
+      const range = key === "pollIntervalMinutes" ? POLL_INTERVAL_RANGE : FULL_SYNC_INTERVAL_RANGE;
+      const n = clampedNumber(value, Number.NaN, range);
       if (!Number.isFinite(n)) return;
-      this.plugin.settings.pollIntervalMinutes = Math.min(120, Math.max(0.5, n));
+      this.plugin.settings[key] = n;
     } else if (key === "copyTemplate" && typeof value === "string") {
       this.plugin.settings.copyTemplate = value || DEFAULT_SETTINGS.copyTemplate;
     } else {

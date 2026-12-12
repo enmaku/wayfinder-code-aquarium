@@ -4,7 +4,7 @@
  */
 
 import type { BlockerRef, DepEntry, RawIssue, Snapshot } from "./model";
-import { specNumbers, ticketTypeOf, wayfinderType } from "./model";
+import { parentOf, specNumbers, ticketTypeOf, wayfinderType } from "./model";
 
 export interface HttpResponse {
   status: number;
@@ -89,11 +89,20 @@ export class GitHubClient {
     return this.http(`${API}/repos/${this.config().repo}${path}`, this.headers());
   }
 
-  async listAllIssues(): Promise<IssueListResult> {
+  /**
+   * List the repo's issues (pull requests dropped), newest first. With `since`
+   * (an ISO time), only issues updated at or after it. Stops after `maxPages`
+   * pages of 100 and reports `truncated` if more may remain.
+   */
+  async listAllIssues(
+    options: { since?: string; maxPages?: number } = {},
+  ): Promise<IssueListResult> {
+    const maxPages = options.maxPages ?? 50;
+    const since = options.since ? `&since=${encodeURIComponent(options.since)}` : "";
     const issues: RawIssue[] = [];
     let truncated = false;
-    for (let page = 1; page <= 50; page++) {
-      const res = await this.get(`/issues?state=all&per_page=100&page=${page}`);
+    for (let page = 1; page <= maxPages; page++) {
+      const res = await this.get(`/issues?state=all${since}&per_page=100&page=${page}`);
       if (res.status !== 200) {
         throw new Error(classifyError(res.status, res.headers, responseMessage(res.json)));
       }
@@ -103,7 +112,7 @@ export class GitHubClient {
         issues.push(toRawIssue(raw));
       }
       if (batch.length < 100) break;
-      if (page === 50) truncated = true;
+      if (page === maxPages) truncated = true;
     }
     return { issues, truncated };
   }
@@ -268,6 +277,9 @@ export async function fetchSnapshot(
   full: boolean,
   onWarning?: (message: string) => void,
 ): Promise<Snapshot> {
+  // Taken before listing, so an issue edited mid-listing is still caught by the
+  // next visible sync's `since` cursor.
+  const startedAt = Date.now();
   const { issues, truncated } = await gh.listAllIssues();
   if (truncated) onWarning?.("Repo has more than 5000 issues — view may be incomplete");
   // Native sub-issues are the canonical parent relationship ("Part of #N" in
@@ -308,7 +320,32 @@ export async function fetchSnapshot(
     }
     return true;
   });
+  await refreshDeps(gh, stale, prev?.deps ?? {}, deps, onWarning);
 
+  const fetchedAt = Date.now();
+  return {
+    schemaVersion: 2,
+    repo: gh.repo,
+    fetchedAt,
+    lastFullSync: full || !prev ? fetchedAt : prev.lastFullSync,
+    lastCompleteSync: startedAt,
+    issues,
+    deps,
+    parents,
+  };
+}
+
+/**
+ * Re-fetch `stale` tickets' blockers into `deps`, ten at a time. A failed lookup
+ * fails closed: the ticket keeps its previous edges (if any) marked unverified.
+ */
+async function refreshDeps(
+  gh: GitHubClient,
+  stale: RawIssue[],
+  prevDeps: Record<string, DepEntry>,
+  deps: Record<string, DepEntry>,
+  onWarning?: (message: string) => void,
+): Promise<void> {
   // Small concurrency pool — polite to the API, fast enough for ~60 tickets.
   gh.resetDependencyErrors();
   let dependencyFailures = 0;
@@ -320,7 +357,7 @@ export async function fetchSnapshot(
       if (blockedBy === null) dependencyFailures++;
       deps[key] =
         blockedBy === null
-          ? { ...(prev?.deps[key] ?? { updatedAt: "", blockedBy: [] }), unverified: true }
+          ? { ...(prevDeps[key] ?? { updatedAt: "", blockedBy: [] }), unverified: true }
           : { updatedAt: issue.updated_at, blockedBy };
     }
   });
@@ -334,15 +371,128 @@ export async function fetchSnapshot(
       }`,
     );
   }
+}
 
-  const fetchedAt = Date.now();
-  return {
-    schemaVersion: 2,
-    repo: gh.repo,
-    fetchedAt,
-    lastFullSync: full || !prev ? fetchedAt : prev.lastFullSync,
-    issues,
-    deps,
-    parents,
-  };
+/** What the view has on screen for one repo. */
+export interface VisibleScope {
+  /** Map issues on screen. */
+  maps: number[];
+  /** Tickets on screen: those under the maps, plus any orphans. */
+  tickets: number[];
+}
+
+/**
+ * How far before the last complete sync a visible sync looks back, to absorb
+ * clock skew between this machine and GitHub. Costs nothing: it only widens
+ * the one `since` listing.
+ */
+const SINCE_SLACK_MS = 5 * 60_000;
+
+/** Pages of changes a visible sync will read before it falls back to a complete sync. */
+const VISIBLE_MAX_PAGES = 10;
+
+/**
+ * A cheap sync of only what is on screen. One listing of the issues changed
+ * since the last complete sync (all merged in: they cost nothing extra), then
+ * sub-issues for the maps on screen and their specs, then blockers for on-screen
+ * tickets whose `updated_at` moved. Off-screen tickets keep their cached edges
+ * until the next complete sync; a new one is recorded as unverified.
+ *
+ * Returns null when it cannot stand in for a complete sync (no cursor yet, or
+ * too many changes to list cheaply): the caller should run `fetchSnapshot`.
+ */
+export async function fetchVisible(
+  gh: GitHubClient,
+  prev: Snapshot,
+  scope: VisibleScope,
+  onWarning?: (message: string) => void,
+): Promise<Snapshot | null> {
+  if (prev.lastCompleteSync === undefined || prev.repo !== gh.repo) return null;
+  const since = new Date(prev.lastCompleteSync - SINCE_SLACK_MS).toISOString();
+  const changed = await gh.listAllIssues({ since, maxPages: VISIBLE_MAX_PAGES });
+  if (changed.truncated) return null;
+
+  // Changed issues replace their old copies in place; new ones go first, as the
+  // newest-first listing would have put them.
+  const updates = new Map(changed.issues.map((issue) => [issue.number, issue]));
+  const known = new Set(prev.issues.map((issue) => issue.number));
+  const issues = [
+    ...changed.issues.filter((issue) => !known.has(issue.number)),
+    ...prev.issues.map((issue) => updates.get(issue.number) ?? issue),
+  ];
+
+  const parents = { ...prev.parents };
+  const mapNumbers = new Set(
+    issues.filter((i) => wayfinderType(i.labels) === "map").map((i) => i.number),
+  );
+  const shownMaps = scope.maps.filter((n) => mapNumbers.has(n));
+  const mapFailures = await replaceSubIssues(gh, shownMaps, parents);
+  const shownMapSet = new Set(shownMaps);
+  const specs = specNumbers(issues, parents);
+  const shownSpecs = [...specs].filter((n) => shownMapSet.has(parents[String(n)]));
+  const specFailures = await replaceSubIssues(gh, shownSpecs, parents);
+  if (mapFailures > 0) {
+    onWarning?.(
+      `Couldn't refresh sub-issues for ${mapFailures} map(s) — tree structure may be stale`,
+    );
+  }
+  if (specFailures > 0) {
+    onWarning?.(
+      `Couldn't refresh sub-issues for ${specFailures} spec(s) — implementation tickets may be stale`,
+    );
+  }
+
+  // On screen: what the view listed, plus anything now under a shown map or spec
+  // (a ticket created since the last render, by sub-issue or "Part of #N").
+  const shownParents = new Set([...shownMaps, ...shownSpecs]);
+  const shown = new Set(scope.tickets);
+  for (const issue of issues) {
+    const parent = parents[String(issue.number)] ?? parentOf(issue.body);
+    if (parent !== null && shownParents.has(parent)) shown.add(issue.number);
+  }
+
+  const deps = { ...prev.deps };
+  const stale: RawIssue[] = [];
+  for (const issue of issues) {
+    const type = ticketTypeOf(issue, parents, specs);
+    if (type === null || type === "map") continue;
+    const key = String(issue.number);
+    const prevDep = prev.deps[key];
+    if (!shown.has(issue.number)) {
+      // Fail closed: an off-screen ticket with no edges yet is unverified, never "no blockers".
+      if (!prevDep) deps[key] = { updatedAt: "", blockedBy: [], unverified: true };
+      continue;
+    }
+    if (!prevDep || prevDep.unverified || prevDep.updatedAt !== issue.updated_at) {
+      stale.push(issue);
+    }
+  }
+  await refreshDeps(gh, stale, prev.deps, deps, onWarning);
+
+  return { ...prev, repo: gh.repo, fetchedAt: Date.now(), issues, deps, parents };
+}
+
+/**
+ * Re-read each parent's native sub-issues into `parents`, replacing the
+ * children recorded for it before. A parent whose lookup fails keeps its old
+ * children. Returns the number of failures.
+ */
+async function replaceSubIssues(
+  gh: GitHubClient,
+  parentNumbers: number[],
+  parents: Record<string, number>,
+): Promise<number> {
+  let failures = 0;
+  for (const parent of parentNumbers) {
+    const children = await gh.subIssues(parent);
+    if (children === null) {
+      failures++;
+      continue;
+    }
+    for (const [child, recorded] of Object.entries(parents)) {
+      if (recorded === parent) delete parents[child];
+    }
+    for (const child of children) parents[String(child)] = parent;
+  }
+  return failures;
 }

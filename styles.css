@@ -490,7 +490,13 @@ body:not(.is-mobile) .wf-tally-right { margin-left: 0; }
 .wf-food-dot, .wf-food-crumb { fill: var(--fc); }
 .wf-food-ring { fill: none; stroke: var(--fc); stroke-width: 1.8; }
 
-.wf-death-group { display: inline-flex; align-items: center; }
+.wf-death-group, .wf-sync-group { display: inline-flex; align-items: center; }
+body:not(.is-mobile) .wf-sync-group .wf-refresh-now {
+  border-top-right-radius: 0; border-bottom-right-radius: 0;
+}
+.wf-sync-group .wf-sync-arrow {
+  border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; padding-inline: 0.2rem;
+}
 .wf-death-group .wf-death-toggle { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .wf-death-group .wf-death-arrow {
   border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; padding-inline: 0.2rem;

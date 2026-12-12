@@ -12,6 +12,7 @@ import {
 } from "./model";
 import { renderToolbar, type MapChoice, type ToolbarControls } from "./toolbar";
 import { GraphCanvas } from "./graph";
+import type { VisibleScope } from "./github";
 import { newlyCompleted } from "./graph-celebration";
 import {
   DEFAULT_DEATH_RANGE,
@@ -184,17 +185,23 @@ export class WayfinderView extends ItemView {
 
   async onClose(): Promise<void> {
     if (this.pollTimer !== null) window.clearInterval(this.pollTimer);
+    this.plugin.visibleScope = null;
     for (const timer of this.lingeringMaps.values()) window.clearTimeout(timer);
     this.lingeringMaps.clear();
     this.hoverCards.clear();
     this.graph.destroy();
   }
 
+  /**
+   * Tick at the shorter of the two intervals; each sync decides per repo whether a
+   * complete sync is due or a visible one will do.
+   */
   private startPolling(): void {
     if (this.pollTimer !== null) window.clearInterval(this.pollTimer);
+    const { pollIntervalMinutes, fullSyncIntervalMinutes } = this.plugin.settings;
     this.pollTimer = window.setInterval(
       () => void this.plugin.sync(false),
-      Math.max(0.5, this.plugin.settings.pollIntervalMinutes) * 60_000,
+      Math.max(0.5, Math.min(pollIntervalMinutes, fullSyncIntervalMinutes)) * 60_000,
     );
     this.registerInterval(this.pollTimer);
   }
@@ -378,6 +385,7 @@ export class WayfinderView extends ItemView {
     if (configuredRepos.length > 0 && this.shownRepos.length === 0) {
       this.dropGraphArea();
       const model = mergeModels([]);
+      this.plugin.visibleScope = {};
       renderToolbar(root, model, this.toolbarControls(model));
       root.createDiv({
         cls: "wf-empty",
@@ -400,6 +408,7 @@ export class WayfinderView extends ItemView {
       window.localStorage.removeItem(SELECTED_MAP_KEY);
     }
     const visibleModel = projection.model;
+    this.plugin.visibleScope = this.visibleScopeOf(visibleModel);
     renderToolbar(root, model, this.toolbarControls(model, projection.selectedMapKey));
     if (this.plugin.configError) {
       root.createDiv({ text: this.plugin.configError, cls: "wf-error" });
@@ -407,6 +416,21 @@ export class WayfinderView extends ItemView {
     for (const error of this.errorLines()) root.createDiv({ text: error, cls: "wf-error" });
     this.renderGraph(root, visibleModel, sideScrollTop);
     this.rememberUpdated(model);
+  }
+
+  /**
+   * What is on screen, per shown repo, for the next visible sync. A shown repo
+   * with nothing on screen still gets an entry, so new maps there are noticed.
+   */
+  private visibleScopeOf(model: Model): Record<string, VisibleScope> {
+    const scope: Record<string, VisibleScope> = {};
+    for (const repo of this.shownRepos) scope[repo] = { maps: [], tickets: [] };
+    for (const map of model.maps) {
+      scope[map.repo]?.maps.push(map.issue.number);
+      for (const ticket of map.tickets) scope[ticket.repo]?.tickets.push(ticket.issue.number);
+    }
+    for (const ticket of model.orphans) scope[ticket.repo]?.tickets.push(ticket.issue.number);
+    return scope;
   }
 
   private rememberUpdated(model: Model): void {
@@ -582,7 +606,8 @@ export class WayfinderView extends ItemView {
       toggleRepo: (repo: string) => this.toggleRepo(repo),
       showAllRepos: () => this.showAllRepos(),
       syncing: this.plugin.syncing,
-      refresh: () => void this.plugin.sync(true),
+      refresh: () => void this.plugin.sync(false),
+      fullSync: () => void this.plugin.sync(true),
     };
   }
 

@@ -45,6 +45,14 @@ test("sanitizeSettings still clamps poll intervals and preserves copy templates"
   assert.equal(sanitizeSettings({ copyTemplate: "take {url}" }).copyTemplate, "take {url}");
 });
 
+test("sanitizeSettings defaults and clamps the full sync interval", () => {
+  assert.equal(sanitizeSettings({}).fullSyncIntervalMinutes, 60);
+  assert.equal(sanitizeSettings({ fullSyncIntervalMinutes: 1 }).fullSyncIntervalMinutes, 5);
+  assert.equal(sanitizeSettings({ fullSyncIntervalMinutes: 99999 }).fullSyncIntervalMinutes, 1440);
+  assert.equal(sanitizeSettings({ fullSyncIntervalMinutes: "90" }).fullSyncIntervalMinutes, 90);
+  assert.equal(sanitizeSettings({ fullSyncIntervalMinutes: "soon" }).fullSyncIntervalMinutes, 60);
+});
+
 test("sanitizeSettings returns defaults for empty input", () => {
   assert.deepEqual(sanitizeSettings(undefined), DEFAULT_SETTINGS);
 });

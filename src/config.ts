@@ -5,25 +5,53 @@ export interface RepoConfig {
 
 export interface WayfinderSettings {
   repos: RepoConfig[];
+  /** How often the maps and tickets on screen re-sync (the "visible" sync). */
   pollIntervalMinutes: number;
+  /** How often the whole repo is re-read, including everything off screen. */
+  fullSyncIntervalMinutes: number;
   copyTemplate: string;
 }
 
 export const DEFAULT_SETTINGS: WayfinderSettings = {
   repos: [],
   pollIntervalMinutes: 2,
+  fullSyncIntervalMinutes: 60,
   copyTemplate: "/wayfinder {url}",
 };
 
+/** Bounds, in minutes, for the visible-sync interval. */
+export const POLL_INTERVAL_RANGE = { min: 0.5, max: 120 } as const;
+/** Bounds, in minutes, for the full-sync interval (5 minutes to a day). */
+export const FULL_SYNC_INTERVAL_RANGE = { min: 5, max: 1440 } as const;
+
+/** Clamp `value` into `range`, or return `fallback` when it is not a finite number. */
+export function clampedNumber(
+  value: unknown,
+  fallback: number,
+  range: { min: number; max: number },
+): number {
+  let n: number;
+  try {
+    n = Number(value);
+  } catch {
+    return fallback; // e.g. a Symbol, which cannot be converted
+  }
+  if (value === undefined || value === null || value === "" || !Number.isFinite(n)) return fallback;
+  return Math.min(range.max, Math.max(range.min, n));
+}
+
 export function sanitizeSettings(value: unknown): WayfinderSettings {
   const raw = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
-  let interval = DEFAULT_SETTINGS.pollIntervalMinutes;
-  try {
-    const coerced = Number(raw.pollIntervalMinutes);
-    if (Number.isFinite(coerced)) interval = Math.min(120, Math.max(0.5, coerced));
-  } catch {
-    // Keep the default for values that cannot be converted to a number.
-  }
+  const interval = clampedNumber(
+    raw.pollIntervalMinutes,
+    DEFAULT_SETTINGS.pollIntervalMinutes,
+    POLL_INTERVAL_RANGE,
+  );
+  const fullInterval = clampedNumber(
+    raw.fullSyncIntervalMinutes,
+    DEFAULT_SETTINGS.fullSyncIntervalMinutes,
+    FULL_SYNC_INTERVAL_RANGE,
+  );
 
   let repos: RepoConfig[] = [];
   if (Array.isArray(raw.repos)) {
@@ -42,6 +70,7 @@ export function sanitizeSettings(value: unknown): WayfinderSettings {
   return {
     repos,
     pollIntervalMinutes: interval,
+    fullSyncIntervalMinutes: fullInterval,
     copyTemplate:
       typeof raw.copyTemplate === "string" ? raw.copyTemplate : DEFAULT_SETTINGS.copyTemplate,
   };
