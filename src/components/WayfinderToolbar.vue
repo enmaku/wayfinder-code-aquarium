@@ -5,7 +5,7 @@
       dense
       round
       icon="mdi-compass-outline"
-      class="wf-tb-btn wf-about-btn"
+      class="wf-about-btn"
       aria-label="About Wayfinder Code Aquarium"
       aria-haspopup="dialog"
       @click="aboutOpen = true"
