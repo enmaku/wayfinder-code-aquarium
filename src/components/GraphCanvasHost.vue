@@ -209,6 +209,7 @@ function render(): void {
   })
   if (requestedMapKey !== null && projection.selectedMapKey === null) view.setSelectedMap(null)
   const visible = projection.model
+  view.visibleMaps = visible.maps
   store.setVisibleScope(visibleScopeOf(visible, repos))
 
   if (visible.maps.length === 0 && visible.orphans.length === 0) {

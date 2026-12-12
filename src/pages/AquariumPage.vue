@@ -22,7 +22,12 @@
       <div v-for="line in errorLines" :key="line" class="wf-error">{{ line }}</div>
       <div class="wf-graph-body">
         <GraphCanvasHost @open-ticket="onOpenTicket" />
-        <!-- PART B: hybrid mode side panel (collapsible per-map TicketList sections) goes here. -->
+        <TicketList
+          v-if="view.mode === 'hybrid'"
+          :maps="view.visibleMaps"
+          :changed-keys="changedKeys"
+          @open-ticket="onOpenTicket"
+        />
       </div>
     </template>
 
@@ -31,11 +36,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import GraphCanvasHost from '../components/GraphCanvasHost.vue'
+import TicketList from '../components/TicketList.vue'
 import TicketDialog from '../components/TicketDialog.vue'
 import { useSyncScheduler } from '../composables/useSyncScheduler'
-import type { MapTree, Ticket } from '../domain/model'
+import { issueKey, type MapTree, type Ticket } from '../domain/model'
 import { useViewStore } from '../stores/view'
 import { useWayfinderStore } from '../stores/wayfinder'
 
@@ -54,6 +60,27 @@ const errorLines = computed(() => {
     return error ? [`${prefixRepo ? `${repo} — ` : ''}${error}`] : []
   })
 })
+
+/** Tickets whose updated_at moved since the previous data update: flash on the cards. */
+const changedKeys = ref(new Set<string>())
+let prevUpdated: Map<string, string> | null = null
+watch(
+  () => view.visibleMaps,
+  (maps) => {
+    const next = new Map<string, string>()
+    const changed = new Set<string>()
+    for (const map of maps) {
+      for (const t of map.tickets) {
+        const key = issueKey(t.repo, t.issue.number)
+        next.set(key, t.issue.updated_at)
+        if (prevUpdated && prevUpdated.get(key) !== t.issue.updated_at) changed.add(key)
+      }
+    }
+    prevUpdated = next
+    changedKeys.value = changed
+  },
+  { immediate: true },
+)
 
 const dialogOpen = ref(false)
 const dialogTicket = ref<Ticket | null>(null)
