@@ -1,5 +1,29 @@
 @import './wayfinder.css';
 
+/* Obsidian theme variables the (ported) stylesheet uses, on a dark palette. */
+:root {
+  --text-normal: #dadada;
+  --text-muted: #a3a3a3;
+  --text-faint: #737373;
+  --text-accent: #7f6df2;
+  --text-on-accent: #ffffff;
+  --text-error: #fb464c;
+  --interactive-accent: #7f6df2;
+  --background-primary: #1e1e1e;
+  --background-primary-alt: #262626;
+  --background-secondary: #262626;
+  --background-modifier-border: #363636;
+  --background-modifier-border-hover: #4a4a4a;
+  --background-modifier-hover: rgb(255 255 255 / 7%);
+  --background-modifier-active-hover: rgb(127 109 242 / 25%);
+  --font-interface: Roboto, -apple-system, 'Segoe UI', sans-serif;
+  --font-monospace: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --shadow-s: 0 1px 3px rgb(0 0 0 / 40%), 0 1px 2px rgb(0 0 0 / 30%);
+}
+
+html,
 body {
   margin: 0;
+  background: var(--background-primary);
+  color: var(--text-normal);
 }

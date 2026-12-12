@@ -8,7 +8,7 @@ const pagesBase = process.env.GH_PAGES_BASE || '/'
 
 export default defineConfig(() => {
   return {
-    boot: [],
+    boot: ['pinia'],
 
     css: ['app.css'],
 
@@ -35,6 +35,7 @@ export default defineConfig(() => {
     },
 
     framework: {
+      iconSet: 'mdi-v7',
       config: {
         dark: true,
       },

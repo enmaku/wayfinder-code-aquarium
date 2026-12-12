@@ -1182,3 +1182,48 @@
 .wf-gnode-dead .wf-gnode-label {
   fill: var(--text-muted);
 }
+
+/* ── app shell ── */
+.wf-graph-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.wf-empty-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--background-primary);
+  border-radius: 8px;
+}
+.wf-node-menu {
+  min-width: 12rem;
+}
+.wf-sync-status {
+  font-size: 0.75em;
+  color: var(--text-faint);
+}
+.wf-sync-status.is-stale {
+  color: var(--text-muted);
+}
+.wf-settings-card {
+  width: 36rem;
+  max-width: 95vw;
+}
+.wf-repo-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.wf-page {
+  display: flex;
+  flex-direction: column;
+}
+.wf-header {
+  background: var(--background-secondary);
+  color: var(--text-normal);
+}

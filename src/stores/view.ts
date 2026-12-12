@@ -1,0 +1,151 @@
+import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
+import {
+  DEFAULT_DEATH_RANGE,
+  deathCutoff,
+  parseDeathUnit,
+  parseViewMode,
+  type CompletedMapsMode,
+  type DeathRange,
+  type ViewMode,
+} from '../domain/view-state'
+
+const MODE_KEY = 'wayfinder-view-mode'
+const GRAPH_ANIMATE_KEY = 'wayfinder-graph-animate'
+const HIDDEN_REPOS_KEY = 'wayfinder-hidden-repos'
+const SELECTED_MAP_KEY = 'wayfinder-selected-map'
+const SHOW_COMPLETED_MAPS_KEY = 'wayfinder-show-completed-maps'
+const NODE_LABELS_KEY = 'wayfinder-node-labels'
+const DEATH_ENABLED_KEY = 'wayfinder-death-enabled'
+const DEATH_AMOUNT_KEY = 'wayfinder-death-amount'
+const DEATH_UNIT_KEY = 'wayfinder-death-unit'
+
+function read(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function write(key: string, value: string | null): void {
+  try {
+    if (value === null) window.localStorage.removeItem(key)
+    else window.localStorage.setItem(key, value)
+  } catch {
+    // Storage unavailable: the in-memory state still works for this session.
+  }
+}
+
+function readHiddenRepos(): string[] {
+  try {
+    const stored: unknown = JSON.parse(read(HIDDEN_REPOS_KEY) ?? '[]')
+    return Array.isArray(stored) ? stored.filter((r): r is string => typeof r === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+/** View state, kept per device in the nine `wayfinder-*` localStorage keys. */
+export const useViewStore = defineStore('view', () => {
+  /** Not persisted: whether the settings dialog is open. */
+  const settingsOpen = ref(false)
+  const mode = ref<ViewMode>(parseViewMode(read(MODE_KEY)) ?? 'graph')
+  const animateSetting = ref(read(GRAPH_ANIMATE_KEY) === 'true')
+  const hiddenRepoNames = ref<string[]>(readHiddenRepos())
+  const selectedMapKey = ref<string | null>(read(SELECTED_MAP_KEY) || null)
+  const completedMaps = ref<CompletedMapsMode>(
+    ((stored) => (stored === 'only' ? 'only' : stored === 'false' ? 'hide' : 'show'))(
+      read(SHOW_COMPLETED_MAPS_KEY),
+    ),
+  )
+  const nodeLabels = ref(read(NODE_LABELS_KEY) === 'true')
+  const deathEnabled = ref(read(DEATH_ENABLED_KEY) === 'true')
+  const deathRange = ref<DeathRange>({
+    amount: ((n) => (n >= 1 ? n : DEFAULT_DEATH_RANGE.amount))(
+      Math.floor(Number(read(DEATH_AMOUNT_KEY))),
+    ),
+    unit: parseDeathUnit(read(DEATH_UNIT_KEY)) ?? DEFAULT_DEATH_RANGE.unit,
+  })
+
+  const showCompletedMaps = computed(() => completedMaps.value !== 'hide')
+  /** The aquarium is always in motion; other modes follow the setting. */
+  const graphAnimate = computed(() => mode.value === 'aquarium' || animateSetting.value)
+
+  function setMode(next: ViewMode): void {
+    mode.value = next
+    write(MODE_KEY, next)
+  }
+  function toggleAnimate(): void {
+    animateSetting.value = !animateSetting.value
+    write(GRAPH_ANIMATE_KEY, String(animateSetting.value))
+  }
+  function setSelectedMap(key: string | null): void {
+    selectedMapKey.value = key
+    write(SELECTED_MAP_KEY, key)
+  }
+  function setCompletedMaps(next: CompletedMapsMode): void {
+    completedMaps.value = next
+    write(SHOW_COMPLETED_MAPS_KEY, next === 'hide' ? 'false' : next === 'only' ? 'only' : 'true')
+  }
+  function toggleNodeLabels(): void {
+    nodeLabels.value = !nodeLabels.value
+    write(NODE_LABELS_KEY, String(nodeLabels.value))
+  }
+  function setDeath(enabled: boolean, range: DeathRange): void {
+    deathEnabled.value = enabled
+    deathRange.value = { ...range }
+    write(DEATH_ENABLED_KEY, String(enabled))
+    write(DEATH_AMOUNT_KEY, String(range.amount))
+    write(DEATH_UNIT_KEY, range.unit)
+  }
+  function toggleRepo(repo: string): void {
+    const hidden = new Set(hiddenRepoNames.value)
+    if (!hidden.delete(repo)) hidden.add(repo)
+    hiddenRepoNames.value = [...hidden]
+    write(HIDDEN_REPOS_KEY, JSON.stringify(hiddenRepoNames.value))
+  }
+  function showAllRepos(): void {
+    hiddenRepoNames.value = []
+    write(HIDDEN_REPOS_KEY, '[]')
+  }
+
+  /**
+   * Names not currently configured are ignored, and with fewer than two repos the
+   * filter is moot: everything shows.
+   */
+  function shownRepos(configured: string[]): string[] {
+    if (configured.length < 2) return [...configured]
+    const hidden = new Set(hiddenRepoNames.value)
+    return configured.filter((repo) => !hidden.has(repo))
+  }
+
+  /** Epoch ms before which closed nodes are dead, or undefined when the filter is off. */
+  function activeDeathCutoff(): number | undefined {
+    return deathEnabled.value ? deathCutoff(deathRange.value, Date.now()) : undefined
+  }
+
+  return {
+    settingsOpen,
+    mode,
+    selectedMapKey,
+    completedMaps,
+    showCompletedMaps,
+    graphAnimate,
+    animateSetting,
+    nodeLabels,
+    deathEnabled,
+    deathRange,
+    hiddenRepoNames,
+    setMode,
+    toggleAnimate,
+    setSelectedMap,
+    setCompletedMaps,
+    toggleNodeLabels,
+    setDeath,
+    toggleRepo,
+    showAllRepos,
+    activeDeathCutoff,
+    shownRepos,
+  }
+})
