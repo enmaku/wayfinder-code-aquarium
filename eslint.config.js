@@ -7,8 +7,7 @@ import prettierSkipFormatting from '@vue/eslint-config-prettier/skip-formatting'
 
 export default [
   {
-    // Legacy Obsidian files are porting reference only; prototype is deleted in a later milestone.
-    ignores: ['src/legacy/**', 'prototype/**', 'dist/**', '.quasar/**'],
+    ignores: ['dist/**', '.quasar/**', 'src-pwa/**'],
   },
 
   ...pluginQuasar.configs.recommended(),
