@@ -192,7 +192,8 @@ test('a fetch error is recorded for its repo without clobbering the others', asy
 })
 
 test('no valid repo config sets configError and does not hit the network', async () => {
-  const { sync, fake } = make([])
+  const { sync, fake, storage } = make([])
+  storage.saveSettings({ ...storage.loadSettings(), repos: [{ repo: 'a/one', token: '' }] })
   await sync.init()
   await sync.sync(true)
   assert.ok(sync.configError)

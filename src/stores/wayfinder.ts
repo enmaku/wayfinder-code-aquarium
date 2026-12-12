@@ -31,6 +31,8 @@ export const useWayfinderStore = defineStore('wayfinder', () => {
   const errors = shallowRef<Record<string, string>>({})
   const configError = ref<string | null>(null)
   const syncing = ref(false)
+  /** No repo configured: the page shows bundled sample data. */
+  const demo = ref(false)
   /** Bumped on every update: snapshots mutate in place, so consumers key off this. */
   const revision = ref(0)
 
@@ -39,14 +41,18 @@ export const useWayfinderStore = defineStore('wayfinder', () => {
     errors.value = { ...service.errors }
     configError.value = service.configError
     syncing.value = service.syncing
+    demo.value = service.demo
     revision.value++
   }
   service.events.on('updated', pull)
   service.events.on('settings', () => {
     settings.value = { ...service.settings, repos: service.settings.repos.map((r) => ({ ...r })) }
+    demo.value = service.demo
   })
 
-  const configuredRepos = computed(() => settings.value.repos.map((config) => config.repo))
+  const configuredRepos = computed(() =>
+    demo.value ? service.activeRepos() : settings.value.repos.map((config) => config.repo),
+  )
 
   async function init(): Promise<void> {
     await service.init()
@@ -65,6 +71,7 @@ export const useWayfinderStore = defineStore('wayfinder', () => {
     errors,
     configError,
     syncing,
+    demo,
     revision,
     configuredRepos,
     init,

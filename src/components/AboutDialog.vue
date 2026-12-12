@@ -36,8 +36,8 @@
             </li>
             <li>
               <strong>Ticket color</strong> is its type: grilling (green), research (blue),
-              prototype (amber), task (red), spec (teal) and implementation (pink). Labels show the issue
-              number.
+              prototype (amber), task (red), spec (teal) and implementation (pink). Labels show the
+              issue number.
             </li>
             <li>
               <strong>Glowing nodes</strong> are open. A <strong>frontier</strong> node, one that is
@@ -62,7 +62,8 @@
             </li>
             <li>
               <strong>Pale silver nodes</strong> are past the time filter (the codefish "death" age
-              in the aquarium). When a map node's completed time is older than the filter, it and its tickets are hidden.
+              in the aquarium). When a map node's completed time is older than the filter, it and
+              its tickets are hidden.
             </li>
             <li>
               New tickets grow in when a sync finds them, changed ones pulse, and a map that has
@@ -91,11 +92,31 @@
             pan, scroll to zoom, and press <strong>Fit</strong> to bring everything back into view.
             Press <kbd>?</kbd> for keyboard shortcuts.
           </p>
-          <p class="text-grey-5">
-            Everything runs in your browser. Your GitHub token stays in this browser's local storage
-            and is only ever sent to api.github.com; the last sync is cached so the app opens
-            offline.
-          </p>
+          <h3>Under the hood</h3>
+          <ul>
+            <li>
+              A single-page <strong>TypeScript</strong> app (Vue 3, Quasar, d3-force). The graph is
+              hand-written SVG and DOM, with no charting library.
+            </li>
+            <li>
+              <strong>Runs entirely locally in your browser.</strong> There is no backend, no
+              account and no telemetry. The site is static files on GitHub Pages, and an installed
+              copy keeps working offline from its cached shell.
+            </li>
+            <li>
+              <strong>The only data requests go to api.github.com</strong>, made directly from your
+              browser with your token. Nothing is proxied or relayed.
+            </li>
+            <li>
+              <strong>Nothing is stored anywhere but this browser:</strong> settings and your token
+              (plain text, in localStorage), view preferences (localStorage), and the last sync of
+              your issues (IndexedDB). Clearing site data removes all of it.
+            </li>
+            <li>
+              Issue text is untrusted, so descriptions and comments are sanitized before they are
+              rendered, and a ticket whose blockers can't be verified is never treated as unblocked.
+            </li>
+          </ul>
         </q-card-section>
 
         <q-card-section class="q-pt-none">

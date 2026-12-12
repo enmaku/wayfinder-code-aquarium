@@ -1,5 +1,14 @@
 <template>
   <q-page class="wayfinder-view wf-graph-mode wf-page" :style-fn="pageStyle">
+    <div v-if="store.ready && store.demo" class="wf-demo-banner" role="status">
+      <q-icon name="mdi-flask-outline" size="sm" />
+      <span>
+        <strong>Demo mode.</strong> This is sample data, not your real maps. Add a repository to see
+        your own.
+      </span>
+      <q-btn flat dense no-caps size="sm" label="Open settings" @click="view.settingsOpen = true" />
+    </div>
+
     <div v-if="!store.ready" class="wf-empty">Loading…</div>
 
     <div v-else-if="!hasData" class="wf-empty">

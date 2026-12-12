@@ -1221,6 +1221,25 @@
 .wf-page {
   display: flex;
   flex-direction: column;
+  position: relative;
+}
+.wf-demo-banner {
+  position: absolute;
+  top: 0.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.35rem 0.5rem 0.35rem 0.8rem;
+  border: 1px solid var(--wf-spec, #39c5bb);
+  border-radius: 999px;
+  background: var(--background-secondary);
+  color: var(--text-normal);
+  font-size: 0.85rem;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 35%);
 }
 .wf-header {
   background: var(--background-secondary);

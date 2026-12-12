@@ -19,6 +19,7 @@ import {
   type IssueComment,
   type VisibleScope,
 } from '../domain/github'
+import { DEMO_REPO, buildDemoSnapshot, type DemoData } from '../domain/demo'
 import {
   buildModel,
   commandFor,
@@ -63,6 +64,8 @@ export interface WayfinderSyncDeps {
   http: Http
   storage: WayfinderStorage
   now?: () => number
+  /** Load the demo data shown when no repo is configured; defaults to the bundled JSON. */
+  loadDemoData?: () => Promise<DemoData>
   notify?: Notify
   setTimeout?: (fn: () => void, ms: number) => unknown
   clearTimeout?: (handle: unknown) => void
@@ -86,6 +89,7 @@ export class WayfinderSync {
   private readonly http: Http
   private readonly storage: WayfinderStorage
   private readonly now: () => number
+  private readonly loadDemoData: () => Promise<DemoData>
   private readonly notify: Notify
   private readonly setTimer: (fn: () => void, ms: number) => unknown
   private readonly clearTimer: (handle: unknown) => void
@@ -94,6 +98,9 @@ export class WayfinderSync {
     this.http = deps.http
     this.storage = deps.storage
     this.now = deps.now ?? Date.now
+    this.loadDemoData =
+      deps.loadDemoData ??
+      (async () => (await import('../data/demo.json')).default as unknown as DemoData)
     this.notify = deps.notify ?? (() => {})
     this.setTimer = deps.setTimeout ?? ((fn, ms) => globalThis.setTimeout(fn, ms))
     this.clearTimer =
@@ -104,9 +111,36 @@ export class WayfinderSync {
   /** Load persisted settings and snapshots. Call once before the first sync. */
   async init(): Promise<void> {
     this.settings = this.storage.loadSettings()
-    this.snapshots = await this.storage.loadSnapshots(this.settings.repos.map((c) => c.repo))
+    this.snapshots = await this.storage.loadSnapshots(this.activeRepos())
+    await this.ensureDemo()
     this.events.emit('settings')
     this.events.emit('updated')
+  }
+
+  /** Demo mode: nothing is configured (blank rows don't count), so sample data is shown. */
+  get demo(): boolean {
+    return this.settings.repos.every((c) => !c.repo.trim() && !c.token.trim())
+  }
+
+  /** The repos whose snapshots are shown: the configured ones, or the demo repo. */
+  activeRepos(): string[] {
+    return this.demo ? [DEMO_REPO] : this.settings.repos.map((c) => c.repo)
+  }
+
+  private async ensureDemo(): Promise<void> {
+    if (!this.demo) {
+      delete this.snapshots[DEMO_REPO]
+      return
+    }
+    for (const repo of Object.keys(this.snapshots)) {
+      if (repo !== DEMO_REPO) delete this.snapshots[repo]
+    }
+    if (this.snapshots[DEMO_REPO]) return
+    try {
+      this.snapshots[DEMO_REPO] = buildDemoSnapshot(await this.loadDemoData(), new Date(this.now()))
+    } catch {
+      this.configError = 'Could not load the demo data. Add a GitHub repo and token in Settings.'
+    }
   }
 
   dispose(): void {
@@ -120,6 +154,7 @@ export class WayfinderSync {
 
   // Async so a missing repo config rejects instead of throwing into the caller.
   async fetchComments(repo: string, issueNumber: number): Promise<IssueComment[]> {
+    if (repo === DEMO_REPO) return []
     return this.clientForRepo(repo).comments(issueNumber)
   }
 
@@ -129,6 +164,7 @@ export class WayfinderSync {
 
   /** Live-check an open, unclaimed ticket right before acting on it. */
   async verifyTakeable(repo: string, issueNumber: number): Promise<TakeableVerification> {
+    if (repo === DEMO_REPO) return { status: 'ok' }
     const snap = this.snapshots[repo]
     const cached = snap?.issues.find((i) => i.number === issueNumber)
     if (!snap || !cached || cached.state !== 'open' || cached.assignees.length > 0) {
@@ -176,11 +212,10 @@ export class WayfinderSync {
 
   /** The newest frontier ticket, first configured repo that has one. Does not copy. */
   pickNextTakeable(): NextTakeable {
-    if (!this.settings.repos.some((config) => this.snapshots[config.repo])) {
-      return { status: 'no-data' }
-    }
-    for (const config of this.settings.repos) {
-      const snapshot = this.snapshots[config.repo]
+    const repos = this.activeRepos()
+    if (!repos.some((repo) => this.snapshots[repo])) return { status: 'no-data' }
+    for (const repo of repos) {
+      const snapshot = this.snapshots[repo]
       if (!snapshot) continue
       const frontier = buildModel(snapshot).maps.flatMap((map) =>
         map.tickets.filter((ticket) => ticket.frontier),
@@ -189,7 +224,7 @@ export class WayfinderSync {
       const ticket = frontier.reduce((newest, t) =>
         t.issue.number > newest.issue.number ? t : newest,
       )
-      return { status: 'pick', repo: config.repo, ticket }
+      return { status: 'pick', repo, ticket }
     }
     return { status: 'none' }
   }
@@ -241,6 +276,15 @@ export class WayfinderSync {
   }
 
   private async runSync(requestedFull: boolean): Promise<void> {
+    if (this.demo) {
+      // Nothing to fetch: the sample data is local and not persisted.
+      this.configError = null
+      for (const repo of Object.keys(this.errors)) delete this.errors[repo]
+      await this.ensureDemo()
+      this.events.emit('updated')
+      return
+    }
+    delete this.snapshots[DEMO_REPO]
     const configured = new Set(this.settings.repos.map((config) => config.repo))
     for (const repo of Object.keys(this.snapshots)) {
       if (!configured.has(repo)) delete this.snapshots[repo]
@@ -314,6 +358,10 @@ export class WayfinderSync {
     this.settings = next
     this.storage.saveSettings(this.settings)
     this.events.emit('settings')
+    void this.ensureDemo().then(() => {
+      if (this.demo && this.snapshots[DEMO_REPO]) this.configError = null
+      this.events.emit('updated')
+    })
     if (this.settingsTimer !== null) this.clearTimer(this.settingsTimer)
     this.settingsTimer = this.setTimer(() => {
       this.settingsTimer = null
