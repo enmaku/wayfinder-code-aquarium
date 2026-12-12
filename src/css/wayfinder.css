@@ -470,6 +470,10 @@
     0 0 0 1px var(--tc),
     0 0 14px color-mix(in srgb, var(--tc) 40%, transparent);
 }
+/* The FRONTIER flag overhangs the card's top edge by 9px, more than the list gap: make room for it. */
+.wf-ticket-row.wf-frontier {
+  margin-top: 0.4rem;
+}
 .wf-frontier-flag {
   position: absolute;
   top: -9px;
