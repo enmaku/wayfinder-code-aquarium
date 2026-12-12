@@ -12,6 +12,7 @@
       aria-label="Filter repos"
       aria-haspopup="menu"
     >
+      <q-tooltip>Choose which repositories are shown</q-tooltip>
       <q-menu>
         <q-list dense>
           <q-item
@@ -46,7 +47,9 @@
       class="wf-map-picker"
       aria-label="Choose a Wayfinder map"
       @update:model-value="(key: string) => view.setSelectedMap(key || null)"
-    />
+    >
+      <q-tooltip>Show a single map, or all maps</q-tooltip>
+    </q-select>
 
     <div
       v-for="{ type, tally } in visibleTallies"
@@ -58,6 +61,9 @@
       <span class="wf-swatch" />
       <span class="wf-stat-num">{{ tally.open }}/{{ tally.total }}</span>
       <span class="wf-stat-lbl">{{ type === 'map' ? 'maps' : type }}</span>
+      <q-tooltip>
+        {{ type === 'map' ? 'maps' : type }} tickets: {{ tally.open }} open of {{ tally.total }}
+      </q-tooltip>
     </div>
 
     <q-space />
@@ -72,7 +78,7 @@
       aria-label="Copy command for the next takeable ticket"
       @click="claim.copyNextTakeable()"
     >
-      <q-tooltip>Copy next takeable</q-tooltip>
+      <q-tooltip>Copy the command for the next takeable ticket (N)</q-tooltip>
     </q-btn>
 
     <q-btn
@@ -89,7 +95,9 @@
       :aria-label="completedLabel"
       :aria-pressed="view.completedMaps === 'only' ? 'mixed' : String(view.showCompletedMaps)"
       @click="view.setCompletedMaps(nextCompleted)"
-    />
+    >
+      <q-tooltip>{{ completedLabel }}</q-tooltip>
+    </q-btn>
 
     <q-btn-group flat class="wf-tb-group">
       <q-btn
@@ -102,7 +110,9 @@
         :aria-label="deathLabel"
         :aria-pressed="String(view.deathEnabled)"
         @click="view.setDeath(!view.deathEnabled, view.deathRange)"
-      />
+      >
+        <q-tooltip>{{ deathLabel }}</q-tooltip>
+      </q-btn>
       <q-btn
         flat
         dense
@@ -112,7 +122,13 @@
         :aria-label="aquarium ? 'Set codefish death age' : 'Set time filter range'"
         aria-haspopup="dialog"
         @click="timeOpen = true"
-      />
+      >
+        <q-tooltip>{{
+          aquarium
+            ? 'Choose how old an issue must be before the codefish dies'
+            : 'Choose the time range for the time filter'
+        }}</q-tooltip>
+      </q-btn>
     </q-btn-group>
     <TimeFilterDialog
       v-model="timeOpen"
@@ -132,7 +148,11 @@
       :aria-label="view.nodeLabels ? 'Hide issue numbers' : 'Show issue numbers'"
       :aria-pressed="String(view.nodeLabels)"
       @click="view.toggleNodeLabels()"
-    />
+    >
+      <q-tooltip>{{
+        view.nodeLabels ? 'Hide issue numbers on fish' : 'Show issue numbers on fish'
+      }}</q-tooltip>
+    </q-btn>
     <q-btn
       v-else
       flat
@@ -144,7 +164,11 @@
       :aria-label="view.animateSetting ? 'Turn graph animation off' : 'Turn graph animation on'"
       :aria-pressed="String(view.animateSetting)"
       @click="view.toggleAnimate()"
-    />
+    >
+      <q-tooltip>{{
+        view.animateSetting ? 'Turn graph animation off' : 'Turn graph animation on'
+      }}</q-tooltip>
+    </q-btn>
 
     <q-btn
       flat
@@ -154,7 +178,9 @@
       class="wf-tb-btn"
       aria-label="Zoom out"
       @click="view.canvas?.zoomBy(1 / 1.15)"
-    />
+    >
+      <q-tooltip>Zoom out (-)</q-tooltip>
+    </q-btn>
     <q-btn
       flat
       dense
@@ -164,7 +190,9 @@
       class="wf-tb-btn"
       aria-label="Fit graph to view"
       @click="view.canvas?.fit()"
-    />
+    >
+      <q-tooltip>Fit everything into view (F)</q-tooltip>
+    </q-btn>
     <q-btn
       flat
       dense
@@ -173,7 +201,9 @@
       class="wf-tb-btn"
       aria-label="Zoom in"
       @click="view.canvas?.zoomBy(1.15)"
-    />
+    >
+      <q-tooltip>Zoom in (+)</q-tooltip>
+    </q-btn>
     <q-btn
       flat
       dense
@@ -182,7 +212,9 @@
       class="wf-tb-btn"
       aria-label="Spread maps out again (resets moved map hubs)"
       @click="view.canvas?.respread()"
-    />
+    >
+      <q-tooltip>Spread maps out again (resets moved map hubs)</q-tooltip>
+    </q-btn>
 
     <q-btn
       flat
@@ -195,6 +227,7 @@
       aria-label="Choose view mode"
       aria-haspopup="menu"
     >
+      <q-tooltip>Switch view: dependency graph, hybrid or code aquarium (M cycles)</q-tooltip>
       <q-menu>
         <q-list dense>
           <q-item
@@ -225,7 +258,9 @@
         :class="{ 'is-syncing': store.syncing }"
         aria-label="Sync on-screen maps now"
         @click="store.sync(false)"
-      />
+      >
+        <q-tooltip>Sync on-screen maps now (R)</q-tooltip>
+      </q-btn>
       <q-btn
         flat
         dense
@@ -235,6 +270,7 @@
         aria-label="More sync options"
         aria-haspopup="menu"
       >
+        <q-tooltip>More sync options, including a full sync of the whole repo (Shift+R)</q-tooltip>
         <q-menu>
           <q-list dense>
             <q-item v-close-popup clickable @click="store.sync(false)">

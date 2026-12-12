@@ -40,6 +40,9 @@
           @click.stop="claim.guardedCopy(ticket, ticket.issue)"
         >
           <q-icon name="mdi-content-copy" />
+          <q-tooltip
+            >Copy the {{ commandName(ticket.type) }} command to paste into your agent</q-tooltip
+          >
         </button>
         <a
           class="wf-iconbtn"
@@ -50,6 +53,7 @@
           @click.stop="onOpenLink"
         >
           <q-icon name="mdi-open-in-new" />
+          <q-tooltip>Open this issue on GitHub</q-tooltip>
         </a>
       </div>
     </div>
