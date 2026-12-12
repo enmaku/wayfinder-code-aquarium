@@ -689,7 +689,7 @@ export class GraphCanvas {
         return { x: (hub.x ?? 0) + disc.dx, y: (hub.y ?? 0) + disc.dy, r: disc.r }
       })
     // Packed to the shape of the view, so the maps fill a widescreen rather than a circle.
-    const rect = this.svg?.getBoundingClientRect()
+    const rect = this.viewSize()
     const aspect = rect && rect.width > 0 && rect.height > 0 ? rect.width / rect.height : undefined
     const spots = packCircles(
       fixed,
@@ -762,7 +762,7 @@ export class GraphCanvas {
   }
 
   zoomBy(factor: number): void {
-    const rect = this.svg?.getBoundingClientRect()
+    const rect = this.viewSize()
     if (!rect) return
     this.zoomAround(rect.width / 2, rect.height / 2, factor)
   }
@@ -789,7 +789,7 @@ export class GraphCanvas {
   ): { view: { x: number; y: number; k: number }; overflow: boolean } | null {
     const svg = this.svg
     if (!svg || this.simNodes.size === 0) return null
-    const { width, height } = svg.getBoundingClientRect()
+    const { width, height } = this.viewSize() ?? { width: 0, height: 0 }
     if (width === 0 || height === 0) return null
     let minX = Infinity
     let minY = Infinity
@@ -857,7 +857,7 @@ export class GraphCanvas {
       this.gesture
     )
       return
-    const rect = this.svg?.getBoundingClientRect()
+    const rect = this.viewSize()
     const target = this.fitTarget(true)
     if (!rect || !target) return
     const cx = (rect.width / 2 - this.view.x) / this.view.k
@@ -890,7 +890,7 @@ export class GraphCanvas {
   private stepTween(ms: number): void {
     const tween = this.tween
     const target = this.fitTarget()?.view
-    const rect = this.svg?.getBoundingClientRect()
+    const rect = this.viewSize()
     if (!tween || !target || !rect) {
       this.tween = null
       return
@@ -911,7 +911,7 @@ export class GraphCanvas {
   private checkOffscreen(): void {
     if (!this.profile.autoCamera || this.offscreenWatch.size === 0 || this.tween || this.gesture)
       return
-    const rect = this.svg?.getBoundingClientRect()
+    const rect = this.viewSize()
     if (!rect || rect.width === 0) return
     const now = performance.now()
     const { x, y, k } = this.view
@@ -1083,9 +1083,21 @@ export class GraphCanvas {
     return [...maps.values()]
   }
 
+  /**
+   * The view's size, from the ResizeObserver rather than getBoundingClientRect: the forces
+   * and the frame loop ask many times per frame, and a rect read after the previous tick's
+   * transform writes forces a synchronous layout of the whole SVG each time.
+   */
+  private viewSize(): { width: number; height: number } | undefined {
+    if (!this.svg) return undefined
+    if (this.lastSize.width > 0 && this.lastSize.height > 0) return this.lastSize
+    const rect = this.svg.getBoundingClientRect()
+    return { width: rect.width, height: rect.height }
+  }
+
   /** The middle of the view in graph coordinates, and the view's shape (width / height). */
   private viewCentre(): { x: number; y: number; aspect: number } {
-    const rect = this.svg?.getBoundingClientRect()
+    const rect = this.viewSize()
     if (!rect || rect.width === 0 || rect.height === 0) return { x: 0, y: 0, aspect: 1 }
     return {
       x: (rect.width / 2 - this.view.x) / this.view.k,
@@ -1096,7 +1108,7 @@ export class GraphCanvas {
 
   /** The visible area in graph coordinates. */
   private edgeFrame(): { l: number; t: number; r: number; b: number; k: number } | null {
-    const rect = this.svg?.getBoundingClientRect()
+    const rect = this.viewSize()
     if (!rect || rect.width === 0 || rect.height === 0) return null
     const { x, y, k } = this.view
     return { l: -x / k, t: -y / k, r: (rect.width - x) / k, b: (rect.height - y) / k, k }
