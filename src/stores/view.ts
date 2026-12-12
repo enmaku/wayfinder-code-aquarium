@@ -68,8 +68,8 @@ export const useViewStore = defineStore('view', () => {
   const collapsed = reactive(new Set<string>())
   /** Maps whose Resolved group has had its first-seen default applied. */
   const resolvedDefaulted = new Set<string>()
-  const mode = ref<ViewMode>(parseViewMode(read(MODE_KEY)) ?? 'graph')
-  const animateSetting = ref(read(GRAPH_ANIMATE_KEY) === 'true')
+  const mode = ref<ViewMode>(parseViewMode(read(MODE_KEY)) ?? 'hybrid')
+  const animateSetting = ref(read(GRAPH_ANIMATE_KEY) !== 'false')
   const hiddenRepoNames = ref<string[]>(readHiddenRepos())
   const selectedMapKey = ref<string | null>(read(SELECTED_MAP_KEY) || null)
   const completedMaps = ref<CompletedMapsMode>(
