@@ -13,7 +13,7 @@
       <q-card-section class="row items-center no-wrap q-gutter-md">
         <img :src="fishMark" alt="" class="wf-about-mark wf-about-mark-lg" />
         <div>
-          <div class="text-h6">Wayfinder Code Aquarium</div>
+          <div class="text-h6">Wayfinder Aquarium</div>
           <div class="text-caption text-grey-5">Installable web app · no server, no backend</div>
         </div>
       </q-card-section>
@@ -55,7 +55,7 @@
               color. They stay on the graph so you can see what each map got done.
             </li>
             <li>
-              <strong>The Code Aquarium has its own glow rules when only completed maps are
+              <strong>The Aquarium has its own glow rules when only completed maps are
               shown.</strong> Set the completed-maps toggle to "Only" and completed nodes are drawn
               at full size, glowing like open ones, with no shrinking or dimming, for maximum
               visual enjoyment. The other views keep the normal rules.
@@ -79,19 +79,17 @@
 
           <h3>Views</h3>
           <ul>
-            <li><strong>Graph</strong>: the graph alone, filling the window.</li>
             <li>
               <strong>Work</strong>: the graph beside a list of each map's tickets grouped as
               Takeable, Claimed, Blocked, Specs and Resolved. Click a card for the details.
             </li>
             <li>
-              <strong>Code Aquarium</strong>: the same data as a living tank. Maps drift on a slow
+              <strong>Aquarium</strong>: the same data as a living tank. Maps drift on a slow
               current and swim now and then; click empty water to feed them.
             </li>
             <li>
-              <strong>Recommended way to watch the aquarium:</strong> show only completed maps, turn
-              on a death age filter so old completed work drops out, and zoom out a bit so the
-              codefish have room to swim. New codefish will appear as maps are completed, and they
+              <strong>Recommended way to watch the aquarium:</strong> show only completed maps and turn
+              on a death age filter so old completed work drops out. New codefish will appear as maps are completed, and they
               will swim around until they are filtered out by age. It's like printing dopamine.
             </li>
           </ul>

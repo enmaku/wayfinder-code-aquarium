@@ -2,7 +2,7 @@
   "name": "wayfinder-code-aquarium",
   "version": "0.1.0",
   "description": "Installable web app that draws Wayfinder maps from GitHub issues as a living aquarium",
-  "productName": "Wayfinder Code Aquarium",
+  "productName": "Wayfinder Aquarium",
   "type": "module",
   "private": true,
   "license": "MIT",

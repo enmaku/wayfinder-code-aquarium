@@ -55,9 +55,9 @@ const CENTRE_EASE = 300
 export function mapGravity<N extends GravityNode>(
   maps: () => GravityMap<N>[],
   centre: () => { x: number; y: number; aspect: number },
-  /** Scales the pull toward the center (1 = full). The Code Aquarium runs it at half. */
+  /** Scales the pull toward the center (1 = full). The Aquarium runs it at half. */
   scale: () => number = () => 1,
-  /** Scales the map-to-map pull (1 = full); by default the same as `scale`. The Code Aquarium runs it at 0. */
+  /** Scales the map-to-map pull (1 = full); by default the same as `scale`. The Aquarium runs it at 0. */
   pairScale: () => number = scale,
 ): (alpha: number) => void {
   return (alpha) => {

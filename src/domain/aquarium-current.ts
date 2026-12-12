@@ -1,5 +1,5 @@
 /**
- * The Code Aquarium's water: a slowly changing current that carries whole maps along, with
+ * The Aquarium's water: a slowly changing current that carries whole maps along, with
  * maps that now and then swim. A d3 force, no Obsidian imports, unit-testable in plain Node.
  *
  * What it does, per tick, to every node of every free map:

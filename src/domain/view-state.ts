@@ -1,10 +1,10 @@
 import { issueKey, type Model, type Ticket } from './model'
 
 /**
- * All modes draw the force-directed graph: hybrid adds the actionability list beside it;
+ * Both modes draw the force-directed graph: hybrid adds the actionability list beside it;
  * aquarium is the same graph with a current and swimming maps, always animated.
  */
-export type ViewMode = 'graph' | 'hybrid' | 'aquarium'
+export type ViewMode = 'hybrid' | 'aquarium'
 
 /** The completed-maps toggle: hidden, shown beside open maps, or shown alone. */
 export type CompletedMapsMode = 'hide' | 'show' | 'only'
@@ -58,7 +58,7 @@ export interface ActionabilityGroup {
 }
 
 export function parseViewMode(value: string | null): ViewMode | null {
-  return value === 'graph' || value === 'hybrid' || value === 'aquarium' ? value : null
+  return value === 'hybrid' || value === 'aquarium' ? value : null
 }
 
 /** A closed node whose closed date is before the cutoff has died; open nodes never do. */

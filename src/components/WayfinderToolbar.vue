@@ -5,12 +5,12 @@
       dense
       round
       class="wf-about-btn"
-      aria-label="About Wayfinder Code Aquarium"
+      aria-label="About Wayfinder Aquarium"
       aria-haspopup="dialog"
       @click="view.aboutOpen = true"
     >
       <img :src="fishMark" alt="" class="wf-about-mark" />
-      <q-tooltip>About Wayfinder Code Aquarium</q-tooltip>
+      <q-tooltip>About Wayfinder Aquarium</q-tooltip>
     </q-btn>
 
     <q-btn
@@ -239,7 +239,7 @@
       aria-label="Choose view mode"
       aria-haspopup="menu"
     >
-      <q-tooltip>Switch view: graph, work or code aquarium (M cycles)</q-tooltip>
+      <q-tooltip>Switch view: work or aquarium (M cycles)</q-tooltip>
       <q-menu>
         <q-list dense>
           <q-item
@@ -319,10 +319,10 @@
       round
       icon="mdi-information-outline"
       class="wf-tb-btn"
-      aria-label="About Wayfinder Code Aquarium"
+      aria-label="About Wayfinder Aquarium"
       @click="view.aboutOpen = true"
     >
-      <q-tooltip>About Wayfinder Code Aquarium</q-tooltip>
+      <q-tooltip>About Wayfinder Aquarium</q-tooltip>
     </q-btn>
   </div>
 </template>
@@ -347,9 +347,8 @@ const timeOpen = ref(false)
 const aquarium = computed(() => view.mode === 'aquarium')
 
 const modes: { mode: ViewMode; label: string; icon: string }[] = [
-  { mode: 'graph', label: 'Graph', icon: 'mdi-graph-outline' },
   { mode: 'hybrid', label: 'Work', icon: 'mdi-view-split-vertical' },
-  { mode: 'aquarium', label: 'Code Aquarium', icon: 'mdi-fish' },
+  { mode: 'aquarium', label: 'Aquarium', icon: 'mdi-fish' },
 ]
 const current = computed(() => modes.find((m) => m.mode === view.mode) ?? modes[0]!)
 

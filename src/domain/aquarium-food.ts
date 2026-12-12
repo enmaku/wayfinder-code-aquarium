@@ -1,5 +1,5 @@
 /**
- * Feeding the Code Aquarium: click empty water and a scatter of food lands; the maps hunt it.
+ * Feeding the Aquarium: click empty water and a scatter of food lands; the maps hunt it.
  * A d3 force plus the food's state, no Obsidian or DOM imports, unit-testable in plain Node.
  *
  * The food is tiny glowing graphs (dots joined by edges), the same stuff the fish are made of.

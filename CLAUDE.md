@@ -1,4 +1,4 @@
-# Wayfinder Code Aquarium — agent runbook
+# Wayfinder Aquarium — agent runbook
 
 Standalone PWA (Quasar 2 + Vue 3 + TypeScript, Vitest) that renders `wayfinder:map` GitHub issues
 as a living, force-directed graph / aquarium. Hosted on GitHub Pages at

@@ -112,7 +112,7 @@ export const useViewStore = defineStore('view', () => {
     resolvedDefaulted.add(mapKey)
     collapsed.add(`group:${mapKey}:Resolved`)
   }
-  const MODE_ORDER: ViewMode[] = ['graph', 'hybrid', 'aquarium']
+  const MODE_ORDER: ViewMode[] = ['hybrid', 'aquarium']
   function cycleMode(): void {
     setMode(MODE_ORDER[(MODE_ORDER.indexOf(mode.value) + 1) % MODE_ORDER.length]!)
   }

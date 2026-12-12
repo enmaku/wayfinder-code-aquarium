@@ -61,7 +61,7 @@ const CHARGE_REACH = 500
 /** Repulsion reach while tickets relax after their maps are packed, so maps don't shove each other. */
 const CHARGE_REACH_SETTLE = 160
 /**
- * How the canvas behaves. Graph and Hybrid use CLASSIC; the Code Aquarium uses AQUARIUM.
+ * How the canvas behaves. Hybrid uses CLASSIC; the Aquarium uses AQUARIUM.
  * Nothing in CLASSIC may change when tuning the aquarium.
  */
 interface GraphProfile {
@@ -129,7 +129,7 @@ const FIT_TWEEN = 1800
 const SIMMER = 0.02
 /** Simulation ticks per animation frame: same forces and path, reached sooner. */
 const TICKS_PER_FRAME = 5
-/** The graph and hybrid modes simmer at half that pace (fractional, carried between frames). */
+/** Hybrid mode simmers at half that pace (fractional, carried between frames). */
 const CLASSIC_TICK_SCALE = 0.25
 /** ...and at a lower temperature: the simmer floor and every reheat peak are scaled by this. */
 const CLASSIC_HEAT_SCALE = 0.5
@@ -228,7 +228,7 @@ export interface GraphMountOptions {
   celebrated?(mapId: string): void
   /** Ease the view to fit a non-sync render that drops nodes, instead of jumping. */
   smoothFit?: boolean
-  /** Code Aquarium: a current and swimming maps, gentler gravity, loose tails, a camera that only the user moves, and the view as a wall. */
+  /** Aquarium: a current and swimming maps, gentler gravity, loose tails, a camera that only the user moves, and the view as a wall. */
   aquarium?: boolean
   /** Draw completed tickets at open size and vibrancy (the aquarium showing only completed maps). */
   vividCompleted?: boolean

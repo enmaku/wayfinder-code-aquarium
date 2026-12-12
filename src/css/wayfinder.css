@@ -1076,7 +1076,7 @@
   animation: none !important;
 }
 
-/* Code Aquarium food: tiny glowing graphs that float on the water (see aquarium-food.ts). */
+/* Aquarium food: tiny glowing graphs that float on the water (see aquarium-food.ts). */
 .wf-graph-food {
   pointer-events: none;
 }

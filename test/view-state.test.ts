@@ -98,7 +98,7 @@ const defaults: ViewFilters = {
 }
 
 test('parseViewMode accepts every view mode and rejects malformed values', () => {
-  assert.equal(parseViewMode('graph'), 'graph')
+  assert.equal(parseViewMode('graph'), null)
   assert.equal(parseViewMode('hybrid'), 'hybrid')
   assert.equal(parseViewMode('aquarium'), 'aquarium')
   assert.equal(parseViewMode('tree'), null)
