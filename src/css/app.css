@@ -9,6 +9,8 @@
   --text-on-accent: #ffffff;
   --text-error: #fb464c;
   --interactive-accent: #7f6df2;
+  /* Quasar brand colour = the accent used by the toolbar toggles. */
+  --q-primary: #7f6df2;
   --background-primary: #1e1e1e;
   --background-primary-alt: #262626;
   --background-secondary: #262626;
