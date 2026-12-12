@@ -7,7 +7,7 @@ export interface WayfinderSettings {
   repos: RepoConfig[]
   /** How often the maps and tickets on screen re-sync (the "visible" sync). */
   pollIntervalMinutes: number
-  /** How often the whole repo is re-read, including everything off screen. */
+  /** How often all repos are re-read, including everything off screen. */
   fullSyncIntervalMinutes: number
   copyTemplate: string
 }

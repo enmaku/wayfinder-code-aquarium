@@ -83,7 +83,7 @@
           label="Full sync interval (minutes)"
           :min="FULL_SYNC_INTERVAL_RANGE.min"
           :max="FULL_SYNC_INTERVAL_RANGE.max"
-          hint="How often the whole repo is re-read, including hidden maps and repos. The refresh button syncs the on-screen maps; use its menu for a full sync."
+          hint="How often all repos are re-read, including hidden maps and repos. The refresh button syncs the on-screen maps; use its menu for a full sync."
           @update:model-value="changed"
           @blur="normalizeIntervals"
         />

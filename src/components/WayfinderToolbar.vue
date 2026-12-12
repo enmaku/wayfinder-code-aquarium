@@ -248,7 +248,7 @@
         aria-label="More sync options"
         aria-haspopup="menu"
       >
-        <q-tooltip>More sync options, including a full sync of the whole repo (Shift+R)</q-tooltip>
+        <q-tooltip>More sync options, including a full sync of all repos (Shift+R)</q-tooltip>
         <q-menu>
           <q-list dense>
             <q-item v-close-popup clickable @click="store.sync(false)">
@@ -257,7 +257,7 @@
             </q-item>
             <q-item v-close-popup clickable @click="store.sync(true)">
               <q-item-section avatar><q-icon name="mdi-sync" size="xs" /></q-item-section>
-              <q-item-section>Full sync (whole repo)</q-item-section>
+              <q-item-section>Full sync (all repos)</q-item-section>
             </q-item>
           </q-list>
         </q-menu>
