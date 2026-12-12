@@ -115,7 +115,7 @@
         flat
         dense
         icon="mdi-chevron-down"
-        class="wf-tb-btn"
+        class="wf-tb-btn wf-tb-chevron"
         :aria-label="aquarium ? 'Set codefish death age' : 'Set time filter range'"
         aria-haspopup="dialog"
         @click="timeOpen = true"
@@ -256,7 +256,7 @@
         flat
         dense
         icon="mdi-chevron-down"
-        class="wf-tb-btn"
+        class="wf-tb-btn wf-tb-chevron"
         aria-label="More sync options"
         aria-haspopup="menu"
       >

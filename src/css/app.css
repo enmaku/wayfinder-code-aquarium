@@ -67,6 +67,13 @@ body {
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }
+.wf-tb-btn.wf-tb-chevron {
+  padding: 0 0.15rem;
+  min-width: 0;
+}
+.wf-tb-btn.wf-tb-chevron .q-icon {
+  font-size: 1rem;
+}
 .wf-tb-btn.is-active {
   color: var(--text-on-accent);
   background: var(--interactive-accent);
