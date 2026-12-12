@@ -83,7 +83,18 @@
       :aria-pressed="view.completedMaps === 'only' ? 'mixed' : String(view.showCompletedMaps)"
       @click="view.setCompletedMaps(nextCompleted)"
     >
-      <q-tooltip>{{ completedLabel }}</q-tooltip>
+      <q-tooltip>
+        <div class="wf-tip-title">Completed maps (click to cycle)</div>
+        <ul class="wf-tip-states">
+          <li
+            v-for="state in completedStates"
+            :key="state.mode"
+            :class="{ 'is-current': view.completedMaps === state.mode }"
+          >
+            <strong>{{ state.name }}</strong> — {{ state.text }}
+          </li>
+        </ul>
+      </q-tooltip>
     </q-btn>
 
     <q-btn-group flat class="wf-tb-group">
@@ -359,6 +370,11 @@ const mapOptions = computed(() => [{ value: '', label: 'All maps' }, ...mapChoic
 const nextCompleted = computed<CompletedMapsMode>(() =>
   view.completedMaps === 'hide' ? 'show' : view.completedMaps === 'show' ? 'only' : 'hide',
 )
+const completedStates: { mode: CompletedMapsMode; name: string; text: string }[] = [
+  { mode: 'hide', name: 'Hidden', text: 'only open maps are shown' },
+  { mode: 'show', name: 'Shown', text: 'completed maps appear alongside open ones' },
+  { mode: 'only', name: 'Only', text: 'only completed maps are shown' },
+]
 const completedLabel = computed(() =>
   nextCompleted.value === 'show'
     ? 'Show completed maps'

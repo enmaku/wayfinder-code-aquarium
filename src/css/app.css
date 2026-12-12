@@ -271,3 +271,24 @@ body {
   color: var(--text-muted);
   font-size: 0.85em;
 }
+
+/* Completed-maps tooltip: the current state is highlighted. */
+.wf-tip-title {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+.wf-tip-states {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.wf-tip-states li {
+  padding: 0.15rem 0.4rem;
+  border-left: 3px solid transparent;
+  opacity: 0.65;
+}
+.wf-tip-states li.is-current {
+  opacity: 1;
+  border-left-color: var(--interactive-accent);
+  background: rgba(255, 255, 255, 0.12);
+}
