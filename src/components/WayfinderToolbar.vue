@@ -1,6 +1,20 @@
 <template>
   <div class="wf-toolbar">
     <q-btn
+      flat
+      dense
+      round
+      icon="mdi-compass-outline"
+      class="wf-tb-btn wf-about-btn"
+      aria-label="About Wayfinder Code Aquarium"
+      aria-haspopup="dialog"
+      @click="aboutOpen = true"
+    >
+      <q-tooltip>About Wayfinder Code Aquarium</q-tooltip>
+    </q-btn>
+    <AboutDialog v-model="aboutOpen" />
+
+    <q-btn
       v-if="repos.length >= 2"
       flat
       dense
@@ -308,6 +322,7 @@ import { buildModel, issueKey, mergeModels } from '../domain/model'
 import type { CompletedMapsMode, ViewMode } from '../domain/view-state'
 import { useViewStore } from '../stores/view'
 import { useWayfinderStore } from '../stores/wayfinder'
+import AboutDialog from './AboutDialog.vue'
 import TimeFilterDialog from './TimeFilterDialog.vue'
 
 defineOptions({ name: 'WayfinderToolbar' })
@@ -317,6 +332,7 @@ const view = useViewStore()
 const { text: syncText, stale: syncStale } = useSyncSummary()
 
 const timeOpen = ref(false)
+const aboutOpen = ref(false)
 const aquarium = computed(() => view.mode === 'aquarium')
 
 const modes: { mode: ViewMode; label: string; icon: string }[] = [

@@ -309,3 +309,22 @@ body {
 .wf-dialog-card > .text-h6 {
   padding-right: 3rem;
 }
+
+.wf-about-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.wf-about-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 0.25rem 1rem 0.25rem 0;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.wf-about-table td {
+  padding: 0.25rem 0;
+}
+.wf-about-table a {
+  color: var(--text-accent);
+}
