@@ -19,7 +19,7 @@ import {
   type IssueComment,
   type VisibleScope,
 } from '../domain/github'
-import { DEMO_REPO, buildDemoSnapshot, type DemoData } from '../domain/demo'
+import { DEMO_REPOS, buildDemoSnapshots, isDemoRepo, type DemoData } from '../domain/demo'
 import {
   buildModel,
   commandFor,
@@ -125,23 +125,30 @@ export class WayfinderSync {
 
   /** The repos whose snapshots are shown: the configured ones, or the demo repo. */
   activeRepos(): string[] {
-    return this.demo ? [DEMO_REPO] : this.settings.repos.map((c) => c.repo)
+    return this.demo ? [...DEMO_REPOS] : this.settings.repos.map((c) => c.repo)
   }
 
   private async ensureDemo(): Promise<void> {
     if (!this.demo) {
-      delete this.snapshots[DEMO_REPO]
+      this.dropDemo()
       return
     }
     for (const repo of Object.keys(this.snapshots)) {
-      if (repo !== DEMO_REPO) delete this.snapshots[repo]
+      if (!isDemoRepo(repo)) delete this.snapshots[repo]
     }
-    if (this.snapshots[DEMO_REPO]) return
+    if (DEMO_REPOS.every((repo) => this.snapshots[repo])) return
     try {
-      this.snapshots[DEMO_REPO] = buildDemoSnapshot(await this.loadDemoData(), new Date(this.now()))
+      Object.assign(
+        this.snapshots,
+        buildDemoSnapshots(await this.loadDemoData(), new Date(this.now())),
+      )
     } catch {
       this.configError = 'Could not load the demo data. Add a GitHub repo and token in Settings.'
     }
+  }
+
+  private dropDemo(): void {
+    for (const repo of DEMO_REPOS) delete this.snapshots[repo]
   }
 
   dispose(): void {
@@ -155,7 +162,7 @@ export class WayfinderSync {
 
   // Async so a missing repo config rejects instead of throwing into the caller.
   async fetchComments(repo: string, issueNumber: number): Promise<IssueComment[]> {
-    if (repo === DEMO_REPO) return []
+    if (isDemoRepo(repo)) return []
     return this.clientForRepo(repo).comments(issueNumber)
   }
 
@@ -165,7 +172,7 @@ export class WayfinderSync {
 
   /** Live-check an open, unclaimed ticket right before acting on it. */
   async verifyTakeable(repo: string, issueNumber: number): Promise<TakeableVerification> {
-    if (repo === DEMO_REPO) return { status: 'ok' }
+    if (isDemoRepo(repo)) return { status: 'ok' }
     const snap = this.snapshots[repo]
     const cached = snap?.issues.find((i) => i.number === issueNumber)
     if (!snap || !cached || cached.state !== 'open' || cached.assignees.length > 0) {
@@ -285,7 +292,7 @@ export class WayfinderSync {
       this.events.emit('updated')
       return
     }
-    delete this.snapshots[DEMO_REPO]
+    this.dropDemo()
     const configured = new Set(this.settings.repos.map((config) => config.repo))
     for (const repo of Object.keys(this.snapshots)) {
       if (!configured.has(repo)) delete this.snapshots[repo]
@@ -360,7 +367,7 @@ export class WayfinderSync {
     this.storage.saveSettings(this.settings)
     this.events.emit('settings')
     void this.ensureDemo().then(() => {
-      if (this.demo && this.snapshots[DEMO_REPO]) this.configError = null
+      if (this.demo && DEMO_REPOS.every((repo) => this.snapshots[repo])) this.configError = null
       this.events.emit('updated')
     })
     if (this.settingsTimer !== null) this.clearTimer(this.settingsTimer)
@@ -384,7 +391,9 @@ export class WayfinderSync {
 
   private async persistSnapshots(): Promise<void> {
     try {
-      const { [DEMO_REPO]: _demo, ...real } = this.snapshots
+      const real = Object.fromEntries(
+        Object.entries(this.snapshots).filter(([repo]) => !isDemoRepo(repo)),
+      )
       await this.storage.saveSnapshots(real)
     } catch {
       // Persistence is best effort (private mode, quota); the in-memory data is still good.

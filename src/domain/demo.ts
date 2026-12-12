@@ -5,8 +5,12 @@
  */
 import type { LabelType, RawIssue, Snapshot, TicketType } from './model'
 
-/** The repo name demo data is filed under. Never a real, configured repo. */
-export const DEMO_REPO = 'demo/aquarium'
+/** The repos demo data is filed under, in order. Made-up names, never real configured repos. */
+export const DEMO_REPOS = ['bubbleworks/gill-tracker', 'finnegan-labs/reef-ops'] as const
+
+export function isDemoRepo(repo: string): boolean {
+  return (DEMO_REPOS as readonly string[]).includes(repo)
+}
 
 const DAY_MS = 86_400_000
 
@@ -26,22 +30,38 @@ export interface DemoTicket {
   ready?: 'agent' | 'human'
   /** An open ticket that someone is working on. */
   claimed?: boolean
+  /** One line on how a closed ticket was settled; listed under the map's "Decisions so far". */
+  outcome?: string
 }
 
 export interface DemoMap {
   /** Which month the map belongs to: 0 is the current month, 23 is 23 months back. */
   monthsAgo: number
   title: string
+  /** Destination and Notes sections; Decisions and Not yet specified are added from the tickets. */
   body: string
+  /** Text under "Not yet specified". */
+  unspecified: string
   state: 'open' | 'closed'
   /** Days after the start of the month: when the map closed (closed) or last changed (open). */
   day: number
   tickets: DemoTicket[]
 }
 
-export interface DemoData {
+export interface DemoRepo {
   repo: string
   maps: DemoMap[]
+}
+
+export interface DemoData {
+  repos: DemoRepo[]
+}
+
+/** What opens a ticket body: how /wayfinder links each kind of ticket back to its parent. */
+function bodyHeader(type: TicketType, parent: number, mapNumber: number): string {
+  if (type === 'spec') return `Source map: #${mapNumber}\n\n`
+  if (type === 'impl') return `## Parent\n\n#${parent}\n\n`
+  return `Part of #${parent}\n\n`
 }
 
 const ASSIGNEE = 'demo-user'
@@ -51,14 +71,22 @@ export function monthStart(now: Date, monthsAgo: number): number {
   return new Date(now.getFullYear(), now.getMonth() - monthsAgo, 1).getTime()
 }
 
+/** One snapshot per demo repo, keyed by repo name, as of `now`. */
+export function buildDemoSnapshots(
+  data: DemoData,
+  now: Date = new Date(),
+): Record<string, Snapshot> {
+  return Object.fromEntries(data.repos.map((r) => [r.repo, buildRepoSnapshot(r, now)]))
+}
+
 /**
- * Turn the offset data into a snapshot as of `now`. Issue numbers run oldest map first, a
- * map before its tickets. Timestamps are clamped to `now` so the current month has no future.
+ * Turn one repo's offset data into a snapshot as of `now`. Issue numbers run oldest map first,
+ * a map before its tickets. Timestamps are clamped to `now` so the current month has no future.
  */
-export function buildDemoSnapshot(data: DemoData, now: Date = new Date()): Snapshot {
+function buildRepoSnapshot(data: DemoRepo, now: Date): Snapshot {
   const at = (start: number, day: number): string =>
     new Date(Math.min(now.getTime(), start + day * DAY_MS)).toISOString()
-  const repo = DEMO_REPO
+  const repo = data.repo
   const issues: RawIssue[] = []
   const deps: Snapshot['deps'] = {}
   const parents: Snapshot['parents'] = {}
@@ -77,10 +105,17 @@ export function buildDemoSnapshot(data: DemoData, now: Date = new Date()): Snaps
       closed_at: s === 'closed' ? when(day) : null,
     })
 
+    const decisions = map.tickets
+      .filter((t) => t.outcome && t.state === 'closed')
+      .map((t) => `- ${t.title} (#${numbers.get(t.key)}, closed): ${t.outcome}`)
     issues.push({
       number: mapNumber,
       title: map.title,
-      body: map.body,
+      body: [
+        map.body,
+        `## Decisions so far\n\n${decisions.join('\n') || 'None yet. The water is still cloudy.'}`,
+        `## Not yet specified\n\n${map.unspecified}`,
+      ].join('\n\n'),
       labels: ['wayfinder:map'],
       assignees: [],
       html_url: url(mapNumber),
@@ -98,7 +133,7 @@ export function buildDemoSnapshot(data: DemoData, now: Date = new Date()): Snaps
       issues.push({
         number,
         title: t.title,
-        body: `Part of #${parent}\n\n${t.body}`,
+        body: `${bodyHeader(t.type, parent, mapNumber)}${t.body}`,
         labels,
         assignees: t.claimed && t.state === 'open' ? [ASSIGNEE] : [],
         html_url: url(number),

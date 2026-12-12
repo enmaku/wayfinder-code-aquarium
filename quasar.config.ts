@@ -46,17 +46,14 @@ export default defineConfig(() => {
 
     pwa: {
       workboxMode: 'InjectManifest',
-      // Only tags for icons that actually exist (the default set references a larger icon family).
-      injectPwaMetaTags: ({ publicPath }) =>
+      // Icon <link>s live in index.html so they also apply in `quasar dev` (SPA mode);
+      // this hook only runs for PWA builds.
+      injectPwaMetaTags: () =>
         [
           '<meta name="theme-color" content="#1e1e1e">',
           '<meta name="mobile-web-app-capable" content="yes">',
           '<meta name="apple-mobile-web-app-title" content="Aquarium">',
           '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
-          `<link rel="icon" type="image/svg+xml" href="${publicPath}favicon.svg">`,
-          `<link rel="icon" type="image/png" sizes="32x32" href="${publicPath}favicon-32x32.png">`,
-          `<link rel="icon" type="image/png" sizes="16x16" href="${publicPath}favicon-16x16.png">`,
-          `<link rel="apple-touch-icon" href="${publicPath}icons/apple-touch-icon.png">`,
         ].join('\n'),
       swFilename: 'sw.js',
       manifestFilename: 'manifest.json',
