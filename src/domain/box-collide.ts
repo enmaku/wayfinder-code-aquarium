@@ -22,7 +22,7 @@ export interface Box {
   b: number
 }
 
-/** Bounding box (relative to the node centre) covering the dot AND its label. */
+/** Bounding box (relative to the node center) covering the dot AND its label. */
 export function nodeBox(node: BoxNode): Box {
   const pad = 4
   if (node.data.kind === 'map') {
@@ -40,8 +40,8 @@ const cellKey = (cx: number, cy: number): number => cx * 100003 + cy
 /**
  * Rectangular collision force so labels repel each other and other nodes.
  *
- * Only nodes whose centres sit in neighbouring grid cells are tested: the cell is twice the
- * largest box extent, and two boxes can only overlap if their centres are closer than that
+ * Only nodes whose centers sit in neighboring grid cells are tested: the cell is twice the
+ * largest box extent, and two boxes can only overlap if their centers are closer than that
  * on both axes. Pushes are added to velocities, so the order pairs are visited in doesn't
  * change the result.
  */

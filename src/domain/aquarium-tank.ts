@@ -38,7 +38,7 @@ export interface TankBox {
 /** Screen px kept clear between a node's extent and the view's edge, so its glow isn't cut off. */
 export const TANK_PAD = 6
 
-/** Clamp `v` into [lo, hi]; if the room is smaller than the node, centre it. */
+/** Clamp `v` into [lo, hi]; if the room is smaller than the node, center it. */
 const clamp = (v: number, lo: number, hi: number): number =>
   hi < lo ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v))
 

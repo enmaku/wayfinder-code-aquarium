@@ -4,7 +4,7 @@ Live app: **https://enmaku.github.io/wayfinder-code-aquarium/**
 
 An art-project take on [Wayfinder Maps](https://github.com/ocuclaw/obsidian-wayfinder): it reads the
 `wayfinder:map` issues in a GitHub repo and draws them as a living aquarium. Each map is a hub, its
-tickets are colour-coded circles, and dashed links mean a blocker is still open. Edges come from
+tickets are color-coded circles, and dashed links mean a blocker is still open. Edges come from
 GitHub's native issue-dependency (blocked-by) relationships. The workflow it visualizes (maps,
 tickets, frontier, AFK/HITL) comes from [Matt Pocock's skills repo](https://github.com/mattpocock/skills).
 

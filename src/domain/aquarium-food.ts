@@ -70,7 +70,7 @@ export interface FoodCrumb {
   color: number
 }
 
-/** Number of food colours (see .wf-food-c0..3 in styles.css). */
+/** Number of food colors (see .wf-food-c0..3 in styles.css). */
 export const FOOD_COLORS = 4
 
 /** The values settled on while prototyping. */
@@ -152,7 +152,7 @@ export function makeShape(seed: number): FoodShape {
   } else if (kind === 'star') {
     const spokes = 3 + Math.floor(rnd() * 3)
     const a0 = rnd() * 6.283
-    pts.push([0, 0]) // the centre is eaten last
+    pts.push([0, 0]) // the center is eaten last
     for (let i = 1; i <= spokes; i++) {
       const a = a0 + (i / spokes) * 6.283
       pts.push([Math.cos(a) * R, Math.sin(a) * R])

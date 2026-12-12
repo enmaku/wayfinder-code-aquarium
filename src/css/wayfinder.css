@@ -732,7 +732,7 @@
   stroke-dasharray: 4 3;
 }
 
-/* nodes: fill = type colour (--tc from .wf-t-*) */
+/* nodes: fill = type color (--tc from .wf-t-*) */
 .wf-gnode {
   cursor: pointer;
   outline: none;
@@ -766,7 +766,7 @@
   font-weight: 600;
   fill: var(--text-normal);
 }
-/* Completed nodes are smaller (R_CLOSED) but keep their colour and a glow. The glow is a
+/* Completed nodes are smaller (R_CLOSED) but keep their color and a glow. The glow is a
    translucent ring painted behind the dot, not a CSS filter: filters on hundreds of moving
    SVG nodes made Obsidian crawl. */
 .wf-gnode-closed .wf-gnode-dot {
@@ -886,7 +886,7 @@
   stroke: var(--tc);
   stroke-width: 2;
 }
-/* Gradient stop colours come from the theme: stops can't read a node's --tc. */
+/* Gradient stop colors come from the theme: stops can't read a node's --tc. */
 .wf-bloom-grilling stop {
   stop-color: var(--wf-grilling);
 }

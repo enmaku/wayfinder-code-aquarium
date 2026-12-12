@@ -3,7 +3,7 @@
  * they are unit-testable in plain Node.
  *
  * Hubs are free (nothing anchors them). Three forces act on them:
- *  - mapGravity: every hub pulls on every other, and on the centre of the view;
+ *  - mapGravity: every hub pulls on every other, and on the center of the view;
  *  - edgeRepulsion: the view's edges push hubs inward;
  *  - a ticket-to-hub tether (in graph.ts) so a hub tows its whole map.
  *
@@ -31,20 +31,20 @@ export interface GravityMap<N extends GravityNode> {
 
 /** Map-to-map pull at REF distance, for two equal maps. */
 export const MAP_GRAVITY = 0.1
-/** Pull toward the centre of the view, per unit of a map's mass, once CENTRE_EASE or more away. */
+/** Pull toward the center of the view, per unit of a map's mass, once CENTRE_EASE or more away. */
 export const CENTRE_GRAVITY = 2.75
 /** Distance at which the map-to-map pull is MAP_GRAVITY. */
 const REF = 400
 /** The pull grows with distance (a spring), up to this many times its strength at REF. */
 const GROW_CAP = 5
-/** Within this distance of the centre the pull eases off linearly (no overshoot in the middle). */
+/** Within this distance of the center the pull eases off linearly (no overshoot in the middle). */
 const CENTRE_EASE = 300
 
 /**
  * Map gravity, on hubs only. Every pair of maps pulls on each other's hubs with the
  * same force (Newton's third law): 2·ma·mb/(ma+mb) × MAP_GRAVITY, growing with
  * distance like a spring so far-off maps are pulled harder than near ones. The
- * centre pulls each hub with CENTRE_GRAVITY × its mass, along the gradient of a
+ * center pulls each hub with CENTRE_GRAVITY × its mass, along the gradient of a
  * superellipse whose level sets are rounded rectangles of the view's `aspect`
  * (width / height), so maps fill the view like a gas in a container.
  *
@@ -55,7 +55,7 @@ const CENTRE_EASE = 300
 export function mapGravity<N extends GravityNode>(
   maps: () => GravityMap<N>[],
   centre: () => { x: number; y: number; aspect: number },
-  /** Scales the pull toward the centre (1 = full). The Code Aquarium runs it at half. */
+  /** Scales the pull toward the center (1 = full). The Code Aquarium runs it at half. */
   scale: () => number = () => 1,
   /** Scales the map-to-map pull (1 = full); by default the same as `scale`. The Code Aquarium runs it at 0. */
   pairScale: () => number = scale,

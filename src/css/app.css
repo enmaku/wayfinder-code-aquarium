@@ -9,7 +9,7 @@
   --text-on-accent: #ffffff;
   --text-error: #fb464c;
   --interactive-accent: #7f6df2;
-  /* Quasar brand colour = the accent used by the toolbar toggles. */
+  /* Quasar brand color = the accent used by the toolbar toggles. */
   --q-primary: #7f6df2;
   --background-primary: #1e1e1e;
   --background-primary-alt: #262626;
@@ -126,7 +126,7 @@ body {
   }
 }
 .wf-dialog-card {
-  /* Dialogs are portaled outside .wayfinder-view, so the HITL/AFK colours need defining here. */
+  /* Dialogs are portaled outside .wayfinder-view, so the HITL/AFK colors need defining here. */
   --wf-afk: #7ec8ff;
   --wf-hitl: #ffb680;
   width: 44rem;
@@ -135,7 +135,7 @@ body {
   background: var(--background-primary);
   color: var(--text-normal);
 }
-/* Same outline button as "Open on GitHub", with the ticket type colour as its stroke. */
+/* Same outline button as "Open on GitHub", with the ticket type color as its stroke. */
 .wf-dialog-card .wf-copy-btn.q-btn--outline:before {
   border-color: var(--tc, currentColor);
 }

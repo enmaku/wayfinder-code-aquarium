@@ -26,7 +26,7 @@ export interface PackItem {
 }
 
 /**
- * Centres for `items`, packed around `fixed` circles (which do not move) with
+ * Centers for `items`, packed around `fixed` circles (which do not move) with
  * at least `gap` between any two circles. With nothing fixed, the first (largest)
  * circle goes at the origin. `aspect` is the view's width / height (see above).
  */
@@ -48,7 +48,7 @@ export function packCircles(
 }
 
 /**
- * The free spot for a circle of radius `r` closest to the area-weighted centre of
+ * The free spot for a circle of radius `r` closest to the area-weighted center of
  * `placed` or, given a view `aspect`, the one that leaves everything easiest to fit
  * in that view (ties going to the nearer spot).
  */
@@ -74,7 +74,7 @@ function bestSpot(
   for (let i = 0; i < placed.length; i++) {
     const a = placed[i]
     const da = a.r + r + gap
-    // Touching `a` alone, on the side facing the centre and at a spread of angles.
+    // Touching `a` alone, on the side facing the center and at a spread of angles.
     const toward = Math.atan2(cy - a.y, cx - a.x)
     for (let k = 0; k < 12; k++) {
       const angle = toward + (k * Math.PI) / 6

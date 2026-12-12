@@ -13,7 +13,7 @@ const middle =
   (aspect = 1) =>
   () => ({ x: 0, y: 0, aspect })
 
-test('two equal maps are pulled toward each other and toward the centre', () => {
+test('two equal maps are pulled toward each other and toward the center', () => {
   const a = hub(-500, 0)
   const b = hub(500, 0)
   mapGravity(
@@ -31,7 +31,7 @@ test('two equal maps are pulled toward each other and toward the centre', () => 
 test('a map is pulled in proportion to its size, so big maps are not left behind', () => {
   const big = hub(-600, 0)
   const small = hub(600, 0)
-  // Only the centre acts on a lone map each: compare each against the same pull.
+  // Only the center acts on a lone map each: compare each against the same pull.
   mapGravity(() => [{ hub: big, mass: 20 }], middle())(1)
   mapGravity(() => [{ hub: small, mass: 2 }], middle())(1)
   assert.ok(Math.abs(big.vx! / -small.vx! - 10) < 1e-9)
@@ -40,7 +40,7 @@ test('a map is pulled in proportion to its size, so big maps are not left behind
 test('the pull between maps grows with distance', () => {
   const near = hub(400, 0)
   const far = hub(800, 0)
-  const anchor = (): GravityNode => hub(0, 0) // at the centre, so the centre adds nothing
+  const anchor = (): GravityNode => hub(0, 0) // at the center, so the center adds nothing
   const a1 = anchor()
   const a2 = anchor()
   mapGravity(
@@ -60,7 +60,7 @@ test('the pull between maps grows with distance', () => {
   assert.ok(Math.abs(a2.vx! / a1.vx! - 2) < 1e-9, 'twice as far, twice the pull')
 })
 
-test('the centre pull is shaped like the view: weaker sideways in a wide view', () => {
+test('the center pull is shaped like the view: weaker sideways in a wide view', () => {
   const aspect = 2
   const side = hub(aspect * 600, 0)
   const above = hub(0, 600)
@@ -70,7 +70,7 @@ test('the centre pull is shaped like the view: weaker sideways in a wide view', 
   assert.ok(Math.abs(side.vy!) < 1e-9 && Math.abs(above.vx!) < 1e-9)
 })
 
-test('the centre pull eases off near the middle and is capped by mass far away', () => {
+test('the center pull eases off near the middle and is capped by mass far away', () => {
   const near = hub(30, 0)
   const far = hub(5000, 0)
   mapGravity(() => [{ hub: near, mass: 1 }], middle())(1)
@@ -112,7 +112,7 @@ test('a map that has faded to nothing neither pulls nor is pulled', () => {
     middle(),
   )(1)
   assert.equal(ghost.vx, 0)
-  // Only the centre acts on the one that stays: nothing from the ghost.
+  // Only the center acts on the one that stays: nothing from the ghost.
   const alone = hub(500, 0)
   mapGravity(() => [{ hub: alone, mass: 10 }], middle())(1)
   assert.ok(Math.abs(stay.vx! - alone.vx!) < 1e-9)
@@ -208,7 +208,7 @@ test('the map-to-map pull has its own scale: at 0 a hub moves as if it were alon
   )(1)
   assert.equal(together.vx, alone.vx)
   assert.equal(together.vy, alone.vy)
-  assert.ok(alone.vx! > 0, 'and the centre still pulls it')
+  assert.ok(alone.vx! > 0, 'and the center still pulls it')
   const paired: GravityNode = hub(-300, 80)
   mapGravity(
     () => [

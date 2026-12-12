@@ -134,7 +134,7 @@ const progress = computed(() =>
   props.map && props.map.total ? props.map.resolved / props.map.total : 0,
 )
 
-/** Sets --tc (the type colour) for the card's border and the type tag's tint; maps are purple. */
+/** Sets --tc (the type color) for the card's border and the type tag's tint; maps are purple. */
 const typeClass = computed(() => (props.ticket ? `wf-t-${props.ticket.type}` : 'wf-t-map'))
 
 const stateText = computed(() => {

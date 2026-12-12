@@ -35,14 +35,14 @@
               its tickets are resolved. A completed map is dimmed.
             </li>
             <li>
-              <strong>Ticket colour</strong> is its type: grilling (green), research (blue),
+              <strong>Ticket color</strong> is its type: grilling (green), research (blue),
               prototype (amber), task (red), spec (teal) and impl (pink). Labels show the issue
               number.
             </li>
             <li>
               <strong>Glowing nodes</strong> are open. A <strong>frontier</strong> node, one that is
               open with every blocker resolved so it can be taken right now, glows the brightest,
-              with a bold label and a coloured outline. An open node that is not frontier glows more
+              with a bold label and a colored outline. An open node that is not frontier glows more
               softly.
             </li>
             <li>
@@ -52,17 +52,17 @@
             </li>
             <li>
               <strong>Completed nodes shrink</strong> and dim, keeping only a faint halo in their
-              colour. They stay on the graph so you can see what each map got done.
+              color. They stay on the graph so you can see what each map got done.
             </li>
             <li>
               <strong>Dashed lines</strong> mean the blocker at that end is still open.
               <strong>Solid lines</strong> mean it is satisfied. <strong>Green lines</strong> lead
-              to a frontier ticket: the dependency just cleared. Thin grey lines tie root tickets to
+              to a frontier ticket: the dependency just cleared. Thin gray lines tie root tickets to
               their map hub.
             </li>
             <li>
               <strong>Pale silver nodes</strong> are past the time filter (the codefish "death" age
-              in the aquarium), and a grey outline marks a ticket you have pinned by dragging it.
+              in the aquarium), and a gray outline marks a ticket you have pinned by dragging it.
             </li>
             <li>
               New tickets grow in when a sync finds them, changed ones pulse, and a map that has

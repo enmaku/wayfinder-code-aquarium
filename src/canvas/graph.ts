@@ -1,6 +1,6 @@
 /**
  * Force-directed dependency graph (Gource-style): every map and ticket is a
- * colour-coded circle; map hubs anchor their tickets, blockers link outward to
+ * color-coded circle; map hubs anchor their tickets, blockers link outward to
  * what they block. The canvas outlives individual renders — the view rebuilds
  * its DOM on every data change, so node positions, pins and the viewport are
  * kept here and re-applied on each mount.
@@ -354,7 +354,7 @@ export class GraphCanvas {
   /** An eased re-fit in progress; its target is recomputed each frame as nodes settle. */
   private tween: { from: { x: number; y: number; k: number }; start: number } | null = null
 
-  /** Switch between the classic and aquarium behaviours; the aquarium's current force exists only while it is on. */
+  /** Switch between the classic and aquarium behaviors; the aquarium's current force exists only while it is on. */
   private setProfile(profile: GraphProfile): void {
     if (profile === this.profile) return
     this.profile = profile
@@ -635,7 +635,7 @@ export class GraphCanvas {
       const tickets = members.get(hub.id) ?? []
       const expected = (this.targetMaps.get(hub.id) ?? hub.data.map)?.tickets.length ?? 0
       if (tickets.length === 0 || tickets.length < expected) continue
-      // Centre the disc on the map's bounding box, not its hub: tickets often fan out to one side.
+      // Center the disc on the map's bounding box, not its hub: tickets often fan out to one side.
       // Its radius reaches most of the map's dot and label corners (see DISC_COVER).
       const hx = hub.x ?? 0
       const hy = hub.y ?? 0
@@ -767,7 +767,7 @@ export class GraphCanvas {
     this.zoomAround(rect.width / 2, rect.height / 2, factor)
   }
 
-  /** Scale and centre so every node is visible. */
+  /** Scale and center so every node is visible. */
   fit(): void {
     const target = this.fitTarget()
     if (!target) return
@@ -843,7 +843,7 @@ export class GraphCanvas {
 
   /**
    * Keep the view fitted to the graph as it moves, until the user pans or zooms (Fit
-   * resumes it). Zoom, in log space, and the graph-space point at the centre ease
+   * resumes it). Zoom, in log space, and the graph-space point at the center ease
    * together so the view glides: fast when something is off the edge or the graph has
    * grown, slow when it has shrunk.
    */
@@ -897,7 +897,7 @@ export class GraphCanvas {
     }
     const p = Math.min(1, Math.max(0, (ms - tween.start) / FIT_TWEEN))
     const e = 1 - Math.pow(1 - p, 3)
-    // Ease the world point at the centre and the zoom (geometrically), not the raw translate.
+    // Ease the world point at the center and the zoom (geometrically), not the raw translate.
     const cx = (v: { x: number; y: number; k: number }): number => (rect.width / 2 - v.x) / v.k
     const cy = (v: { x: number; y: number; k: number }): number => (rect.height / 2 - v.y) / v.k
     const k = tween.from.k * Math.pow(target.k / tween.from.k, e)
@@ -1688,7 +1688,7 @@ function edgeClass(link: GraphLink, nodes: Map<string, SimNode>): string {
   return classes.join(' ')
 }
 
-/** Ticket types and food colours that get a soft bloom: one radial gradient each. */
+/** Ticket types and food colors that get a soft bloom: one radial gradient each. */
 const BLOOM_TYPES = [
   'grilling',
   'research',
@@ -1702,7 +1702,7 @@ const BLOOM_TYPES = [
   'food3',
   'dead',
 ] as const
-/** Bloom falloff from the centre outwards: [offset %, opacity]. Colours come from the CSS (.wf-bloom-*). */
+/** Bloom falloff from the center outwards: [offset %, opacity]. Colors come from the CSS (.wf-bloom-*). */
 const BLOOM_STOPS: [number, number][] = [
   [0, 0.75],
   [35, 0.32],

@@ -24,7 +24,7 @@ test('a node inside the view is left alone', () => {
   assert.deepEqual([a.x, a.y, a.vx, a.vy], [500, 300, 2, -1])
 })
 
-test('a node past any edge is put back inside, whole: its extent, not just its centre', () => {
+test('a node past any edge is put back inside, whole: its extent, not just its center', () => {
   const left = n(-50, 300)
   const right = n(1200, 300)
   const top = n(500, -9)
@@ -76,7 +76,7 @@ test('the margin is the same on screen at any zoom', () => {
   }
 })
 
-test('a view too small for a node centres it instead of flipping it between walls', () => {
+test('a view too small for a node centers it instead of flipping it between walls', () => {
   const a = n(5, 5)
   confineToFrame([a], { l: 0, t: 0, r: 20, b: 20, k: 1 }, () => ({ l: -30, r: 30, t: -30, b: 30 }))
   assert.equal(a.x, 10)

@@ -2,7 +2,7 @@
  * Map-complete celebration for the graph view. Light ignites at a finished map's
  * outermost tickets and flows down every dependency edge to the hub, which then
  * lets out a shockwave sized to the map: a few tickets give a little pop, a big
- * map a kaboom that shoves its neighbours (and shakes the view).
+ * map a kaboom that shoves its neighbors (and shakes the view).
  *
  * The blast must leave the layout as it found it. Map hubs are always anchored,
  * so only tickets get thrown, and a "home" spring pulls every ticket back to
@@ -24,7 +24,7 @@ export interface Shockwave {
   /** Reach = the map's own extent × reachScale + reachPad (world units). */
   reachScale: number
   reachPad: number
-  /** Outward kick at the centre, falling off to kickMin at the edge of reach. */
+  /** Outward kick at the center, falling off to kickMin at the edge of reach. */
   kick: number
   kickMin: number
   ms: number
@@ -48,7 +48,7 @@ export interface BlastPlan {
 /**
  * How big a blast a map of `tickets` tickets gets. Magnitude is log-scaled; the
  * linear terms size the wave to the map itself, the s² and s³ terms only kick in
- * for big maps and carry the wave well past the map's edge into its neighbours.
+ * for big maps and carry the wave well past the map's edge into its neighbors.
  */
 export function blastPlan(tickets: number): BlastPlan {
   const raw = Math.max(0, Math.log(Math.max(tickets, 1) / 3) / Math.log(40 / 3))
