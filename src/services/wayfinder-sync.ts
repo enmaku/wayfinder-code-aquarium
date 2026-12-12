@@ -111,7 +111,8 @@ export class WayfinderSync {
   /** Load persisted settings and snapshots. Call once before the first sync. */
   async init(): Promise<void> {
     this.settings = this.storage.loadSettings()
-    this.snapshots = await this.storage.loadSnapshots(this.activeRepos())
+    // Demo data is rebuilt each load (fresh dates, current sample file), never read back from storage.
+    this.snapshots = this.demo ? {} : await this.storage.loadSnapshots(this.activeRepos())
     await this.ensureDemo()
     this.events.emit('settings')
     this.events.emit('updated')
@@ -383,7 +384,8 @@ export class WayfinderSync {
 
   private async persistSnapshots(): Promise<void> {
     try {
-      await this.storage.saveSnapshots(this.snapshots)
+      const { [DEMO_REPO]: _demo, ...real } = this.snapshots
+      await this.storage.saveSnapshots(real)
     } catch {
       // Persistence is best effort (private mode, quota); the in-memory data is still good.
     }

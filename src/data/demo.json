@@ -9,19 +9,18 @@
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research uptime data sources",
-     "body": "Gather prior art and constraints for uptime data sources. End with a short recommendation.",
+     "type": "grilling",
+     "title": "Decide uptime data sources",
+     "body": "Walk through the open questions on uptime data sources and record the decisions.",
      "day": 6.1,
      "state": "closed"
     },
     {
      "key": "t2",
-     "type": "task",
-     "title": "Wire up incident templates",
-     "body": "Do the work for incident templates.",
+     "type": "grilling",
+     "title": "Settle the open questions on incident templates",
+     "body": "Walk through the open questions on incident templates and record the decisions.",
      "day": 13.1,
-     "ready": "human",
      "blockedBy": [
       "t1"
      ],
@@ -29,11 +28,10 @@
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship page hosting",
-     "body": "Do the work for page hosting.",
+     "type": "grilling",
+     "title": "Decide page hosting",
+     "body": "Walk through the open questions on page hosting and record the decisions.",
      "day": 20.1,
-     "ready": "agent",
      "blockedBy": [
       "t2"
      ],
@@ -66,11 +64,10 @@
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship login rate limiting",
-     "body": "Do the work for login rate limiting.",
+     "type": "grilling",
+     "title": "Decide login rate limiting",
+     "body": "Walk through the open questions on login rate limiting and record the decisions.",
      "day": 20.8,
-     "ready": "agent",
      "blockedBy": [
       "t1"
      ],
@@ -87,19 +84,18 @@
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research search index strategy",
-     "body": "Gather prior art and constraints for search index strategy. End with a short recommendation.",
+     "type": "grilling",
+     "title": "Decide search index strategy",
+     "body": "Walk through the open questions on search index strategy and record the decisions.",
      "day": 4.9,
      "state": "closed"
     },
     {
      "key": "t2",
-     "type": "task",
-     "title": "Wire up ranking rules",
-     "body": "Do the work for ranking rules.",
+     "type": "research",
+     "title": "What do we know about ranking rules?",
+     "body": "Gather prior art and constraints for ranking rules. End with a short recommendation.",
      "day": 11.8,
-     "ready": "human",
      "blockedBy": [
       "t1"
      ],
@@ -107,11 +103,10 @@
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship typeahead UI",
-     "body": "Do the work for typeahead UI.",
+     "type": "grilling",
+     "title": "Decide typeahead UI",
+     "body": "Walk through the open questions on typeahead UI and record the decisions.",
      "day": 17.1,
-     "ready": "agent",
      "blockedBy": [
       "t1"
      ],
@@ -119,9 +114,9 @@
     },
     {
      "key": "t4",
-     "type": "prototype",
-     "title": "Prototype empty-result states",
-     "body": "Build a throwaway prototype to answer how empty-result states should feel.",
+     "type": "grilling",
+     "title": "Settle the open questions on empty-result states",
+     "body": "Walk through the open questions on empty-result states and record the decisions.",
      "day": 15.4,
      "blockedBy": [
       "t1"
@@ -130,14 +125,12 @@
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up search analytics events",
-     "body": "Do the work for search analytics events.",
+     "type": "grilling",
+     "title": "Decide search analytics events",
+     "body": "Walk through the open questions on search analytics events and record the decisions.",
      "day": 22.4,
-     "ready": "agent",
      "blockedBy": [
-      "t2",
-      "t3"
+      "t2"
      ],
      "state": "closed"
     }
@@ -152,19 +145,18 @@
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research color token audit",
-     "body": "Gather prior art and constraints for color token audit. End with a short recommendation.",
+     "type": "prototype",
+     "title": "Prototype color token audit",
+     "body": "Build a throwaway prototype to answer how color token audit should feel.",
      "day": 5.1,
      "state": "closed"
     },
     {
      "key": "t2",
-     "type": "task",
-     "title": "Wire up contrast checks",
-     "body": "Do the work for contrast checks.",
+     "type": "grilling",
+     "title": "Settle the open questions on contrast checks",
+     "body": "Walk through the open questions on contrast checks and record the decisions.",
      "day": 9.3,
-     "ready": "human",
      "blockedBy": [
       "t1"
      ],
@@ -172,11 +164,10 @@
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship theme switcher",
-     "body": "Do the work for theme switcher.",
+     "type": "research",
+     "title": "Research theme switcher",
+     "body": "Gather prior art and constraints for theme switcher. End with a short recommendation.",
      "day": 13.4,
-     "ready": "agent",
      "blockedBy": [
       "t2"
      ],
@@ -184,25 +175,18 @@
     },
     {
      "key": "t4",
-     "type": "prototype",
-     "title": "Prototype image and logo variants",
-     "body": "Build a throwaway prototype to answer how image and logo variants should feel.",
+     "type": "grilling",
+     "title": "Settle the open questions on image and logo variants",
+     "body": "Walk through the open questions on image and logo variants and record the decisions.",
      "day": 17.6,
-     "blockedBy": [
-      "t3"
-     ],
      "state": "closed"
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up print styles",
-     "body": "Do the work for print styles.",
+     "type": "grilling",
+     "title": "Decide print styles",
+     "body": "Walk through the open questions on print styles and record the decisions.",
      "day": 25.9,
-     "ready": "agent",
-     "blockedBy": [
-      "t4"
-     ],
      "state": "closed"
     }
    ],
@@ -216,63 +200,50 @@
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research invoice export",
-     "body": "Gather prior art and constraints for invoice export. End with a short recommendation.",
+     "type": "grilling",
+     "title": "Decide invoice export",
+     "body": "Walk through the open questions on invoice export and record the decisions.",
      "day": 4.9,
      "state": "closed"
     },
     {
      "key": "t2",
-     "type": "grilling",
-     "title": "Settle the open questions on tax rules by region",
-     "body": "Walk through the open questions on tax rules by region and record the decisions.",
+     "type": "prototype",
+     "title": "Prototype tax rules by region",
+     "body": "Build a throwaway prototype to answer how tax rules by region should feel.",
      "day": 12.7,
      "state": "closed"
     },
     {
      "key": "t3",
-     "type": "research",
-     "title": "Research proration logic",
-     "body": "Gather prior art and constraints for proration logic. End with a short recommendation.",
+     "type": "grilling",
+     "title": "Decide proration logic",
+     "body": "Walk through the open questions on proration logic and record the decisions.",
      "day": 10.2,
      "state": "closed"
     },
     {
      "key": "t4",
-     "type": "task",
-     "title": "Build webhook handling",
-     "body": "Do the work for webhook handling.",
+     "type": "research",
+     "title": "What do we know about webhook handling?",
+     "body": "Gather prior art and constraints for webhook handling. End with a short recommendation.",
      "day": 20.7,
-     "ready": "human",
-     "blockedBy": [
-      "t1"
-     ],
      "state": "closed"
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up dunning emails",
-     "body": "Do the work for dunning emails.",
+     "type": "grilling",
+     "title": "Decide dunning emails",
+     "body": "Walk through the open questions on dunning emails and record the decisions.",
      "day": 18.2,
-     "ready": "agent",
-     "blockedBy": [
-      "t2",
-      "t3"
-     ],
      "state": "closed"
     },
     {
      "key": "t6",
-     "type": "task",
-     "title": "Ship cutover plan",
-     "body": "Do the work for cutover plan.",
+     "type": "grilling",
+     "title": "Settle the open questions on cutover plan",
+     "body": "Walk through the open questions on cutover plan and record the decisions.",
      "day": 15.7,
-     "ready": "human",
-     "blockedBy": [
-      "t3"
-     ],
      "state": "closed"
     }
    ],
@@ -294,35 +265,26 @@
     },
     {
      "key": "t2",
-     "type": "task",
-     "title": "Wire up opt-in prompt",
-     "body": "Do the work for opt-in prompt.",
+     "type": "grilling",
+     "title": "Settle the open questions on opt-in prompt",
+     "body": "Walk through the open questions on opt-in prompt and record the decisions.",
      "day": 19.5,
-     "ready": "human",
-     "blockedBy": [
-      "t1"
-     ],
      "state": "closed"
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship topic model",
-     "body": "Do the work for topic model.",
+     "type": "prototype",
+     "title": "Prototype topic model",
+     "body": "Build a throwaway prototype to answer how topic model should feel.",
      "day": 17,
-     "ready": "agent",
-     "blockedBy": [
-      "t1"
-     ],
      "state": "closed"
     },
     {
      "key": "t4",
-     "type": "task",
-     "title": "Build quiet hours",
-     "body": "Do the work for quiet hours.",
+     "type": "grilling",
+     "title": "Settle the open questions on quiet hours",
+     "body": "Walk through the open questions on quiet hours and record the decisions.",
      "day": 24.9,
-     "ready": "human",
      "blockedBy": [
       "t1"
      ],
@@ -330,11 +292,10 @@
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up delivery metrics",
-     "body": "Do the work for delivery metrics.",
+     "type": "research",
+     "title": "Research delivery metrics",
+     "body": "Gather prior art and constraints for delivery metrics. End with a short recommendation.",
      "day": 22.4,
-     "ready": "agent",
      "blockedBy": [
       "t1"
      ],
@@ -351,43 +312,42 @@
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research keyboard navigation",
-     "body": "Gather prior art and constraints for keyboard navigation. End with a short recommendation.",
+     "type": "grilling",
+     "title": "Decide keyboard navigation",
+     "body": "Walk through the open questions on keyboard navigation and record the decisions.",
      "day": 3,
      "state": "closed"
     },
     {
      "key": "t2",
-     "type": "grilling",
-     "title": "Settle the open questions on screen reader labels",
-     "body": "Walk through the open questions on screen reader labels and record the decisions.",
+     "type": "research",
+     "title": "What do we know about screen reader labels?",
+     "body": "Gather prior art and constraints for screen reader labels. End with a short recommendation.",
      "day": 10.8,
      "state": "closed"
     },
     {
      "key": "t3",
-     "type": "research",
-     "title": "Research focus rings",
-     "body": "Gather prior art and constraints for focus rings. End with a short recommendation.",
+     "type": "grilling",
+     "title": "Decide focus rings",
+     "body": "Walk through the open questions on focus rings and record the decisions.",
      "day": 8.4,
      "state": "closed"
     },
     {
      "key": "t4",
-     "type": "grilling",
-     "title": "Settle the open questions on motion preferences",
-     "body": "Walk through the open questions on motion preferences and record the decisions.",
+     "type": "prototype",
+     "title": "Prototype motion preferences",
+     "body": "Build a throwaway prototype to answer how motion preferences should feel.",
      "day": 5.9,
      "state": "closed"
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up audit report",
-     "body": "Do the work for audit report.",
+     "type": "grilling",
+     "title": "Decide audit report",
+     "body": "Walk through the open questions on audit report and record the decisions.",
      "day": 16.3,
-     "ready": "agent",
      "blockedBy": [
       "t1"
      ],
@@ -404,10 +364,11 @@
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research conflict policy",
-     "body": "Gather prior art and constraints for conflict policy. End with a short recommendation.",
+     "type": "task",
+     "title": "Build conflict policy",
+     "body": "Do the work for conflict policy.",
      "day": 4.2,
+     "ready": "agent",
      "state": "closed"
     },
     {
@@ -420,99 +381,72 @@
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship queue persistence",
-     "body": "Do the work for queue persistence.",
+     "type": "research",
+     "title": "Research queue persistence",
+     "body": "Gather prior art and constraints for queue persistence. End with a short recommendation.",
      "day": 13.3,
-     "ready": "agent",
-     "blockedBy": [
-      "t1"
-     ],
      "state": "closed"
     },
     {
      "key": "t4",
-     "type": "prototype",
-     "title": "Prototype retry backoff",
-     "body": "Build a throwaway prototype to answer how retry backoff should feel.",
+     "type": "grilling",
+     "title": "Settle the open questions on retry backoff",
+     "body": "Walk through the open questions on retry backoff and record the decisions.",
      "day": 12.1,
-     "blockedBy": [
-      "t2",
-      "t1"
-     ],
      "state": "closed"
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up delta format",
-     "body": "Do the work for delta format.",
+     "type": "prototype",
+     "title": "Prototype delta format",
+     "body": "Build a throwaway prototype to answer how delta format should feel.",
      "day": 10.9,
-     "ready": "agent",
-     "blockedBy": [
-      "t1"
-     ],
      "state": "closed"
     },
     {
      "key": "t6",
-     "type": "task",
-     "title": "Ship merge UI",
-     "body": "Do the work for merge UI.",
+     "type": "grilling",
+     "title": "Settle the open questions on merge UI",
+     "body": "Walk through the open questions on merge UI and record the decisions.",
      "day": 16.1,
-     "ready": "human",
-     "blockedBy": [
-      "t3",
-      "t4"
-     ],
      "state": "closed"
     },
     {
      "key": "t7",
-     "type": "prototype",
-     "title": "Prototype background sync",
-     "body": "Build a throwaway prototype to answer how background sync should feel.",
+     "type": "research",
+     "title": "Research background sync",
+     "body": "Gather prior art and constraints for background sync. End with a short recommendation.",
      "day": 14.9,
-     "blockedBy": [
-      "t4"
-     ],
      "state": "closed"
     },
     {
      "key": "t8",
-     "type": "task",
-     "title": "Wire up sync status banner",
-     "body": "Do the work for sync status banner.",
+     "type": "grilling",
+     "title": "Settle the open questions on sync status banner",
+     "body": "Walk through the open questions on sync status banner and record the decisions.",
      "day": 18.8,
-     "ready": "human",
-     "blockedBy": [
-      "t5",
-      "t3"
-     ],
      "state": "closed"
     },
     {
      "key": "t9",
-     "type": "task",
-     "title": "Ship stale data warnings",
-     "body": "Do the work for stale data warnings.",
+     "type": "grilling",
+     "title": "Decide stale data warnings",
+     "body": "Walk through the open questions on stale data warnings and record the decisions.",
      "day": 24,
-     "ready": "agent",
      "blockedBy": [
-      "t6"
+      "t6",
+      "t7"
      ],
      "state": "closed"
     },
     {
      "key": "t10",
-     "type": "task",
-     "title": "Build offline test matrix",
-     "body": "Do the work for offline test matrix.",
+     "type": "grilling",
+     "title": "Settle the open questions on offline test matrix",
+     "body": "Walk through the open questions on offline test matrix and record the decisions.",
      "day": 22.8,
-     "ready": "human",
      "blockedBy": [
-      "t7",
-      "t8"
+      "t7"
      ],
      "state": "closed"
     }
@@ -527,9 +461,9 @@
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research role vocabulary",
-     "body": "Gather prior art and constraints for role vocabulary. End with a short recommendation.",
+     "type": "grilling",
+     "title": "Decide role vocabulary",
+     "body": "Walk through the open questions on role vocabulary and record the decisions.",
      "day": 5.3,
      "state": "closed"
     },
@@ -540,54 +474,38 @@
      "body": "Do the work for permission inheritance.",
      "day": 9.5,
      "ready": "human",
-     "blockedBy": [
-      "t1"
-     ],
      "state": "closed"
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship invite flow",
-     "body": "Do the work for invite flow.",
+     "type": "grilling",
+     "title": "Decide invite flow",
+     "body": "Walk through the open questions on invite flow and record the decisions.",
      "day": 8.5,
-     "ready": "agent",
-     "blockedBy": [
-      "t1"
-     ],
      "state": "closed"
     },
     {
      "key": "t4",
-     "type": "prototype",
-     "title": "Prototype role editor",
-     "body": "Build a throwaway prototype to answer how role editor should feel.",
+     "type": "research",
+     "title": "What do we know about role editor?",
+     "body": "Gather prior art and constraints for role editor. End with a short recommendation.",
      "day": 12.6,
-     "blockedBy": [
-      "t2",
-      "t3"
-     ],
      "state": "closed"
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up API scopes",
-     "body": "Do the work for API scopes.",
+     "type": "grilling",
+     "title": "Decide API scopes",
+     "body": "Walk through the open questions on API scopes and record the decisions.",
      "day": 15.8,
-     "ready": "agent",
-     "blockedBy": [
-      "t3"
-     ],
      "state": "closed"
     },
     {
      "key": "t6",
-     "type": "task",
-     "title": "Ship permission checks",
-     "body": "Do the work for permission checks.",
+     "type": "prototype",
+     "title": "Prototype permission checks",
+     "body": "Build a throwaway prototype to answer how permission checks should feel.",
      "day": 14.8,
-     "ready": "human",
      "blockedBy": [
       "t2",
       "t3"
@@ -596,38 +514,35 @@
     },
     {
      "key": "t7",
-     "type": "prototype",
-     "title": "Prototype audit of existing users",
-     "body": "Build a throwaway prototype to answer how audit of existing users should feel.",
+     "type": "grilling",
+     "title": "Decide audit of existing users",
+     "body": "Walk through the open questions on audit of existing users and record the decisions.",
      "day": 19,
      "blockedBy": [
-      "t4"
+      "t4",
+      "t5"
      ],
      "state": "closed"
     },
     {
      "key": "t8",
-     "type": "task",
-     "title": "Wire up upgrade prompts",
-     "body": "Do the work for upgrade prompts.",
+     "type": "research",
+     "title": "What do we know about upgrade prompts?",
+     "body": "Gather prior art and constraints for upgrade prompts. End with a short recommendation.",
      "day": 18,
-     "ready": "human",
      "blockedBy": [
-      "t5",
-      "t6"
+      "t5"
      ],
      "state": "closed"
     },
     {
      "key": "t9",
-     "type": "task",
-     "title": "Ship migration of old roles",
-     "body": "Do the work for migration of old roles.",
+     "type": "grilling",
+     "title": "Decide migration of old roles",
+     "body": "Walk through the open questions on migration of old roles and record the decisions.",
      "day": 26.3,
-     "ready": "agent",
      "blockedBy": [
-      "t7",
-      "t8"
+      "t7"
      ],
      "state": "closed"
     }
@@ -650,11 +565,10 @@
     },
     {
      "key": "t2",
-     "type": "task",
-     "title": "Wire up column mapping model",
-     "body": "Do the work for column mapping model.",
+     "type": "grilling",
+     "title": "Settle the open questions on column mapping model",
+     "body": "Walk through the open questions on column mapping model and record the decisions.",
      "day": 7,
-     "ready": "human",
      "blockedBy": [
       "t1"
      ],
@@ -679,8 +593,7 @@
      "body": "Spec for import wizard spec; its implementation tickets hang below.",
      "day": 26.1,
      "blockedBy": [
-      "t2",
-      "t3"
+      "t2"
      ],
      "state": "closed"
     },
@@ -713,8 +626,7 @@
      "ready": "agent",
      "parent": "t4",
      "blockedBy": [
-      "t5",
-      "t6"
+      "t5"
      ],
      "state": "closed"
     },
@@ -726,9 +638,6 @@
      "day": 24.8,
      "ready": "human",
      "parent": "t4",
-     "blockedBy": [
-      "t6"
-     ],
      "state": "closed"
     },
     {
@@ -739,10 +648,6 @@
      "day": 23.9,
      "ready": "agent",
      "parent": "t4",
-     "blockedBy": [
-      "t5",
-      "t6"
-     ],
      "state": "closed"
     }
    ],
@@ -756,34 +661,35 @@
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research render profiling",
-     "body": "Gather prior art and constraints for render profiling. End with a short recommendation.",
+     "type": "grilling",
+     "title": "Decide render profiling",
+     "body": "Walk through the open questions on render profiling and record the decisions.",
      "day": 5.4,
      "state": "closed"
     },
     {
      "key": "t2",
-     "type": "grilling",
-     "title": "Settle the open questions on query audit",
-     "body": "Walk through the open questions on query audit and record the decisions.",
+     "type": "research",
+     "title": "What do we know about query audit?",
+     "body": "Gather prior art and constraints for query audit. End with a short recommendation.",
      "day": 4.1,
      "state": "closed"
     },
     {
      "key": "t3",
-     "type": "research",
-     "title": "Research bundle size budget",
-     "body": "Gather prior art and constraints for bundle size budget. End with a short recommendation.",
+     "type": "grilling",
+     "title": "Decide bundle size budget",
+     "body": "Walk through the open questions on bundle size budget and record the decisions.",
      "day": 2.9,
      "state": "closed"
     },
     {
      "key": "t4",
-     "type": "prototype",
-     "title": "Prototype query batching",
-     "body": "Build a throwaway prototype to answer how query batching should feel.",
+     "type": "task",
+     "title": "Build query batching",
+     "body": "Do the work for query batching.",
      "day": 13.3,
+     "ready": "human",
      "blockedBy": [
       "t1"
      ],
@@ -791,71 +697,52 @@
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up chart virtualization",
-     "body": "Do the work for chart virtualization.",
+     "type": "grilling",
+     "title": "Decide chart virtualization",
+     "body": "Walk through the open questions on chart virtualization and record the decisions.",
      "day": 12,
-     "ready": "agent",
      "blockedBy": [
-      "t2",
-      "t3"
-     ],
-     "state": "closed"
-    },
-    {
-     "key": "t6",
-     "type": "task",
-     "title": "Ship cache headers",
-     "body": "Do the work for cache headers.",
-     "day": 10.8,
-     "ready": "human",
-     "blockedBy": [
-      "t3"
-     ],
-     "state": "closed"
-    },
-    {
-     "key": "t7",
-     "type": "prototype",
-     "title": "Prototype skeleton loaders",
-     "body": "Build a throwaway prototype to answer how skeleton loaders should feel.",
-     "day": 9.6,
-     "blockedBy": [
-      "t1",
       "t2"
      ],
      "state": "closed"
     },
     {
+     "key": "t6",
+     "type": "research",
+     "title": "What do we know about cache headers?",
+     "body": "Gather prior art and constraints for cache headers. End with a short recommendation.",
+     "day": 10.8,
+     "state": "closed"
+    },
+    {
+     "key": "t7",
+     "type": "grilling",
+     "title": "Decide skeleton loaders",
+     "body": "Walk through the open questions on skeleton loaders and record the decisions.",
+     "day": 9.6,
+     "state": "closed"
+    },
+    {
      "key": "t8",
-     "type": "task",
-     "title": "Wire up lazy panels",
-     "body": "Do the work for lazy panels.",
+     "type": "prototype",
+     "title": "Prototype lazy panels",
+     "body": "Build a throwaway prototype to answer how lazy panels should feel.",
      "day": 14.8,
-     "ready": "human",
-     "blockedBy": [
-      "t4",
-      "t5"
-     ],
      "state": "closed"
     },
     {
      "key": "t9",
-     "type": "task",
-     "title": "Ship image sizing",
-     "body": "Do the work for image sizing.",
+     "type": "grilling",
+     "title": "Decide image sizing",
+     "body": "Walk through the open questions on image sizing and record the decisions.",
      "day": 18.7,
-     "ready": "agent",
-     "blockedBy": [
-      "t5"
-     ],
      "state": "closed"
     },
     {
      "key": "t10",
-     "type": "prototype",
-     "title": "Prototype prefetch on hover",
-     "body": "Build a throwaway prototype to answer how prefetch on hover should feel.",
+     "type": "research",
+     "title": "What do we know about prefetch on hover?",
+     "body": "Gather prior art and constraints for prefetch on hover. End with a short recommendation.",
      "day": 17.5,
      "blockedBy": [
       "t6",
@@ -865,11 +752,10 @@
     },
     {
      "key": "t11",
-     "type": "task",
-     "title": "Wire up web worker for aggregation",
-     "body": "Do the work for web worker for aggregation.",
+     "type": "grilling",
+     "title": "Decide web worker for aggregation",
+     "body": "Walk through the open questions on web worker for aggregation and record the decisions.",
      "day": 16.3,
-     "ready": "agent",
      "blockedBy": [
       "t7"
      ],
@@ -877,11 +763,10 @@
     },
     {
      "key": "t12",
-     "type": "task",
-     "title": "Ship performance budget in CI",
-     "body": "Do the work for performance budget in CI.",
+     "type": "grilling",
+     "title": "Settle the open questions on performance budget in CI",
+     "body": "Walk through the open questions on performance budget in CI and record the decisions.",
      "day": 21.5,
-     "ready": "human",
      "blockedBy": [
       "t8"
      ],
@@ -889,24 +774,21 @@
     },
     {
      "key": "t13",
-     "type": "task",
-     "title": "Build regression alerts",
-     "body": "Do the work for regression alerts.",
+     "type": "grilling",
+     "title": "Decide regression alerts",
+     "body": "Walk through the open questions on regression alerts and record the decisions.",
      "day": 25.4,
-     "ready": "agent",
      "blockedBy": [
-      "t9",
-      "t10"
+      "t9"
      ],
      "state": "closed"
     },
     {
      "key": "t14",
-     "type": "task",
-     "title": "Wire up before and after report",
-     "body": "Do the work for before and after report.",
+     "type": "research",
+     "title": "What do we know about before and after report?",
+     "body": "Gather prior art and constraints for before and after report. End with a short recommendation.",
      "day": 24.2,
-     "ready": "human",
      "blockedBy": [
       "t10"
      ],
@@ -923,22 +805,18 @@
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research naming conventions",
-     "body": "Gather prior art and constraints for naming conventions. End with a short recommendation.",
+     "type": "grilling",
+     "title": "Decide naming conventions",
+     "body": "Walk through the open questions on naming conventions and record the decisions.",
      "day": 3.4,
      "state": "closed"
     },
     {
      "key": "t2",
-     "type": "task",
-     "title": "Wire up alias and deprecation layer",
-     "body": "Do the work for alias and deprecation layer.",
+     "type": "grilling",
+     "title": "Settle the open questions on alias and deprecation layer",
+     "body": "Walk through the open questions on alias and deprecation layer and record the decisions.",
      "day": 24.2,
-     "ready": "human",
-     "blockedBy": [
-      "t1"
-     ],
      "state": "closed"
     }
    ],
@@ -952,9 +830,9 @@
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research flaky test census",
-     "body": "Gather prior art and constraints for flaky test census. End with a short recommendation.",
+     "type": "grilling",
+     "title": "Decide flaky test census",
+     "body": "Walk through the open questions on flaky test census and record the decisions.",
      "day": 3.8,
      "state": "closed"
     },
@@ -968,38 +846,35 @@
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship dependency caching",
-     "body": "Do the work for dependency caching.",
+     "type": "grilling",
+     "title": "Decide dependency caching",
+     "body": "Walk through the open questions on dependency caching and record the decisions.",
      "day": 7,
-     "ready": "agent",
      "blockedBy": [
-      "t1"
+      "t1",
+      "t2"
      ],
      "state": "closed"
     },
     {
      "key": "t4",
-     "type": "prototype",
-     "title": "Prototype test sharding",
-     "body": "Build a throwaway prototype to answer how test sharding should feel.",
+     "type": "research",
+     "title": "What do we know about test sharding?",
+     "body": "Gather prior art and constraints for test sharding. End with a short recommendation.",
      "day": 10.1,
      "blockedBy": [
-      "t2",
-      "t1"
+      "t2"
      ],
      "state": "closed"
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up lint split",
-     "body": "Do the work for lint split.",
+     "type": "grilling",
+     "title": "Decide lint split",
+     "body": "Walk through the open questions on lint split and record the decisions.",
      "day": 14.3,
-     "ready": "agent",
      "blockedBy": [
-      "t3",
-      "t4"
+      "t3"
      ],
      "state": "closed"
     },
@@ -1017,9 +892,9 @@
     },
     {
      "key": "t7",
-     "type": "prototype",
-     "title": "Prototype artifact retention",
-     "body": "Build a throwaway prototype to answer how artifact retention should feel.",
+     "type": "grilling",
+     "title": "Decide artifact retention",
+     "body": "Walk through the open questions on artifact retention and record the decisions.",
      "day": 17.5,
      "blockedBy": [
       "t5"
@@ -1028,39 +903,32 @@
     },
     {
      "key": "t8",
-     "type": "task",
-     "title": "Wire up status reporting",
-     "body": "Do the work for status reporting.",
+     "type": "research",
+     "title": "What do we know about status reporting?",
+     "body": "Gather prior art and constraints for status reporting. End with a short recommendation.",
      "day": 20.6,
-     "ready": "human",
      "blockedBy": [
-      "t6",
-      "t5"
+      "t6"
      ],
      "state": "closed"
     },
     {
      "key": "t9",
-     "type": "task",
-     "title": "Ship merge queue",
-     "body": "Do the work for merge queue.",
+     "type": "grilling",
+     "title": "Decide merge queue",
+     "body": "Walk through the open questions on merge queue and record the decisions.",
      "day": 24.8,
-     "ready": "agent",
-     "blockedBy": [
-      "t7",
-      "t8"
-     ],
      "state": "closed"
     },
     {
      "key": "t10",
-     "type": "task",
-     "title": "Build rollout and docs",
-     "body": "Do the work for rollout and docs.",
+     "type": "prototype",
+     "title": "Prototype rollout and docs",
+     "body": "Build a throwaway prototype to answer how rollout and docs should feel.",
      "day": 23.8,
-     "ready": "human",
      "blockedBy": [
-      "t8"
+      "t8",
+      "t7"
      ],
      "state": "closed"
     }
@@ -1091,13 +959,13 @@
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship authentication model",
-     "body": "Do the work for authentication model.",
+     "type": "grilling",
+     "title": "Decide authentication model",
+     "body": "Walk through the open questions on authentication model and record the decisions.",
      "day": 8.7,
-     "ready": "agent",
      "blockedBy": [
-      "t1"
+      "t1",
+      "t2"
      ],
      "state": "closed"
     },
@@ -1150,10 +1018,6 @@
      "day": 23.3,
      "ready": "human",
      "parent": "t4",
-     "blockedBy": [
-      "t5",
-      "t6"
-     ],
      "state": "closed"
     },
     {
@@ -1164,9 +1028,6 @@
      "day": 26.5,
      "ready": "agent",
      "parent": "t4",
-     "blockedBy": [
-      "t6"
-     ],
      "state": "closed"
     }
    ],
@@ -1180,41 +1041,41 @@
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research string extraction approach",
-     "body": "Gather prior art and constraints for string extraction approach. End with a short recommendation.",
+     "type": "grilling",
+     "title": "Decide string extraction approach",
+     "body": "Walk through the open questions on string extraction approach and record the decisions.",
      "day": 3,
      "state": "closed"
     },
     {
      "key": "t2",
-     "type": "task",
-     "title": "Wire up translation vendor",
-     "body": "Do the work for translation vendor.",
-     "day": 7.2,
-     "ready": "human",
+     "type": "research",
+     "title": "What do we know about translation vendor?",
+     "body": "Gather prior art and constraints for translation vendor. End with a short recommendation.",
+     "day": 10.8,
      "blockedBy": [
       "t1"
      ],
-     "state": "closed"
+     "state": "open",
+     "claimed": true
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship plural rules",
-     "body": "Do the work for plural rules.",
-     "day": 10.3,
-     "ready": "agent",
+     "type": "grilling",
+     "title": "Decide plural rules",
+     "body": "Walk through the open questions on plural rules and record the decisions.",
+     "day": 10.8,
      "blockedBy": [
       "t1"
      ],
-     "state": "closed"
+     "state": "open",
+     "claimed": true
     },
     {
      "key": "t4",
-     "type": "prototype",
-     "title": "Prototype date and number formats",
-     "body": "Build a throwaway prototype to answer how date and number formats should feel.",
+     "type": "grilling",
+     "title": "Settle the open questions on date and number formats",
+     "body": "Walk through the open questions on date and number formats and record the decisions.",
      "day": 9.4,
      "blockedBy": [
       "t1"
@@ -1223,118 +1084,96 @@
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up string freeze process",
-     "body": "Do the work for string freeze process.",
-     "day": 13.5,
-     "ready": "agent",
+     "type": "grilling",
+     "title": "Decide string freeze process",
+     "body": "Walk through the open questions on string freeze process and record the decisions.",
+     "day": 10.8,
      "blockedBy": [
-      "t2",
-      "t3"
+      "t2"
      ],
-     "state": "closed"
+     "state": "open"
     },
     {
      "key": "t6",
-     "type": "task",
-     "title": "Ship extract strings",
-     "body": "Do the work for extract strings.",
-     "day": 12.5,
-     "ready": "human",
-     "blockedBy": [
-      "t3"
-     ],
-     "state": "closed"
+     "type": "research",
+     "title": "What do we know about extract strings?",
+     "body": "Gather prior art and constraints for extract strings. End with a short recommendation.",
+     "day": 10.8,
+     "state": "open"
     },
     {
      "key": "t7",
-     "type": "prototype",
-     "title": "Prototype right-to-left layout",
-     "body": "Build a throwaway prototype to answer how right-to-left layout should feel.",
-     "day": 15.7,
-     "blockedBy": [
-      "t4",
-      "t2"
-     ],
-     "state": "closed"
+     "type": "grilling",
+     "title": "Decide right-to-left layout",
+     "body": "Walk through the open questions on right-to-left layout and record the decisions.",
+     "day": 10.8,
+     "state": "open"
     },
     {
      "key": "t8",
      "type": "task",
      "title": "Wire up font fallbacks",
      "body": "Do the work for font fallbacks.",
-     "day": 14.7,
+     "day": 10.8,
      "ready": "human",
-     "blockedBy": [
-      "t2"
-     ],
-     "state": "closed"
+     "state": "open"
     },
     {
      "key": "t9",
-     "type": "task",
-     "title": "Ship locale picker",
-     "body": "Do the work for locale picker.",
-     "day": 13.7,
-     "ready": "agent",
-     "blockedBy": [
-      "t3",
-      "t4"
-     ],
-     "state": "closed"
+     "type": "grilling",
+     "title": "Decide locale picker",
+     "body": "Walk through the open questions on locale picker and record the decisions.",
+     "day": 10.8,
+     "state": "open"
     },
     {
      "key": "t10",
-     "type": "prototype",
-     "title": "Prototype pseudo-locale testing",
-     "body": "Build a throwaway prototype to answer how pseudo-locale testing should feel.",
-     "day": 17.9,
+     "type": "research",
+     "title": "What do we know about pseudo-locale testing?",
+     "body": "Gather prior art and constraints for pseudo-locale testing. End with a short recommendation.",
+     "day": 11.5,
      "blockedBy": [
-      "t5"
+      "t5",
+      "t6"
      ],
-     "state": "closed"
+     "state": "open"
     },
     {
      "key": "t11",
-     "type": "task",
-     "title": "Wire up translation memory",
-     "body": "Do the work for translation memory.",
-     "day": 21,
-     "ready": "agent",
+     "type": "grilling",
+     "title": "Decide translation memory",
+     "body": "Walk through the open questions on translation memory and record the decisions.",
+     "day": 11.5,
      "blockedBy": [
       "t6",
       "t7"
      ],
-     "state": "closed"
+     "state": "open"
     },
     {
      "key": "t12",
-     "type": "task",
-     "title": "Ship screenshot review",
-     "body": "Do the work for screenshot review.",
-     "day": 20,
-     "ready": "human",
+     "type": "prototype",
+     "title": "Prototype screenshot review",
+     "body": "Build a throwaway prototype to answer how screenshot review should feel.",
+     "day": 11.5,
      "blockedBy": [
       "t7"
      ],
-     "state": "closed"
+     "state": "open"
     },
     {
      "key": "t13",
-     "type": "task",
-     "title": "Build language launch checklist",
-     "body": "Do the work for language launch checklist.",
-     "day": 23.1,
-     "ready": "agent",
+     "type": "grilling",
+     "title": "Decide language launch checklist",
+     "body": "Walk through the open questions on language launch checklist and record the decisions.",
+     "day": 11.5,
      "blockedBy": [
-      "t10",
-      "t11"
+      "t10"
      ],
-     "state": "open",
-     "claimed": true
+     "state": "open"
     }
    ],
-   "day": 21.4
+   "day": 9.8
   },
   {
    "monthsAgo": 8,
@@ -1344,9 +1183,9 @@
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research events worth logging",
-     "body": "Gather prior art and constraints for events worth logging. End with a short recommendation.",
+     "type": "prototype",
+     "title": "Prototype events worth logging",
+     "body": "Build a throwaway prototype to answer how events worth logging should feel.",
      "day": 7.1,
      "state": "closed"
     },
@@ -1360,11 +1199,10 @@
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship event schema",
-     "body": "Do the work for event schema.",
+     "type": "research",
+     "title": "Research event schema",
+     "body": "Gather prior art and constraints for event schema. End with a short recommendation.",
      "day": 12.4,
-     "ready": "agent",
      "blockedBy": [
       "t1"
      ],
@@ -1372,23 +1210,21 @@
     },
     {
      "key": "t4",
-     "type": "prototype",
-     "title": "Prototype write path",
-     "body": "Build a throwaway prototype to answer how write path should feel.",
+     "type": "grilling",
+     "title": "Settle the open questions on write path",
+     "body": "Walk through the open questions on write path and record the decisions.",
      "day": 10.7,
      "blockedBy": [
-      "t2",
-      "t1"
+      "t2"
      ],
      "state": "closed"
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up search UI",
-     "body": "Do the work for search UI.",
+     "type": "grilling",
+     "title": "Decide search UI",
+     "body": "Walk through the open questions on search UI and record the decisions.",
      "day": 16,
-     "ready": "agent",
      "blockedBy": [
       "t1"
      ],
@@ -1396,24 +1232,21 @@
     },
     {
      "key": "t6",
-     "type": "task",
-     "title": "Ship CSV export",
-     "body": "Do the work for CSV export.",
+     "type": "grilling",
+     "title": "Settle the open questions on CSV export",
+     "body": "Walk through the open questions on CSV export and record the decisions.",
      "day": 22.9,
-     "ready": "human",
      "blockedBy": [
-      "t3",
-      "t4"
+      "t3"
      ],
      "state": "closed"
     },
     {
      "key": "t7",
-     "type": "task",
-     "title": "Build tamper evidence",
-     "body": "Do the work for tamper evidence.",
+     "type": "research",
+     "title": "Research tamper evidence",
+     "body": "Gather prior art and constraints for tamper evidence. End with a short recommendation.",
      "day": 21.3,
-     "ready": "agent",
      "blockedBy": [
       "t4"
      ],
@@ -1426,115 +1259,97 @@
    "monthsAgo": 7,
    "title": "Onboarding emails",
    "body": "## Destination\n\nNew users get a short, useful sequence that lifts week-one activation.",
-   "state": "closed",
+   "state": "open",
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research current activation funnel",
-     "body": "Gather prior art and constraints for current activation funnel. End with a short recommendation.",
-     "day": 2.1,
+     "type": "grilling",
+     "title": "Decide current activation funnel",
+     "body": "Walk through the open questions on current activation funnel and record the decisions.",
+     "day": 2.6,
      "state": "closed"
     },
     {
      "key": "t2",
-     "type": "task",
-     "title": "Wire up sequence length",
-     "body": "Do the work for sequence length.",
-     "day": 9,
-     "ready": "human",
-     "blockedBy": [
-      "t1"
-     ],
+     "type": "prototype",
+     "title": "Prototype sequence length",
+     "body": "Build a throwaway prototype to answer how sequence length should feel.",
+     "day": 6.5,
      "state": "closed"
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship template system",
-     "body": "Do the work for template system.",
-     "day": 8.2,
-     "ready": "agent",
-     "blockedBy": [
-      "t1"
-     ],
-     "state": "closed"
+     "type": "grilling",
+     "title": "Decide template system",
+     "body": "Walk through the open questions on template system and record the decisions.",
+     "day": 8.9,
+     "state": "open"
     },
     {
      "key": "t4",
-     "type": "prototype",
-     "title": "Prototype trigger rules",
-     "body": "Build a throwaway prototype to answer how trigger rules should feel.",
-     "day": 11.7,
+     "type": "research",
+     "title": "What do we know about trigger rules?",
+     "body": "Gather prior art and constraints for trigger rules. End with a short recommendation.",
+     "day": 8.9,
      "blockedBy": [
       "t2",
-      "t3"
+      "t1"
      ],
-     "state": "closed"
+     "state": "open"
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up unsubscribe handling",
-     "body": "Do the work for unsubscribe handling.",
-     "day": 10.9,
-     "ready": "agent",
+     "type": "spec",
+     "title": "Spec: Onboarding emails",
+     "body": "Spec for onboarding emails spec; its implementation tickets hang below.",
+     "day": 8.9,
      "blockedBy": [
       "t3"
      ],
-     "state": "closed"
+     "state": "open"
     },
     {
      "key": "t6",
-     "type": "task",
-     "title": "Ship A/B harness",
-     "body": "Do the work for A/B harness.",
-     "day": 17.8,
+     "type": "impl",
+     "title": "Add unsubscribe handling",
+     "body": "Implement unsubscribe handling as described in the spec.",
+     "day": 8.9,
      "ready": "human",
-     "blockedBy": [
-      "t4"
-     ],
-     "state": "closed"
+     "parent": "t5",
+     "state": "open"
     },
     {
      "key": "t7",
-     "type": "prototype",
-     "title": "Prototype copy review",
-     "body": "Build a throwaway prototype to answer how copy review should feel.",
-     "day": 16.9,
-     "blockedBy": [
-      "t5",
-      "t4"
-     ],
-     "state": "closed"
+     "type": "impl",
+     "title": "Implement A/B harness",
+     "body": "Implement A/B harness as described in the spec.",
+     "day": 8.9,
+     "ready": "agent",
+     "parent": "t5",
+     "state": "open"
     },
     {
      "key": "t8",
-     "type": "task",
-     "title": "Wire up send-time tuning",
-     "body": "Do the work for send-time tuning.",
-     "day": 20.4,
+     "type": "impl",
+     "title": "Add copy review",
+     "body": "Implement copy review as described in the spec.",
+     "day": 8.9,
      "ready": "human",
-     "blockedBy": [
-      "t6",
-      "t7"
-     ],
-     "state": "closed"
+     "parent": "t5",
+     "state": "open"
     },
     {
      "key": "t9",
-     "type": "task",
-     "title": "Ship results write-up",
-     "body": "Do the work for results write-up.",
-     "day": 23.9,
+     "type": "impl",
+     "title": "Implement send-time tuning",
+     "body": "Implement send-time tuning as described in the spec.",
+     "day": 8.9,
      "ready": "agent",
-     "blockedBy": [
-      "t8"
-     ],
-     "state": "closed"
+     "parent": "t5",
+     "state": "open"
     }
    ],
-   "day": 24.4
+   "day": 6.9
   },
   {
    "monthsAgo": 6,
@@ -1560,9 +1375,9 @@
     },
     {
      "key": "t3",
-     "type": "research",
-     "title": "Research table naming",
-     "body": "Gather prior art and constraints for table naming. End with a short recommendation.",
+     "type": "prototype",
+     "title": "Prototype table naming",
+     "body": "Build a throwaway prototype to answer how table naming should feel.",
      "day": 2.2,
      "state": "closed"
     },
@@ -1576,11 +1391,10 @@
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up schema registry",
-     "body": "Do the work for schema registry.",
+     "type": "research",
+     "title": "Research schema registry",
+     "body": "Gather prior art and constraints for schema registry. End with a short recommendation.",
      "day": 11.3,
-     "ready": "agent",
      "blockedBy": [
       "t1"
      ],
@@ -1588,22 +1402,20 @@
     },
     {
      "key": "t6",
-     "type": "task",
-     "title": "Ship initial backfill",
-     "body": "Do the work for initial backfill.",
+     "type": "grilling",
+     "title": "Settle the open questions on initial backfill",
+     "body": "Walk through the open questions on initial backfill and record the decisions.",
      "day": 10.1,
-     "ready": "human",
      "blockedBy": [
-      "t2",
-      "t3"
+      "t2"
      ],
      "state": "closed"
     },
     {
      "key": "t7",
-     "type": "prototype",
-     "title": "Prototype incremental loader",
-     "body": "Build a throwaway prototype to answer how incremental loader should feel.",
+     "type": "grilling",
+     "title": "Decide incremental loader",
+     "body": "Walk through the open questions on incremental loader and record the decisions.",
      "day": 8.9,
      "blockedBy": [
       "t3"
@@ -1612,39 +1424,26 @@
     },
     {
      "key": "t8",
-     "type": "task",
-     "title": "Wire up late-arriving data",
-     "body": "Do the work for late-arriving data.",
+     "type": "grilling",
+     "title": "Settle the open questions on late-arriving data",
+     "body": "Walk through the open questions on late-arriving data and record the decisions.",
      "day": 12.8,
-     "ready": "human",
-     "blockedBy": [
-      "t4",
-      "t1"
-     ],
      "state": "closed"
     },
     {
      "key": "t9",
-     "type": "task",
-     "title": "Ship row-level security",
-     "body": "Do the work for row-level security.",
+     "type": "research",
+     "title": "Research row-level security",
+     "body": "Gather prior art and constraints for row-level security. End with a short recommendation.",
      "day": 11.6,
-     "ready": "agent",
-     "blockedBy": [
-      "t1"
-     ],
      "state": "closed"
     },
     {
      "key": "t10",
-     "type": "prototype",
-     "title": "Prototype data quality tests",
-     "body": "Build a throwaway prototype to answer how data quality tests should feel.",
+     "type": "grilling",
+     "title": "Settle the open questions on data quality tests",
+     "body": "Walk through the open questions on data quality tests and record the decisions.",
      "day": 16.8,
-     "blockedBy": [
-      "t5",
-      "t6"
-     ],
      "state": "closed"
     },
     {
@@ -1655,17 +1454,17 @@
      "day": 15.5,
      "ready": "agent",
      "blockedBy": [
-      "t6"
+      "t6",
+      "t7"
      ],
      "state": "closed"
     },
     {
      "key": "t12",
-     "type": "task",
-     "title": "Ship cost alerts",
-     "body": "Do the work for cost alerts.",
+     "type": "grilling",
+     "title": "Settle the open questions on cost alerts",
+     "body": "Walk through the open questions on cost alerts and record the decisions.",
      "day": 19.5,
-     "ready": "human",
      "blockedBy": [
       "t7",
       "t8"
@@ -1674,9 +1473,9 @@
     },
     {
      "key": "t13",
-     "type": "prototype",
-     "title": "Prototype consumer onboarding",
-     "body": "Build a throwaway prototype to answer how consumer onboarding should feel.",
+     "type": "research",
+     "title": "Research consumer onboarding",
+     "body": "Gather prior art and constraints for consumer onboarding. End with a short recommendation.",
      "day": 18.2,
      "blockedBy": [
       "t8"
@@ -1685,11 +1484,10 @@
     },
     {
      "key": "t14",
-     "type": "task",
-     "title": "Wire up go-live review",
-     "body": "Do the work for go-live review.",
+     "type": "grilling",
+     "title": "Settle the open questions on go-live review",
+     "body": "Walk through the open questions on go-live review and record the decisions.",
      "day": 23.5,
-     "ready": "human",
      "blockedBy": [
       "t10"
      ],
@@ -1706,19 +1504,18 @@
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research extension points",
-     "body": "Gather prior art and constraints for extension points. End with a short recommendation.",
+     "type": "grilling",
+     "title": "Decide extension points",
+     "body": "Walk through the open questions on extension points and record the decisions.",
      "day": 4,
      "state": "closed"
     },
     {
      "key": "t2",
-     "type": "task",
-     "title": "Wire up sandbox model",
-     "body": "Do the work for sandbox model.",
+     "type": "research",
+     "title": "What do we know about sandbox model?",
+     "body": "Gather prior art and constraints for sandbox model. End with a short recommendation.",
      "day": 6.6,
-     "ready": "human",
      "blockedBy": [
       "t1"
      ],
@@ -1726,15 +1523,15 @@
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship manifest format",
-     "body": "Do the work for manifest format.",
-     "day": 9.2,
-     "ready": "agent",
+     "type": "grilling",
+     "title": "Decide manifest format",
+     "body": "Walk through the open questions on manifest format and record the decisions.",
+     "day": 13.1,
      "blockedBy": [
       "t2"
      ],
-     "state": "closed"
+     "state": "open",
+     "claimed": true
     },
     {
      "key": "t4",
@@ -1742,74 +1539,66 @@
      "title": "Prototype loader prototype",
      "body": "Build a throwaway prototype to answer how loader prototype should feel.",
      "day": 11.8,
-     "blockedBy": [
-      "t3"
-     ],
      "state": "closed"
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up permission prompts",
-     "body": "Do the work for permission prompts.",
-     "day": 17,
-     "ready": "agent",
-     "blockedBy": [
-      "t4"
-     ],
-     "state": "closed"
+     "type": "grilling",
+     "title": "Decide permission prompts",
+     "body": "Walk through the open questions on permission prompts and record the decisions.",
+     "day": 13.1,
+     "state": "open",
+     "claimed": true
     },
     {
      "key": "t6",
-     "type": "task",
-     "title": "Ship plugin API docs",
-     "body": "Do the work for plugin API docs.",
-     "day": 19.6,
-     "ready": "human",
+     "type": "research",
+     "title": "What do we know about plugin API docs?",
+     "body": "Gather prior art and constraints for plugin API docs. End with a short recommendation.",
+     "day": 13.1,
      "blockedBy": [
       "t5"
      ],
-     "state": "closed"
+     "state": "open"
     },
     {
      "key": "t7",
-     "type": "prototype",
-     "title": "Prototype sample plugin",
-     "body": "Build a throwaway prototype to answer how sample plugin should feel.",
-     "day": 22.2,
+     "type": "grilling",
+     "title": "Decide sample plugin",
+     "body": "Walk through the open questions on sample plugin and record the decisions.",
+     "day": 13.1,
      "blockedBy": [
       "t6"
      ],
-     "state": "closed"
+     "state": "open"
     },
     {
      "key": "t8",
-     "type": "task",
-     "title": "Wire up marketplace listing",
-     "body": "Do the work for marketplace listing.",
-     "day": 23.5,
-     "ready": "human",
+     "type": "grilling",
+     "title": "Settle the open questions on marketplace listing",
+     "body": "Walk through the open questions on marketplace listing and record the decisions.",
+     "day": 13.1,
      "blockedBy": [
       "t7"
      ],
-     "state": "open",
-     "claimed": true
+     "state": "open"
     }
    ],
-   "day": 22.6
+   "day": 12.2
   },
   {
    "monthsAgo": 4,
    "title": "Realtime collaboration",
    "body": "## Destination\n\nTwo people can edit the same document without stepping on each other.",
-   "state": "closed",
+   "state": "open",
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research CRDT versus OT",
-     "body": "Gather prior art and constraints for CRDT versus OT. End with a short recommendation.",
+     "type": "task",
+     "title": "Build CRDT versus OT",
+     "body": "Do the work for CRDT versus OT.",
      "day": 3.2,
+     "ready": "agent",
      "state": "closed"
     },
     {
@@ -1822,21 +1611,17 @@
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship transport options",
-     "body": "Do the work for transport options.",
+     "type": "research",
+     "title": "Research transport options",
+     "body": "Gather prior art and constraints for transport options. End with a short recommendation.",
      "day": 10.5,
-     "ready": "agent",
-     "blockedBy": [
-      "t1"
-     ],
      "state": "closed"
     },
     {
      "key": "t4",
-     "type": "prototype",
-     "title": "Prototype document model",
-     "body": "Build a throwaway prototype to answer how document model should feel.",
+     "type": "grilling",
+     "title": "Settle the open questions on document model",
+     "body": "Walk through the open questions on document model and record the decisions.",
      "day": 9.5,
      "blockedBy": [
       "t2",
@@ -1846,301 +1631,243 @@
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up cursor sync",
-     "body": "Do the work for cursor sync.",
+     "type": "prototype",
+     "title": "Prototype cursor sync",
+     "body": "Build a throwaway prototype to answer how cursor sync should feel.",
      "day": 8.6,
-     "ready": "agent",
      "blockedBy": [
-      "t1"
+      "t1",
+      "t2"
      ],
      "state": "closed"
     },
     {
      "key": "t6",
-     "type": "task",
-     "title": "Ship awareness UI",
-     "body": "Do the work for awareness UI.",
-     "day": 7.6,
-     "ready": "human",
+     "type": "grilling",
+     "title": "Settle the open questions on awareness UI",
+     "body": "Walk through the open questions on awareness UI and record the decisions.",
+     "day": 12.3,
      "blockedBy": [
-      "t2",
-      "t1"
+      "t2"
      ],
-     "state": "closed"
+     "state": "open"
     },
     {
      "key": "t7",
-     "type": "prototype",
-     "title": "Prototype op log storage",
-     "body": "Build a throwaway prototype to answer how op log storage should feel.",
-     "day": 15.9,
+     "type": "research",
+     "title": "Research op log storage",
+     "body": "Gather prior art and constraints for op log storage. End with a short recommendation.",
+     "day": 12.3,
      "blockedBy": [
-      "t3",
-      "t4"
+      "t3"
      ],
-     "state": "closed"
+     "state": "open"
     },
     {
      "key": "t8",
-     "type": "task",
-     "title": "Wire up compaction",
-     "body": "Do the work for compaction.",
-     "day": 14.9,
-     "ready": "human",
+     "type": "grilling",
+     "title": "Settle the open questions on compaction",
+     "body": "Walk through the open questions on compaction and record the decisions.",
+     "day": 12.3,
      "blockedBy": [
       "t4"
      ],
-     "state": "closed"
+     "state": "open"
     },
     {
      "key": "t9",
-     "type": "task",
-     "title": "Ship undo semantics",
-     "body": "Do the work for undo semantics.",
-     "day": 13.9,
-     "ready": "agent",
+     "type": "grilling",
+     "title": "Decide undo semantics",
+     "body": "Walk through the open questions on undo semantics and record the decisions.",
+     "day": 12.3,
      "blockedBy": [
-      "t5",
-      "t6"
+      "t5"
      ],
-     "state": "closed"
+     "state": "open"
     },
     {
      "key": "t10",
-     "type": "prototype",
-     "title": "Prototype offline edits",
-     "body": "Build a throwaway prototype to answer how offline edits should feel.",
-     "day": 12.9,
-     "blockedBy": [
-      "t6"
-     ],
-     "state": "closed"
+     "type": "grilling",
+     "title": "Settle the open questions on offline edits",
+     "body": "Walk through the open questions on offline edits and record the decisions.",
+     "day": 11,
+     "state": "open",
+     "claimed": true
     },
     {
      "key": "t11",
-     "type": "task",
-     "title": "Wire up permissions in realtime",
-     "body": "Do the work for permissions in realtime.",
-     "day": 16.1,
-     "ready": "agent",
-     "blockedBy": [
-      "t3",
-      "t4"
-     ],
-     "state": "closed"
+     "type": "research",
+     "title": "Research permissions in realtime",
+     "body": "Gather prior art and constraints for permissions in realtime. End with a short recommendation.",
+     "day": 11,
+     "state": "open",
+     "claimed": true
     },
     {
      "key": "t12",
-     "type": "task",
-     "title": "Ship comment threads",
-     "body": "Do the work for comment threads.",
-     "day": 15.1,
-     "ready": "human",
-     "blockedBy": [
-      "t4"
-     ],
-     "state": "closed"
+     "type": "grilling",
+     "title": "Settle the open questions on comment threads",
+     "body": "Walk through the open questions on comment threads and record the decisions.",
+     "day": 11,
+     "state": "open"
     },
     {
      "key": "t13",
-     "type": "prototype",
-     "title": "Prototype load test harness",
-     "body": "Build a throwaway prototype to answer how load test harness should feel.",
-     "day": 19.2,
-     "blockedBy": [
-      "t7"
-     ],
-     "state": "closed"
+     "type": "task",
+     "title": "Build load test harness",
+     "body": "Do the work for load test harness.",
+     "day": 11,
+     "ready": "agent",
+     "state": "open"
     },
     {
      "key": "t14",
-     "type": "task",
-     "title": "Wire up failure injection",
-     "body": "Do the work for failure injection.",
-     "day": 18.3,
-     "ready": "human",
-     "blockedBy": [
-      "t8",
-      "t9"
-     ],
-     "state": "closed"
+     "type": "grilling",
+     "title": "Settle the open questions on failure injection",
+     "body": "Walk through the open questions on failure injection and record the decisions.",
+     "day": 11,
+     "state": "open"
     },
     {
      "key": "t15",
-     "type": "task",
-     "title": "Ship reconnect logic",
-     "body": "Do the work for reconnect logic.",
-     "day": 17.3,
-     "ready": "agent",
-     "blockedBy": [
-      "t9"
-     ],
-     "state": "closed"
+     "type": "research",
+     "title": "Research reconnect logic",
+     "body": "Gather prior art and constraints for reconnect logic. End with a short recommendation.",
+     "day": 11,
+     "state": "open"
     },
     {
      "key": "t16",
-     "type": "prototype",
-     "title": "Prototype rollout flag",
-     "body": "Build a throwaway prototype to answer how rollout flag should feel.",
-     "day": 20.4,
-     "blockedBy": [
-      "t10",
-      "t11"
-     ],
-     "state": "closed"
+     "type": "grilling",
+     "title": "Settle the open questions on rollout flag",
+     "body": "Walk through the open questions on rollout flag and record the decisions.",
+     "day": 11,
+     "state": "open"
     },
     {
      "key": "t17",
-     "type": "task",
-     "title": "Wire up beta feedback triage",
-     "body": "Do the work for beta feedback triage.",
-     "day": 24.6,
-     "ready": "agent",
-     "blockedBy": [
-      "t13",
-      "t14"
-     ],
-     "state": "closed"
+     "type": "prototype",
+     "title": "Prototype beta feedback triage",
+     "body": "Build a throwaway prototype to answer how beta feedback triage should feel.",
+     "day": 11,
+     "state": "open"
     },
     {
      "key": "t18",
-     "type": "task",
-     "title": "Ship launch readiness",
-     "body": "Do the work for launch readiness.",
-     "day": 23.6,
-     "ready": "human",
-     "blockedBy": [
-      "t14"
-     ],
-     "state": "closed"
+     "type": "grilling",
+     "title": "Settle the open questions on launch readiness",
+     "body": "Walk through the open questions on launch readiness and record the decisions.",
+     "day": 11,
+     "state": "open"
     }
    ],
-   "day": 25.1
+   "day": 10.9
   },
   {
    "monthsAgo": 3,
    "title": "Saved views",
    "body": "## Destination\n\nUsers can save, share and pin filtered views of their data.",
-   "state": "closed",
+   "state": "open",
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research view model",
-     "body": "Gather prior art and constraints for view model. End with a short recommendation.",
-     "day": 4.9,
-     "state": "closed"
+     "type": "grilling",
+     "title": "Decide view model",
+     "body": "Walk through the open questions on view model and record the decisions.",
+     "day": 8,
+     "state": "open"
     },
     {
      "key": "t2",
      "type": "task",
      "title": "Wire up shareable URL format",
      "body": "Do the work for shareable URL format.",
-     "day": 9.1,
+     "day": 5.7,
      "ready": "human",
-     "blockedBy": [
-      "t1"
-     ],
      "state": "closed"
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship sharing permissions",
-     "body": "Do the work for sharing permissions.",
-     "day": 8.1,
-     "ready": "agent",
-     "blockedBy": [
-      "t1"
-     ],
+     "type": "grilling",
+     "title": "Decide sharing permissions",
+     "body": "Walk through the open questions on sharing permissions and record the decisions.",
+     "day": 4.1,
      "state": "closed"
     },
     {
      "key": "t4",
-     "type": "spec",
-     "title": "Spec: Saved views",
-     "body": "Spec for saved views spec; its implementation tickets hang below.",
-     "day": 26.2,
+     "type": "research",
+     "title": "What do we know about sort order?",
+     "body": "Gather prior art and constraints for sort order. End with a short recommendation.",
+     "day": 8,
      "blockedBy": [
-      "t2",
-      "t3"
+      "t1"
      ],
-     "state": "closed"
+     "state": "open"
     },
     {
      "key": "t5",
-     "type": "impl",
-     "title": "Implement save and rename",
-     "body": "Implement save and rename as described in the spec.",
-     "day": 20.6,
-     "ready": "agent",
-     "parent": "t4",
-     "state": "closed"
+     "type": "grilling",
+     "title": "Decide save and rename",
+     "body": "Walk through the open questions on save and rename and record the decisions.",
+     "day": 8,
+     "blockedBy": [
+      "t2"
+     ],
+     "state": "open"
     },
     {
      "key": "t6",
-     "type": "impl",
-     "title": "Add pin to sidebar",
-     "body": "Implement pin to sidebar as described in the spec.",
-     "day": 19.6,
-     "ready": "human",
-     "parent": "t4",
-     "state": "closed"
+     "type": "prototype",
+     "title": "Prototype pin to sidebar",
+     "body": "Build a throwaway prototype to answer how pin to sidebar should feel.",
+     "day": 8,
+     "blockedBy": [
+      "t3"
+     ],
+     "state": "open"
     },
     {
      "key": "t7",
-     "type": "impl",
-     "title": "Implement share with team",
-     "body": "Implement share with team as described in the spec.",
-     "day": 18.6,
-     "ready": "agent",
-     "parent": "t4",
-     "state": "closed"
+     "type": "grilling",
+     "title": "Decide share with team",
+     "body": "Walk through the open questions on share with team and record the decisions.",
+     "day": 8,
+     "blockedBy": [
+      "t4"
+     ],
+     "state": "open"
     },
     {
      "key": "t8",
-     "type": "impl",
-     "title": "Add default view per role",
-     "body": "Implement default view per role as described in the spec.",
-     "day": 22.8,
-     "ready": "human",
-     "parent": "t4",
-     "blockedBy": [
-      "t5",
-      "t6"
-     ],
-     "state": "closed"
+     "type": "research",
+     "title": "What do we know about default view per role?",
+     "body": "Gather prior art and constraints for default view per role. End with a short recommendation.",
+     "day": 8,
+     "state": "open"
     },
     {
      "key": "t9",
-     "type": "impl",
-     "title": "Implement view limits",
-     "body": "Implement view limits as described in the spec.",
-     "day": 25.9,
-     "ready": "agent",
-     "parent": "t4",
-     "blockedBy": [
-      "t6"
-     ],
-     "state": "closed"
+     "type": "grilling",
+     "title": "Decide view limits",
+     "body": "Walk through the open questions on view limits and record the decisions.",
+     "day": 8,
+     "state": "open"
     },
     {
      "key": "t10",
-     "type": "impl",
-     "title": "Add cleanup of stale views",
-     "body": "Implement cleanup of stale views as described in the spec.",
-     "day": 24.9,
-     "ready": "human",
-     "parent": "t4",
+     "type": "grilling",
+     "title": "Settle the open questions on cleanup of stale views",
+     "body": "Walk through the open questions on cleanup of stale views and record the decisions.",
+     "day": 6.6,
      "blockedBy": [
-      "t7",
+      "t4",
       "t5"
      ],
-     "state": "closed"
+     "state": "open"
     }
    ],
-   "day": 26.7
+   "day": 6.1
   },
   {
    "monthsAgo": 2,
@@ -2178,23 +1905,22 @@
     },
     {
      "key": "t4",
-     "type": "prototype",
-     "title": "Prototype unread counts",
-     "body": "Build a throwaway prototype to answer how unread counts should feel.",
-     "day": 8.8,
+     "type": "grilling",
+     "title": "Settle the open questions on unread counts",
+     "body": "Walk through the open questions on unread counts and record the decisions.",
+     "day": 16.9,
      "blockedBy": [
-      "t2",
-      "t1"
+      "t2"
      ],
-     "state": "closed"
+     "state": "open",
+     "claimed": true
     },
     {
      "key": "t5",
-     "type": "task",
-     "title": "Wire up bell menu",
-     "body": "Do the work for bell menu.",
+     "type": "research",
+     "title": "Research bell menu",
+     "body": "Gather prior art and constraints for bell menu. End with a short recommendation.",
      "day": 7.8,
-     "ready": "agent",
      "blockedBy": [
       "t1"
      ],
@@ -2202,14 +1928,12 @@
     },
     {
      "key": "t6",
-     "type": "task",
-     "title": "Ship email digest rules",
-     "body": "Do the work for email digest rules.",
+     "type": "grilling",
+     "title": "Settle the open questions on email digest rules",
+     "body": "Walk through the open questions on email digest rules and record the decisions.",
      "day": 16.1,
-     "ready": "human",
      "blockedBy": [
-      "t3",
-      "t4"
+      "t3"
      ],
      "state": "closed"
     },
@@ -2219,55 +1943,42 @@
      "title": "Prototype mark all read",
      "body": "Build a throwaway prototype to answer how mark all read should feel.",
      "day": 15.1,
-     "blockedBy": [
-      "t4"
-     ],
      "state": "closed"
     },
     {
      "key": "t8",
-     "type": "task",
-     "title": "Wire up per-channel settings",
-     "body": "Do the work for per-channel settings.",
+     "type": "grilling",
+     "title": "Settle the open questions on per-channel settings",
+     "body": "Walk through the open questions on per-channel settings and record the decisions.",
      "day": 14.1,
-     "ready": "human",
-     "blockedBy": [
-      "t5",
-      "t3"
-     ],
      "state": "closed"
     },
     {
      "key": "t9",
-     "type": "task",
-     "title": "Ship snooze",
-     "body": "Do the work for snooze.",
-     "day": 13.2,
-     "ready": "agent",
-     "blockedBy": [
-      "t3"
-     ],
-     "state": "closed"
+     "type": "research",
+     "title": "Research snooze",
+     "body": "Gather prior art and constraints for snooze. End with a short recommendation.",
+     "day": 16.9,
+     "state": "open"
     },
     {
      "key": "t10",
-     "type": "prototype",
-     "title": "Prototype mentions",
-     "body": "Build a throwaway prototype to answer how mentions should feel.",
+     "type": "grilling",
+     "title": "Settle the open questions on mentions",
+     "body": "Walk through the open questions on mentions and record the decisions.",
      "day": 17.5,
      "blockedBy": [
-      "t6"
+      "t6",
+      "t7"
      ],
-     "state": "open",
-     "claimed": true
+     "state": "open"
     },
     {
      "key": "t11",
-     "type": "task",
-     "title": "Wire up deep links",
-     "body": "Do the work for deep links.",
+     "type": "grilling",
+     "title": "Decide deep links",
+     "body": "Walk through the open questions on deep links and record the decisions.",
      "day": 17.5,
-     "ready": "agent",
      "blockedBy": [
       "t7",
       "t8"
@@ -2276,11 +1987,10 @@
     },
     {
      "key": "t12",
-     "type": "task",
-     "title": "Ship empty inbox state",
-     "body": "Do the work for empty inbox state.",
+     "type": "grilling",
+     "title": "Settle the open questions on empty inbox state",
+     "body": "Walk through the open questions on empty inbox state and record the decisions.",
      "day": 17.5,
-     "ready": "human",
      "blockedBy": [
       "t8"
      ],
@@ -2288,14 +1998,12 @@
     },
     {
      "key": "t13",
-     "type": "task",
-     "title": "Build launch comms",
-     "body": "Do the work for launch comms.",
+     "type": "research",
+     "title": "Research launch comms",
+     "body": "Gather prior art and constraints for launch comms. End with a short recommendation.",
      "day": 17.5,
-     "ready": "agent",
      "blockedBy": [
-      "t10",
-      "t11"
+      "t10"
      ],
      "state": "open"
     }
@@ -2310,41 +2018,41 @@
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research template gallery inspiration",
-     "body": "Gather prior art and constraints for template gallery inspiration. End with a short recommendation.",
+     "type": "grilling",
+     "title": "Decide template gallery inspiration",
+     "body": "Walk through the open questions on template gallery inspiration and record the decisions.",
      "day": 4.2,
      "state": "closed"
     },
     {
      "key": "t2",
-     "type": "grilling",
-     "title": "Settle the open questions on what a template contains",
-     "body": "Walk through the open questions on what a template contains and record the decisions.",
+     "type": "research",
+     "title": "What do we know about what a template contains?",
+     "body": "Gather prior art and constraints for what a template contains. End with a short recommendation.",
      "day": 3.2,
      "state": "closed"
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship workspace templates spec",
-     "body": "Do the work for workspace templates spec.",
-     "day": 7.3,
-     "ready": "agent",
+     "type": "grilling",
+     "title": "Decide workspace templates spec",
+     "body": "Walk through the open questions on workspace templates spec and record the decisions.",
+     "day": 11.7,
      "blockedBy": [
       "t1"
      ],
-     "state": "closed"
+     "state": "open",
+     "claimed": true
     },
     {
      "key": "t4",
-     "type": "prototype",
-     "title": "Prototype template storage",
-     "body": "Build a throwaway prototype to answer how template storage should feel.",
+     "type": "task",
+     "title": "Build template storage",
+     "body": "Do the work for template storage.",
      "day": 10.5,
+     "ready": "human",
      "blockedBy": [
-      "t2",
-      "t1"
+      "t2"
      ],
      "state": "closed"
     },
@@ -2355,8 +2063,7 @@
      "body": "Spec for apply template job; its implementation tickets hang below.",
      "day": 11.7,
      "blockedBy": [
-      "t3",
-      "t4"
+      "t3"
      ],
      "state": "open"
     },
@@ -2399,10 +2106,6 @@
      "day": 11.7,
      "ready": "agent",
      "parent": "t5",
-     "blockedBy": [
-      "t6",
-      "t7"
-     ],
      "state": "open"
     },
     {
@@ -2414,7 +2117,8 @@
      "ready": "human",
      "parent": "t5",
      "blockedBy": [
-      "t7"
+      "t7",
+      "t8"
      ],
      "state": "open"
     },
@@ -2427,8 +2131,7 @@
      "ready": "agent",
      "parent": "t5",
      "blockedBy": [
-      "t8",
-      "t6"
+      "t8"
      ],
      "state": "open"
     }
@@ -2443,68 +2146,60 @@
    "tickets": [
     {
      "key": "t1",
-     "type": "research",
-     "title": "Research palette conventions",
-     "body": "Gather prior art and constraints for palette conventions. End with a short recommendation.",
+     "type": "grilling",
+     "title": "Decide palette conventions",
+     "body": "Walk through the open questions on palette conventions and record the decisions.",
      "day": 0.8,
      "state": "closed"
     },
     {
      "key": "t2",
-     "type": "task",
-     "title": "Wire up action registry",
-     "body": "Do the work for action registry.",
-     "day": 2.5,
-     "ready": "human",
-     "blockedBy": [
-      "t1"
-     ],
-     "state": "open",
-     "claimed": true
+     "type": "grilling",
+     "title": "Settle the open questions on action registry",
+     "body": "Walk through the open questions on action registry and record the decisions.",
+     "day": 5.5,
+     "state": "open"
     },
     {
      "key": "t3",
-     "type": "task",
-     "title": "Ship fuzzy matching",
-     "body": "Do the work for fuzzy matching.",
-     "day": 2.5,
-     "ready": "agent",
+     "type": "research",
+     "title": "Research fuzzy matching",
+     "body": "Gather prior art and constraints for fuzzy matching. End with a short recommendation.",
+     "day": 3.8,
      "blockedBy": [
       "t1"
      ],
-     "state": "open"
+     "state": "closed"
     },
     {
      "key": "t4",
-     "type": "prototype",
-     "title": "Prototype keyboard shortcut map",
-     "body": "Build a throwaway prototype to answer how keyboard shortcut map should feel.",
-     "day": 2.5,
+     "type": "grilling",
+     "title": "Settle the open questions on keyboard shortcut map",
+     "body": "Walk through the open questions on keyboard shortcut map and record the decisions.",
+     "day": 3.4,
      "blockedBy": [
       "t1"
      ],
-     "state": "open"
+     "state": "closed"
     },
     {
      "key": "t5",
      "type": "task",
      "title": "Wire up palette shell UI",
      "body": "Do the work for palette shell UI.",
-     "day": 2.5,
+     "day": 5.5,
      "ready": "agent",
      "blockedBy": [
-      "t2",
-      "t3"
+      "t2"
      ],
      "state": "open"
     },
     {
      "key": "t6",
-     "type": "task",
-     "title": "Ship recent actions",
-     "body": "Do the work for recent actions.",
-     "day": 2.5,
-     "ready": "human",
+     "type": "grilling",
+     "title": "Settle the open questions on recent actions",
+     "body": "Walk through the open questions on recent actions and record the decisions.",
+     "day": 5.5,
      "blockedBy": [
       "t3"
      ],
@@ -2512,23 +2207,21 @@
     },
     {
      "key": "t7",
-     "type": "prototype",
-     "title": "Prototype context-aware actions",
-     "body": "Build a throwaway prototype to answer how context-aware actions should feel.",
-     "day": 2.5,
+     "type": "research",
+     "title": "Research context-aware actions",
+     "body": "Gather prior art and constraints for context-aware actions. End with a short recommendation.",
+     "day": 5.5,
      "blockedBy": [
-      "t4",
-      "t2"
+      "t4"
      ],
      "state": "open"
     },
     {
      "key": "t8",
-     "type": "task",
-     "title": "Wire up extension hooks",
-     "body": "Do the work for extension hooks.",
-     "day": 2.5,
-     "ready": "human",
+     "type": "grilling",
+     "title": "Settle the open questions on extension hooks",
+     "body": "Walk through the open questions on extension hooks and record the decisions.",
+     "day": 5.5,
      "blockedBy": [
       "t5"
      ],
@@ -2536,19 +2229,17 @@
     },
     {
      "key": "t9",
-     "type": "task",
-     "title": "Ship discoverability tour",
-     "body": "Do the work for discoverability tour.",
-     "day": 2.5,
-     "ready": "agent",
+     "type": "prototype",
+     "title": "Prototype discoverability tour",
+     "body": "Build a throwaway prototype to answer how discoverability tour should feel.",
+     "day": 5.5,
      "blockedBy": [
-      "t6",
-      "t7"
+      "t6"
      ],
      "state": "open"
     }
    ],
-   "day": 1.2
+   "day": 4.2
   }
  ]
 }

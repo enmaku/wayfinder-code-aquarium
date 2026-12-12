@@ -13,7 +13,10 @@ const now = new Date(2026, 11, 12, 15, 0)
 test('24 maps, one per month for the last two years', () => {
   const model = buildModel(buildDemoSnapshot(data, now))
   assert.equal(model.maps.length, 24)
-  assert.deepEqual(data.maps.map((m) => m.monthsAgo).sort((a, b) => a - b), [...Array(24).keys()])
+  assert.deepEqual(
+    data.maps.map((m) => m.monthsAgo).sort((a, b) => a - b),
+    [...Array(24).keys()],
+  )
   for (const map of model.maps) assert.ok(map.total > 0)
 })
 
@@ -36,7 +39,9 @@ test('closed tickets are spread across their month', () => {
   const sizable = model.maps.filter((m) => m.total >= 8 && m.issue.state === 'closed')
   assert.ok(sizable.length > 0)
   for (const map of sizable) {
-    const days = map.tickets.map((t) => new Date(byNumber.get(t.issue.number)!.closed_at!).getDate())
+    const days = map.tickets.map((t) =>
+      new Date(byNumber.get(t.issue.number)!.closed_at!).getDate(),
+    )
     assert.ok(Math.max(...days) - Math.min(...days) >= 10, map.issue.title)
   }
 })
@@ -95,4 +100,33 @@ test('sync service shows demo data with no repos and drops it once a repo is con
   await sync.sync(true)
   assert.equal(sync.demo, false)
   assert.deepEqual(Object.keys(sync.snapshots), [])
+})
+
+test('demo data is rebuilt on every load and never persisted', async () => {
+  const storage = createMemoryStorage({
+    snapshots: {
+      [DEMO_REPO]: {
+        schemaVersion: 2,
+        repo: DEMO_REPO,
+        fetchedAt: 1,
+        issues: [],
+        deps: {},
+        parents: {},
+      },
+    },
+  })
+  const sync = new WayfinderSync({
+    http: async () => {
+      throw new Error('offline')
+    },
+    storage,
+    now: () => now.getTime(),
+    setTimeout: () => 0,
+  })
+  await sync.init()
+  assert.ok(sync.snapshots[DEMO_REPO].issues.length > 0)
+  assert.equal(sync.snapshots[DEMO_REPO].fetchedAt, now.getTime())
+  sync.saveSettings({ ...sync.settings, repos: [{ repo: 'a/b', token: 'x' }] })
+  await sync.sync(true).catch(() => {})
+  assert.equal(JSON.stringify(storage.snapshots).includes(DEMO_REPO), false)
 })
