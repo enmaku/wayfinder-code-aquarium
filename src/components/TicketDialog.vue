@@ -17,9 +17,9 @@
 
         <div class="wf-modal-actions">
           <q-btn
-            color="primary"
+            outline
             no-caps
-            unelevated
+            class="wf-copy-btn"
             icon="mdi-content-copy"
             :label="`Copy ${commandName(ticket?.type ?? null)} command`"
             @click="claim.guardedCopy(ticket, target.issue)"

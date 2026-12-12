@@ -103,6 +103,10 @@ body {
   background: var(--background-primary);
   color: var(--text-normal);
 }
+/* Same outline button as "Open on GitHub", with the ticket type colour as its stroke. */
+.wf-dialog-card .wf-copy-btn.q-btn--outline:before {
+  border-color: var(--tc, currentColor);
+}
 .wf-dialog-card .wf-modal-body {
   max-height: 60vh;
   overflow-y: auto;
