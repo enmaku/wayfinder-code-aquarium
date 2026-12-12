@@ -157,10 +157,8 @@ function renderDesktopControls(right: HTMLElement, controls: ToolbarControls): v
     controls.setCompletedMaps(nextCompletedMaps(controls)),
   );
 
-  if (controls.mode === "aquarium") {
-    renderDeathControl(right, controls);
-    renderLabelsToggle(right, controls);
-  }
+  renderDeathControl(right, controls);
+  if (controls.mode === "aquarium") renderLabelsToggle(right, controls);
 
   if (controls.mode !== "aquarium") {
     // The aquarium is always animated, so it has no animation toggle.
@@ -227,25 +225,30 @@ function renderLabelsToggle(right: HTMLElement, controls: ToolbarControls): void
 
 function renderDeathControl(right: HTMLElement, controls: ToolbarControls): void {
   const { enabled, range } = controls.death;
+  const aquarium = controls.mode === "aquarium";
   const group = right.createDiv({ cls: "wf-death-group" });
   const skull = group.createEl("button", {
     cls: `wf-refresh wf-death-toggle${enabled ? " is-active" : ""}`,
     attr: {
-      "aria-label": enabled
-        ? "Codefish death on: hide old issues (click to turn off)"
-        : `Codefish death off: hide issues older than ${range.amount} ${range.unit}`,
+      "aria-label": aquarium
+        ? enabled
+          ? "Codefish death on: hide old issues (click to turn off)"
+          : `Codefish death off: hide issues older than ${range.amount} ${range.unit}`
+        : enabled
+        ? "Time filter on: old closed issues are faded (click to turn off)"
+        : `Time filter off: fade issues closed more than ${range.amount} ${range.unit} ago`,
       "aria-pressed": String(enabled),
     },
   });
-  setIcon(skull, "skull");
+  setIcon(skull, aquarium ? "skull" : "calendar");
   skull.addEventListener("click", () => controls.setDeath(!enabled, range));
   const arrow = group.createEl("button", {
     cls: "wf-refresh wf-death-arrow",
-    attr: { "aria-label": "Set codefish death age", "aria-haspopup": "dialog" },
+    attr: { "aria-label": aquarium ? "Set codefish death age" : "Set time filter range", "aria-haspopup": "dialog" },
   });
   setIcon(arrow, "chevron-down");
   arrow.addEventListener("click", () =>
-    new DeathRangeModal(controls.app, controls.death.range, (next) =>
+    new DeathRangeModal(controls.app, controls.death.range, aquarium, (next) =>
       controls.setDeath(controls.death.enabled, next),
     ).open(),
   );
@@ -255,7 +258,7 @@ class DeathRangeModal extends Modal {
   private amount: number;
   private unit: DeathUnit;
 
-  constructor(app: App, range: DeathRange, private onSave: (range: DeathRange) => void) {
+  constructor(app: App, range: DeathRange, private aquarium: boolean, private onSave: (range: DeathRange) => void) {
     super(app);
     this.amount = range.amount;
     this.unit = range.unit;
@@ -264,9 +267,11 @@ class DeathRangeModal extends Modal {
   onOpen(): void {
     const { contentEl } = this;
     contentEl.empty();
-    this.setTitle("Codefish death");
+    this.setTitle(this.aquarium ? "Codefish death" : "Time filter");
     contentEl.createEl("p", {
-      text: "Issues not updated within this range leave the aquarium.",
+      text: this.aquarium
+        ? "Issues not updated within this range leave the aquarium."
+        : "Issues closed longer ago than this are faded, and maps with nothing newer are hidden.",
       cls: "setting-item-description",
     });
     const row = contentEl.createDiv({ cls: "wf-death-row" });

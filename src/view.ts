@@ -65,7 +65,7 @@ export class WayfinderView extends ItemView {
     return stored === "false" ? "hide" : "show";
   }
 
-  /** Per-device: codefish death (aquarium only), default off, hiding issues older than 1 year. */
+  /** Per-device: codefish death / time filter (all modes), default off, hiding issues older than 1 year. */
   private get deathEnabled(): boolean {
     return window.localStorage.getItem(DEATH_ENABLED_KEY) === "true";
   }
@@ -78,9 +78,9 @@ export class WayfinderView extends ItemView {
     };
   }
 
-  /** Epoch ms before which closed nodes are dead, or undefined when death is off or not the aquarium. */
+  /** Epoch ms before which closed nodes are dead, or undefined when the death / time filter is off. */
   private activeDeathCutoff(): number | undefined {
-    return this.mode === "aquarium" && this.deathEnabled
+    return this.deathEnabled
       ? deathCutoff(this.deathRange, Date.now())
       : undefined;
   }
