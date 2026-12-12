@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import {
   DEFAULT_DEATH_RANGE,
   deathCutoff,
@@ -46,10 +46,19 @@ function readHiddenRepos(): string[] {
   }
 }
 
+/** What the toolbar can ask of the mounted graph canvas. */
+export interface CanvasControls {
+  fit: () => void
+  zoomBy: (factor: number) => void
+  respread: () => void
+}
+
 /** View state, kept per device in the nine `wayfinder-*` localStorage keys. */
 export const useViewStore = defineStore('view', () => {
   /** Not persisted: whether the settings dialog is open. */
   const settingsOpen = ref(false)
+  /** Not persisted: the mounted graph canvas, registered by GraphCanvasHost for the toolbar. */
+  const canvas = shallowRef<CanvasControls | null>(null)
   const mode = ref<ViewMode>(parseViewMode(read(MODE_KEY)) ?? 'graph')
   const animateSetting = ref(read(GRAPH_ANIMATE_KEY) === 'true')
   const hiddenRepoNames = ref<string[]>(readHiddenRepos())
@@ -127,6 +136,7 @@ export const useViewStore = defineStore('view', () => {
 
   return {
     settingsOpen,
+    canvas,
     mode,
     selectedMapKey,
     completedMaps,

@@ -263,6 +263,11 @@ function onDataUpdated(): void {
 
 onMounted(() => {
   mounted = true
+  view.canvas = {
+    fit: () => graph.fit(),
+    zoomBy: (f) => graph.zoomBy(f),
+    respread: () => graph.respread(),
+  }
   render()
 })
 
@@ -285,6 +290,7 @@ watch(
 
 onBeforeUnmount(() => {
   mounted = false
+  view.canvas = null
   for (const timer of lingeringMaps.values()) clearTimeout(timer)
   lingeringMaps.clear()
   hoverCards.clear()
