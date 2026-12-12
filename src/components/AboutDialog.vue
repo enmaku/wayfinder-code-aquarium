@@ -81,7 +81,7 @@
           <ul>
             <li><strong>Graph</strong>: the graph alone, filling the window.</li>
             <li>
-              <strong>Hybrid</strong>: the graph beside a list of each map's tickets grouped as
+              <strong>Work</strong>: the graph beside a list of each map's tickets grouped as
               Takeable, Claimed, Blocked, Specs and Resolved. Click a card for the details.
             </li>
             <li>

@@ -34,6 +34,7 @@
       <div class="wf-meta" @click="emit('open', ticket, map)">{{ metaText }}</div>
       <div class="wf-actions">
         <button
+          v-if="copyable"
           type="button"
           class="wf-iconbtn"
           :aria-label="`Copy ${commandName(ticket.type)} command`"
@@ -72,6 +73,8 @@ const props = defineProps<{
   ticket: Ticket
   map: MapTree
   changed?: boolean
+  /** Show the copy button: only for tickets that are takeable or claimed. */
+  copyable?: boolean
 }>()
 const emit = defineEmits<{ open: [ticket: Ticket, map: MapTree] }>()
 

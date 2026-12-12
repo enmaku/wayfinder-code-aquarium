@@ -418,12 +418,25 @@
 }
 
 .wf-pane-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   padding: 0.35rem 0 0.15rem;
   color: var(--wf-map, #a371f7);
   font-size: 0.68em;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+.wf-pane-title {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+/* Same case and spacing as the ticket cards' action icons, not the heading's caps. */
+.wf-pane-heading .wf-actions {
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 /* ── change flash + keyboard focus ── */

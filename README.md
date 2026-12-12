@@ -24,7 +24,7 @@ File, Add to Dock (or Share, Add to Home Screen on iOS).
 ## View modes
 
 - **Graph**: dependency-layered trees per map.
-- **Hybrid**: the graph beside a list of tickets grouped by actionability (frontier, blocked, resolved).
+- **Work**: the graph beside a list of tickets grouped by actionability (frontier, blocked, resolved).
 - **Code Aquarium**: the same graph as a living tank. Maps drift on a slow current and swim now and
   then. Click empty water to feed them; the camera only moves when you pan and zoom.
 

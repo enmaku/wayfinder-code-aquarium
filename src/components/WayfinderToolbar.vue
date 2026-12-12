@@ -238,7 +238,7 @@
       aria-label="Choose view mode"
       aria-haspopup="menu"
     >
-      <q-tooltip>Switch view: graph, hybrid or code aquarium (M cycles)</q-tooltip>
+      <q-tooltip>Switch view: graph, work or code aquarium (M cycles)</q-tooltip>
       <q-menu>
         <q-list dense>
           <q-item
@@ -347,7 +347,7 @@ const aquarium = computed(() => view.mode === 'aquarium')
 
 const modes: { mode: ViewMode; label: string; icon: string }[] = [
   { mode: 'graph', label: 'Graph', icon: 'mdi-graph-outline' },
-  { mode: 'hybrid', label: 'Hybrid', icon: 'mdi-view-split-vertical' },
+  { mode: 'hybrid', label: 'Work', icon: 'mdi-view-split-vertical' },
   { mode: 'aquarium', label: 'Code Aquarium', icon: 'mdi-fish' },
 ]
 const current = computed(() => modes.find((m) => m.mode === view.mode) ?? modes[0]!)
