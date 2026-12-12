@@ -73,18 +73,6 @@
       flat
       dense
       no-caps
-      icon="mdi-clipboard-arrow-right-outline"
-      class="wf-tb-btn"
-      aria-label="Copy command for the next takeable ticket"
-      @click="claim.copyNextTakeable()"
-    >
-      <q-tooltip>Copy the command for the next takeable ticket (N)</q-tooltip>
-    </q-btn>
-
-    <q-btn
-      flat
-      dense
-      no-caps
       label="Completed maps"
       class="wf-tb-btn wf-filter-toggle"
       :class="{
@@ -304,7 +292,6 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useClaimGuard } from '../composables/useClaimGuard'
 import { useSyncSummary } from '../composables/useSyncSummary'
 import { buildModel, issueKey, mergeModels } from '../domain/model'
 import type { CompletedMapsMode, ViewMode } from '../domain/view-state'
@@ -316,7 +303,6 @@ defineOptions({ name: 'WayfinderToolbar' })
 
 const store = useWayfinderStore()
 const view = useViewStore()
-const claim = useClaimGuard()
 const { text: syncText, stale: syncStale } = useSyncSummary()
 
 const timeOpen = ref(false)
