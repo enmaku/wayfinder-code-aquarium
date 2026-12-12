@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "quasar dev",
     "build": "quasar build -m pwa",
-    "build:pages": "GH_PAGES_BASE=/wayfinder-code-aquarium/ npm run build",
+    "build:pages": "npm run build",
     "typecheck": "vue-tsc --noEmit",
     "lint": "eslint -c ./eslint.config.js \"./src/**/*.{js,mjs,cjs,ts,vue}\" \"./test/**/*.ts\"",
     "format": "prettier --write \"**/*.{js,ts,vue,css,html,md,json}\" --ignore-path .prettierignore",

@@ -1,6 +1,7 @@
 # Build the Quasar PWA and publish it to GitHub Pages.
 #
 # One-time repo setup: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+# Served from the custom domain https://codeaquarium.com/ (root path, so no GH_PAGES_BASE).
 
 name: Deploy to GitHub Pages
 
@@ -34,8 +35,6 @@ jobs:
       - run: npm test
 
       - name: Build
-        env:
-          GH_PAGES_BASE: /wayfinder-code-aquarium/
         run: npm run build
 
       - uses: actions/configure-pages@v5

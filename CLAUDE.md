@@ -2,7 +2,8 @@
 
 Standalone PWA (Quasar 2 + Vue 3 + TypeScript, Vitest) that renders `wayfinder:map` GitHub issues
 as a living, force-directed graph / aquarium. Hosted on GitHub Pages at
-https://enmaku.github.io/wayfinder-code-aquarium/. Formerly an Obsidian plugin (final version at
+https://codeaquarium.com/ (custom domain; the old
+enmaku.github.io URL redirects there). Formerly an Obsidian plugin (final version at
 git tag `obsidian-plugin-final`); see README.md for user-facing docs.
 
 ## Commands
@@ -12,7 +13,7 @@ npm test            # Vitest units, offline; must pass before any ship
 npm run lint        # eslint over src/ and test/
 npm run typecheck   # vue-tsc --noEmit
 npm run build       # quasar build -m pwa -> dist/pwa
-npm run build:pages # same with GH_PAGES_BASE=/wayfinder-code-aquarium/
+npm run build:pages # same as build (site is served at the domain root)
 npm run icons       # regenerate PNG icons in public/ from icon-src/*.svg (sharp)
 GH_TOKEN=$(gh auth token) SMOKE_REPO=owner/name npm run smoke   # live invariant checks
 ```
@@ -28,7 +29,7 @@ Run all of test, lint, typecheck and `build:pages` before reporting work done.
 - `src/components/`, `src/layouts/`, `src/pages/`: Vue UI. `src/css/wayfinder.css` holds the graph styles.
 - `src-pwa/`: custom service worker (workbox InjectManifest) and manifest. It precaches the app
   shell only; `api.github.com` is network-only.
-- Hash router, so Pages needs no rewrites. `GH_PAGES_BASE` sets the public path.
+- Hash router, so Pages needs no rewrites. `GH_PAGES_BASE` sets the public path (unset = `/`, correct for codeaquarium.com).
 
 ## Hard constraints
 

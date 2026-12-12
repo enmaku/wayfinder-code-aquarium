@@ -1,6 +1,6 @@
 # Wayfinder Code Aquarium
 
-Live app: **https://enmaku.github.io/wayfinder-code-aquarium/**
+Live app: **https://codeaquarium.com/**
 
 An art-project take on [Wayfinder Maps](https://github.com/ocuclaw/obsidian-wayfinder): it reads the
 `wayfinder:map` issues in a GitHub repo and draws them as a living aquarium. Each map is a hub, its
