@@ -160,6 +160,29 @@ body {
 .wf-toolbar .wf-map-picker .q-field__append {
   color: inherit;
 }
+/* Same type as the .wf-tb-btn dropdowns (Quasar buttons are weight 500, line-height 1.715), centered. */
+.wf-toolbar .wf-map-picker .q-field__control,
+.wf-toolbar .wf-map-picker .q-field__native,
+.wf-toolbar .wf-map-picker .q-field__native > span {
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.715;
+}
+.wf-toolbar .wf-map-picker .q-field__native {
+  min-height: 0;
+  height: 100%;
+  padding-top: 0;
+  padding-bottom: 0;
+  align-items: center;
+}
+.wf-toolbar .wf-map-picker .q-field__control-container,
+.wf-toolbar .wf-map-picker .q-field__append {
+  height: 100%;
+  padding-top: 0;
+  padding-bottom: 0;
+  align-items: center;
+}
 .wf-toolbar .wf-map-picker {
   min-width: 12rem;
   max-width: min(24rem, 45vw);
