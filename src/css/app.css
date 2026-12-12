@@ -126,6 +126,9 @@ body {
   }
 }
 .wf-dialog-card {
+  /* Dialogs are portaled outside .wayfinder-view, so the HITL/AFK colours need defining here. */
+  --wf-afk: #7ec8ff;
+  --wf-hitl: #ffb680;
   width: 44rem;
   max-width: 95vw;
   border-left: 3px solid var(--tc, var(--text-faint));
