@@ -36,6 +36,10 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # Public beacon token, kept out of the source. Set with:
+          #   gh variable set CF_BEACON_TOKEN -R enmaku/wayfinder-code-aquarium
+          CF_BEACON_TOKEN: ${{ vars.CF_BEACON_TOKEN }}
 
       - uses: actions/configure-pages@v5
 

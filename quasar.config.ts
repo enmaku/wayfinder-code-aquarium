@@ -6,9 +6,14 @@ import { defineConfig } from '#q-app/wrappers'
 /** Public path for assets/router. CI sets `GH_PAGES_BASE` (e.g. `/wayfinder-code-aquarium/`). */
 const pagesBase = process.env.GH_PAGES_BASE || '/'
 
+/** Cloudflare Web Analytics token. CI sets it from the repo variable CF_BEACON_TOKEN; unset = no beacon. */
+const cfBeaconToken = process.env.CF_BEACON_TOKEN || ''
+
 export default defineConfig(() => {
   return {
     boot: ['pinia'],
+
+    htmlVariables: { cfBeaconToken },
 
     css: ['app.css'],
 
