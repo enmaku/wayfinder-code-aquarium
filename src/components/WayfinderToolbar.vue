@@ -4,12 +4,12 @@
       flat
       dense
       round
-      icon="mdi-compass-outline"
       class="wf-about-btn"
       aria-label="About Wayfinder Code Aquarium"
       aria-haspopup="dialog"
       @click="aboutOpen = true"
     >
+      <img :src="fishMark" alt="" class="wf-about-mark" />
       <q-tooltip>About Wayfinder Code Aquarium</q-tooltip>
     </q-btn>
     <AboutDialog v-model="aboutOpen" />
@@ -87,28 +87,30 @@
       flat
       dense
       no-caps
-      label="Completed maps"
-      class="wf-tb-btn wf-filter-toggle"
-      :class="{
-        'is-active': view.completedMaps === 'show',
-        'is-outlined': view.completedMaps === 'only',
-      }"
-      :aria-label="completedLabel"
-      :aria-pressed="view.completedMaps === 'only' ? 'mixed' : String(view.showCompletedMaps)"
-      @click="view.setCompletedMaps(nextCompleted)"
+      :label="currentCompleted.label"
+      icon-right="mdi-menu-down"
+      class="wf-tb-btn wf-completed-picker"
+      aria-label="Choose which maps to show"
+      aria-haspopup="menu"
     >
-      <q-tooltip>
-        <div class="wf-tip-title">Completed maps (click to cycle)</div>
-        <ul class="wf-tip-states">
-          <li
-            v-for="state in completedStates"
-            :key="state.mode"
-            :class="{ 'is-current': view.completedMaps === state.mode }"
+      <q-tooltip>Show open maps, all maps, or only completed maps</q-tooltip>
+      <q-menu>
+        <q-list dense>
+          <q-item
+            v-for="option in completedOptions"
+            :key="option.mode"
+            v-close-popup
+            clickable
+            :active="view.completedMaps === option.mode"
+            @click="view.setCompletedMaps(option.mode)"
           >
-            <strong>{{ state.name }}</strong> — {{ state.text }}
-          </li>
-        </ul>
-      </q-tooltip>
+            <q-item-section>{{ option.label }}</q-item-section>
+            <q-item-section v-if="view.completedMaps === option.mode" side>
+              <q-icon name="mdi-check" size="xs" />
+            </q-item-section>
+          </q-item>
+        </q-list>
+      </q-menu>
     </q-btn>
 
     <q-btn-group flat class="wf-tb-group">
@@ -226,6 +228,7 @@
       no-caps
       :icon="current.icon"
       :label="current.label"
+      icon-right="mdi-menu-down"
       class="wf-tb-btn wf-mode-picker"
       aria-label="Choose view mode"
       aria-haspopup="menu"
@@ -322,6 +325,7 @@ import { buildModel, issueKey, mergeModels } from '../domain/model'
 import type { CompletedMapsMode, ViewMode } from '../domain/view-state'
 import { useViewStore } from '../stores/view'
 import { useWayfinderStore } from '../stores/wayfinder'
+import fishMark from '../assets/fish-mark.svg'
 import AboutDialog from './AboutDialog.vue'
 import TimeFilterDialog from './TimeFilterDialog.vue'
 
@@ -382,21 +386,13 @@ const mapChoices = computed(() => {
 })
 const mapOptions = computed(() => [{ value: '', label: 'All maps' }, ...mapChoices.value])
 
-/** Hide → show → only → hide. */
-const nextCompleted = computed<CompletedMapsMode>(() =>
-  view.completedMaps === 'hide' ? 'show' : view.completedMaps === 'show' ? 'only' : 'hide',
-)
-const completedStates: { mode: CompletedMapsMode; name: string; text: string }[] = [
-  { mode: 'hide', name: 'Hidden', text: 'only open maps are shown' },
-  { mode: 'show', name: 'Shown', text: 'completed maps appear alongside open ones' },
-  { mode: 'only', name: 'Only', text: 'only completed maps are shown' },
+const completedOptions: { mode: CompletedMapsMode; label: string }[] = [
+  { mode: 'hide', label: 'Open maps' },
+  { mode: 'show', label: 'Open and completed maps' },
+  { mode: 'only', label: 'Completed maps' },
 ]
-const completedLabel = computed(() =>
-  nextCompleted.value === 'show'
-    ? 'Show completed maps'
-    : nextCompleted.value === 'only'
-      ? 'Show only completed maps'
-      : 'Hide completed maps',
+const currentCompleted = computed(
+  () => completedOptions.find((o) => o.mode === view.completedMaps) ?? completedOptions[0]!,
 )
 
 const deathLabel = computed(() => {

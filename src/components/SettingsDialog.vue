@@ -46,9 +46,13 @@
       <q-card-section>
         <div class="text-subtitle2 q-mb-xs">Repositories</div>
         <div class="text-caption text-grey-5 q-mb-sm">
-          Fine-grained personal access token with read-only Issues permission for the repo. Create
-          one at github.com → Settings → Developer settings → Fine-grained tokens. The token is
-          stored in this browser's local storage, in plain text, and only ever sent to GitHub.
+          Github's API severely limits unauthenticated requests, even to public repositories,
+          and denies access to private repositories outright.
+          You must therefore provide a fine-grained personal access token with read-only
+          Issues permission for each tracked repository. <br /><br />
+          Create them at github.com → Settings → Developer settings → Fine-grained tokens.
+          Such tokens have limited access and should not present a meaningful security risk,
+          are only stored in this browser's local storage, and only ever sent to GitHub.
         </div>
         <div v-if="draft.repos.length === 0" class="text-grey-6 q-mb-sm">
           No repositories configured yet.

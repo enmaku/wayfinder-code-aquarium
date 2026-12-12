@@ -104,6 +104,20 @@ body {
   min-height: 2.2rem;
   height: 2.2rem;
 }
+/* Match the map select to the toolbar dropdown buttons. */
+.wf-toolbar .wf-map-picker .q-field__control {
+  border-radius: 7px;
+  padding: 0 0.6rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.wf-toolbar .wf-map-picker .q-field__control::before {
+  border: 1px solid var(--background-modifier-border);
+}
+.wf-toolbar .wf-map-picker .q-field__native,
+.wf-toolbar .wf-map-picker .q-field__append {
+  color: inherit;
+}
 .wf-toolbar .wf-map-picker {
   min-width: 12rem;
   max-width: min(24rem, 45vw);
@@ -277,27 +291,6 @@ body {
   font-size: 0.85em;
 }
 
-/* Completed-maps tooltip: the current state is highlighted. */
-.wf-tip-title {
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-}
-.wf-tip-states {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.wf-tip-states li {
-  padding: 0.15rem 0.4rem;
-  border-left: 3px solid transparent;
-  opacity: 0.65;
-}
-.wf-tip-states li.is-current {
-  opacity: 1;
-  border-left-color: var(--interactive-accent);
-  background: rgba(255, 255, 255, 0.12);
-}
-
 /* "X" close button pinned to the top-right of a dialog card. */
 .wf-dialog-close {
   position: absolute;
@@ -336,8 +329,16 @@ body {
   min-width: 0;
   color: var(--text-accent);
 }
-.wf-about-btn .q-icon {
-  font-size: 2.2rem;
+.wf-about-mark {
+  display: block;
+  height: 1.8rem;
+  width: auto;
+}
+.wf-about-mark-lg {
+  height: 2.5rem;
+}
+.wf-about-btn:hover .wf-about-mark {
+  filter: brightness(1.15);
 }
 .wf-about-btn:hover {
   color: var(--text-normal);

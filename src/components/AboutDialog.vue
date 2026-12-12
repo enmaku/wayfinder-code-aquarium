@@ -11,7 +11,7 @@
         aria-label="Close"
       />
       <q-card-section class="row items-center no-wrap q-gutter-md">
-        <q-icon name="mdi-compass-outline" size="2.5rem" />
+        <img :src="fishMark" alt="" class="wf-about-mark wf-about-mark-lg" />
         <div>
           <div class="text-h6">Wayfinder Code Aquarium</div>
           <div class="text-caption text-grey-5">Installable web app · no server, no backend</div>
@@ -152,6 +152,7 @@
 </template>
 
 <script setup lang="ts">
+import fishMark from '../assets/fish-mark.svg'
 defineOptions({ name: 'AboutDialog' })
 
 const open = defineModel<boolean>({ default: false })

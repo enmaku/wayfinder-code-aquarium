@@ -159,17 +159,11 @@
 .wf-repo-filter {
   gap: 0.3rem;
 }
-.wf-filter-toggle,
+.wf-completed-picker,
 .wf-mode-picker {
   gap: 0.3rem;
   white-space: nowrap;
 }
-.wf-filter-toggle.is-outlined {
-  color: var(--wf-map, #a371f7);
-  border-color: var(--wf-map, #a371f7);
-  background: transparent;
-}
-.wf-filter-toggle.is-active,
 .wf-anim-toggle.is-active {
   color: var(--text-on-accent);
   background: var(--interactive-accent);
