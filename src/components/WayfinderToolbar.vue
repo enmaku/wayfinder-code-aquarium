@@ -79,9 +79,9 @@
     >
       <span class="wf-swatch" />
       <span class="wf-stat-num">{{ tally.open }}/{{ tally.total }}</span>
-      <span class="wf-stat-lbl">{{ type === 'map' ? 'maps' : type }}</span>
+      <span class="wf-stat-lbl">{{ statLabel(type) }}</span>
       <q-tooltip>
-        {{ type === 'map' ? 'maps' : type }} tickets: {{ tally.open }} open of {{ tally.total }}
+        {{ statLabel(type) }} tickets: {{ tally.open }} open of {{ tally.total }}
       </q-tooltip>
     </div>
 
@@ -366,6 +366,11 @@ const model = computed(() => {
     ),
   )
 })
+
+/** The toolbar's word for a ticket type. */
+function statLabel(type: string): string {
+  return type === 'map' ? 'maps' : type === 'impl' ? 'implement' : type
+}
 
 const visibleTallies = computed(() =>
   model.value.tallies.filter(
