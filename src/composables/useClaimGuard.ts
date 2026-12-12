@@ -48,7 +48,29 @@ export function useClaimGuard() {
     window.open(issue.html_url, '_blank', 'noopener,noreferrer')
   }
 
+  /** Copy the command for the newest takeable ticket, after the claim guard. */
+  function copyNextTakeable(): void {
+    const pick = store.pickNextTakeable()
+    if (pick.status === 'no-data') {
+      Notify.create({ message: 'Wayfinder: no data yet — sync first.', timeout: 4000 })
+      return
+    }
+    if (pick.status === 'none') {
+      Notify.create({ message: 'Wayfinder: no takeable tickets right now.', timeout: 4000 })
+      return
+    }
+    const { ticket } = pick
+    void guarded(pick.repo, ticket.issue.number, true, () => {
+      copyCommand(ticket, ticket.issue)
+      Notify.create({
+        message: `Next takeable: #${ticket.issue.number} ${ticket.issue.title}`,
+        timeout: 4000,
+      })
+    })
+  }
+
   return {
+    copyNextTakeable,
     guarded,
     copyText,
     copyCommand,

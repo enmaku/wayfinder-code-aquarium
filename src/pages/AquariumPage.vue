@@ -20,14 +20,20 @@
     <template v-else>
       <div v-if="store.configError" class="wf-error">{{ store.configError }}</div>
       <div v-for="line in errorLines" :key="line" class="wf-error">{{ line }}</div>
-      <GraphCanvasHost @open-ticket="onOpenTicket" />
+      <div class="wf-graph-body">
+        <GraphCanvasHost @open-ticket="onOpenTicket" />
+        <!-- PART B: hybrid mode side panel (collapsible per-map TicketList sections) goes here. -->
+      </div>
     </template>
+
+    <TicketDialog v-model="dialogOpen" :ticket="dialogTicket" :map="dialogMap" />
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import GraphCanvasHost from '../components/GraphCanvasHost.vue'
+import TicketDialog from '../components/TicketDialog.vue'
 import { useSyncScheduler } from '../composables/useSyncScheduler'
 import type { MapTree, Ticket } from '../domain/model'
 import { useViewStore } from '../stores/view'
@@ -49,9 +55,13 @@ const errorLines = computed(() => {
   })
 })
 
-/** Placeholder until the ticket dialog lands: open the issue on GitHub. */
+const dialogOpen = ref(false)
+const dialogTicket = ref<Ticket | null>(null)
+const dialogMap = ref<MapTree | null>(null)
+
 function onOpenTicket(ticket: Ticket | null, map: MapTree): void {
-  const issue = ticket ? ticket.issue : map.issue
-  window.open(issue.html_url, '_blank', 'noopener,noreferrer')
+  dialogTicket.value = ticket
+  dialogMap.value = map
+  dialogOpen.value = true
 }
 </script>

@@ -27,3 +27,171 @@ body {
   background: var(--background-primary);
   color: var(--text-normal);
 }
+
+/* ── toolbar ── */
+.wf-header {
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+.wf-title-row {
+  min-height: 32px;
+  padding-bottom: 0;
+}
+.wf-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.75rem 0.4rem;
+}
+.wf-toolbar .wf-sync-row {
+  flex-basis: 100%;
+}
+.wf-tb-btn {
+  color: var(--text-muted);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 5px;
+  padding: 0 0.4rem;
+  min-height: 2rem;
+}
+.wf-tb-group {
+  align-items: center;
+}
+.wf-tb-group .wf-tb-btn + .wf-tb-btn {
+  margin-left: -1px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.wf-tb-group .wf-tb-btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.wf-tb-btn.is-active {
+  color: var(--text-on-accent);
+  background: var(--interactive-accent);
+  border-color: var(--interactive-accent);
+}
+.wf-tb-btn.is-outlined {
+  color: var(--wf-map, #a371f7);
+  border-color: var(--wf-map, #a371f7);
+}
+.wf-toolbar .wf-map-picker {
+  min-width: 14rem;
+  max-width: min(24rem, 45vw);
+  height: auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.wf-refresh-now.is-syncing .q-icon {
+  animation: wf-spin 1s linear infinite;
+}
+@keyframes wf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wf-refresh-now.is-syncing .q-icon {
+    animation: none;
+  }
+}
+.wf-dialog-card {
+  width: 44rem;
+  max-width: 95vw;
+  background: var(--background-primary);
+  color: var(--text-normal);
+}
+.wf-dialog-card .wf-modal-body {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.wf-death-unit {
+  width: 8rem;
+}
+.wf-graph-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.wf-graph-body > .wf-graph-area {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── markdown (issue bodies and comments) ── */
+.wf-markdown {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.wf-markdown > :first-child {
+  margin-top: 0.4rem;
+}
+.wf-markdown h1,
+.wf-markdown h2,
+.wf-markdown h3,
+.wf-markdown h4 {
+  line-height: 1.25;
+  margin: 1rem 0 0.4rem;
+  font-weight: 700;
+}
+.wf-markdown h1 {
+  font-size: 1.4em;
+}
+.wf-markdown h2 {
+  font-size: 1.2em;
+}
+.wf-markdown h3 {
+  font-size: 1.05em;
+}
+.wf-markdown p,
+.wf-markdown ul,
+.wf-markdown ol {
+  margin: 0.4rem 0;
+}
+.wf-markdown ul,
+.wf-markdown ol {
+  padding-left: 1.4rem;
+}
+.wf-markdown a {
+  color: var(--text-accent);
+}
+.wf-markdown code {
+  font-family: var(--font-monospace);
+  font-size: 0.88em;
+  background: var(--background-secondary);
+  border-radius: 3px;
+  padding: 0.1em 0.3em;
+}
+.wf-markdown pre {
+  background: var(--background-secondary);
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  overflow-x: auto;
+}
+.wf-markdown pre code {
+  background: none;
+  padding: 0;
+}
+.wf-markdown blockquote {
+  margin: 0.5rem 0;
+  padding: 0.1rem 0.8rem;
+  border-left: 3px solid var(--background-modifier-border-hover);
+  color: var(--text-muted);
+}
+.wf-markdown table {
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+}
+.wf-markdown th,
+.wf-markdown td {
+  border: 1px solid var(--background-modifier-border);
+  padding: 0.25rem 0.6rem;
+}
+.wf-markdown img {
+  max-width: 100%;
+}
+.wf-markdown hr {
+  border: none;
+  border-top: 1px solid var(--background-modifier-border);
+}
