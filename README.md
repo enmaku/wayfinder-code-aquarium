@@ -62,3 +62,8 @@ Pushing to `main` deploys to GitHub Pages via `.github/workflows/publish.yml`.
 
 Fork and rewrite of Wayfinder Maps by Matthew Ford (MIT, see `LICENSE`). The last Obsidian plugin
 version is at git tag `obsidian-plugin-final`.
+
+## Also by the author
+
+Listed in the Projects menu of [focusdisorder.com](https://focusdisorder.com), whose source is
+[enmaku/portfolio-site](https://github.com/enmaku/portfolio-site).
