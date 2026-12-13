@@ -14,14 +14,34 @@
         <img :src="fishMark" alt="" class="wf-about-mark wf-about-mark-lg" />
         <div>
           <div class="text-h6">Wayfinder Aquarium</div>
-          <div class="text-caption text-grey-5">Installable web app · no server, no backend</div>
+          <div class="text-caption text-grey-5 wf-about-byline">
+            by
+            <a href="https://focusdisorder.com" target="_blank" rel="noopener noreferrer"
+              >David Perry</a
+            >
+          </div>
         </div>
       </q-card-section>
 
       <div class="wf-about-scroll">
         <q-card-section class="q-pt-none wf-about-body">
           <p>
-            Reads the <code>wayfinder:map</code> issues in your GitHub repositories and draws them
+            <strong>
+              A visualizer and work tool for
+              <a
+                href="https://github.com/mattpocock/skills"
+                target="_blank"
+                rel="noopener noreferrer"
+                >Matt Pocock Skills</a
+              >
+              /wayfinder workflows.
+            </strong>
+          </p>
+
+          <p>
+            Reads the
+            <code>wayfinder:map</code>
+            issues in your GitHub repositories and draws them
             as a living, force-directed graph. A <strong>map</strong> is a parent issue; its
             sub-issues are <strong>tickets</strong>, and GitHub's native "blocked by" relationships
             between them become the lines. A physics simulation lays the graph out: linked nodes
