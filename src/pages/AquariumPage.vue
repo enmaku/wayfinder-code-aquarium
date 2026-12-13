@@ -1,12 +1,22 @@
 <template>
   <q-page class="wayfinder-view wf-graph-mode wf-page" :style-fn="pageStyle">
-    <div v-if="store.ready && store.demo" class="wf-demo-banner" role="status">
+    <div v-if="store.ready && store.demo && !demoBannerHidden" class="wf-demo-banner" role="status">
       <q-icon name="mdi-flask-outline" size="sm" />
       <span>
         <strong>Demo mode.</strong> This is sample data, not your real maps. Add a repository to see
         your own.
       </span>
       <q-btn flat dense no-caps size="sm" label="Open settings" @click="view.settingsOpen = true" />
+      <q-btn
+        flat
+        dense
+        round
+        size="sm"
+        icon="mdi-close"
+        color="negative"
+        aria-label="Hide demo message"
+        @click="hideDemoBanner"
+      />
     </div>
 
     <div v-if="!store.ready" class="wf-empty">Loading…</div>
@@ -64,6 +74,26 @@ function pageStyle(offset: number, height: number): Record<string, string> {
 }
 
 defineOptions({ name: 'AquariumPage' })
+
+const DEMO_BANNER_KEY = 'wayfinder.demoBannerHidden'
+const demoBannerHidden = ref(readDemoBannerHidden())
+
+function readDemoBannerHidden(): boolean {
+  try {
+    return localStorage.getItem(DEMO_BANNER_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function hideDemoBanner(): void {
+  demoBannerHidden.value = true
+  try {
+    localStorage.setItem(DEMO_BANNER_KEY, '1')
+  } catch {
+    // Storage unavailable: the banner stays hidden for this session only.
+  }
+}
 
 const store = useWayfinderStore()
 const view = useViewStore()
