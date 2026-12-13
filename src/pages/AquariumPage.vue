@@ -75,24 +75,10 @@ function pageStyle(offset: number, height: number): Record<string, string> {
 
 defineOptions({ name: 'AquariumPage' })
 
-const DEMO_BANNER_KEY = 'wayfinder.demoBannerHidden'
-const demoBannerHidden = ref(readDemoBannerHidden())
-
-function readDemoBannerHidden(): boolean {
-  try {
-    return localStorage.getItem(DEMO_BANNER_KEY) === '1'
-  } catch {
-    return false
-  }
-}
+const demoBannerHidden = ref(false)
 
 function hideDemoBanner(): void {
   demoBannerHidden.value = true
-  try {
-    localStorage.setItem(DEMO_BANNER_KEY, '1')
-  } catch {
-    // Storage unavailable: the banner stays hidden for this session only.
-  }
 }
 
 const store = useWayfinderStore()
