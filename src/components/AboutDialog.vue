@@ -32,7 +32,7 @@
                 href="https://github.com/mattpocock/skills"
                 target="_blank"
                 rel="noopener noreferrer"
-                >Matt Pocock Skills</a
+                >mattpocock/skills</a
               >
               /wayfinder workflows.
             </strong>
