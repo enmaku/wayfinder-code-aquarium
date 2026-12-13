@@ -92,8 +92,8 @@
               its tickets are hidden.
             </li>
             <li>
-              New tickets grow in when a sync finds them, changed ones pulse, and a map that has
-              just been completed celebrates before it settles.
+              New tickets grow in when a sync finds them, changed tickets pulse, and a map that has
+              just been completed plays a satisfying celebration animation before it settles.
             </li>
           </ul>
 
@@ -101,16 +101,19 @@
           <ul>
             <li>
               <strong>Work</strong>: the graph beside a list of each map's tickets grouped as
-              Takeable, Claimed, Blocked, Specs and Resolved. Click a card for the details.
+              Takeable, Claimed, Blocked, Specs and Resolved. Click a card for the details, click the
+              external link button to view it on github or click the provided copy button to get the
+              <code>/wayfinder</code> command for that ticket.
             </li>
             <li>
-              <strong>Aquarium</strong>: the same data as a living tank. Maps drift on a slow
-              current and swim now and then; click empty water to feed them.
+              <strong>Aquarium</strong>: the same data, but displayed as a living tank. Maps drift
+              on a slow current and swim around. Click empty water to feed them.
             </li>
             <li>
               <strong>Recommended way to watch the aquarium:</strong> show only completed maps and turn
-              on a death age filter so old completed work drops out. New codefish will appear as maps are completed, and they
-              will swim around until they are filtered out by age. It's like printing dopamine.
+              on a death age filter so old completed work drops out. New codefish will appear as maps
+              are completed, and they will swim around until they are filtered out by age. Feed your codefish
+              occasionally and enjoy the results of a job well done.
             </li>
           </ul>
 
@@ -159,10 +162,6 @@
               <strong>Nothing is stored anywhere but this browser:</strong> settings and your token
               (plain text, in localStorage), view preferences (localStorage), and the last sync of
               your issues (IndexedDB). Clearing site data removes all of it.
-            </li>
-            <li>
-              Issue text is untrusted, so descriptions and comments are sanitized before they are
-              rendered, and a ticket whose blockers can't be verified is never treated as unblocked.
             </li>
           </ul>
         </q-card-section>

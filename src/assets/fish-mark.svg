@@ -2,13 +2,13 @@
   <defs><linearGradient id="hull" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#39c5bb"/><stop offset=".55" stop-color="#58a6ff"/><stop offset="1" stop-color="#a371f7"/></linearGradient></defs>
   <!-- A fish drawn as a node graph, in the app's issue-type colors. -->
   <g transform="translate(-14 0)">
-    <path d="M84 256 L164 166 L264 134 L346 194 L374 256 L346 318 L264 378 L164 346 Z M374 256 L456 166 L436 256 L456 346 Z" fill="url(#hull)" fill-opacity=".4" stroke="url(#hull)" stroke-opacity=".4" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M84 256 L164 166 L264 134 L346 194 L374 256 L346 318 L264 378 L164 346 Z M374 256 L456 166 L436 256 L456 346 Z" fill="none" stroke="url(#hull)" stroke-opacity=".4" stroke-width="10" stroke-linejoin="round"/>
     <g stroke="#d6f3ee" stroke-opacity=".8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none">
       <path d="M84 256 L164 166 L264 134 L346 194 L374 256 L346 318 L264 378 L164 346 Z"/>
       <path d="M374 256 L456 166 L436 256 L456 346 Z"/>
       <path d="M164 166 L164 346 M264 134 L264 378 M264 256 L164 166 M264 256 L346 194 M264 256 L346 318 M264 256 L164 346 M264 256 L374 256"/>
     </g>
-    <g stroke="#0b2428" stroke-width="7">
+    <g stroke="#1e1e1e" stroke-width="7">
       <circle cx="84" cy="256" r="22" fill="#e3b341"/>
       <circle cx="164" cy="166" r="22" fill="#3fb950"/>
       <circle cx="264" cy="134" r="26" fill="#58a6ff"/>
