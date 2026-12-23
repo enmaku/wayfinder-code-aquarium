@@ -2,7 +2,7 @@
  * Force-directed dependency graph (Gource-style): every map and ticket is a
  * color-coded circle; map hubs anchor their tickets, blockers link outward to
  * what they block. The canvas outlives individual renders — the view rebuilds
- * its DOM on every data change, so node positions, pins and the viewport are
+ * its DOM on every data change, so node positions and the viewport are
  * kept here and re-applied on each mount.
  */
 import {
@@ -283,7 +283,6 @@ export class GraphCanvas {
     requestFrames: () => this.requestFrame(),
   })
   /** Tickets the user dragged into place. Map hubs are never in here: dragging one only moves it. */
-  private pinned = new Set<string>()
   // Map hubs are free: gravity and the view's edges move them, and a new map is packed
   // into place by the first layout it appears in. Dragging a hub forces it somewhere
   // and lets go.
@@ -612,7 +611,7 @@ export class GraphCanvas {
 
   /**
    * Lay the visible maps out again the way a cold load does: every map is packed
-   * afresh and every node not pinned by the user is re-seeded around it.
+   * afresh and every node is re-seeded around it.
    */
   respread(): void {
     if (!this.options || !this.shown) return
@@ -626,13 +625,13 @@ export class GraphCanvas {
     })
   }
 
-  /** Drop every node's position (but not the user's pins) so the next layout starts afresh. */
+  /** Drop every node's position so the next layout starts afresh. */
   private forgetLayout(graph: GraphData): void {
     for (const node of graph.nodes) {
       if (node.kind !== 'map') continue
       this.measuredDiscs.delete(node.id)
     }
-    this.simNodes = new Map([...this.simNodes].filter(([id]) => this.pinned.has(id)))
+    this.simNodes = new Map()
   }
 
   /**
@@ -696,7 +695,7 @@ export class GraphCanvas {
   /**
    * Place `hubs` by packing every map's disc (see map-packing.ts) around the maps
    * already there, and hold them there until the layout lets go. Each map moves
-   * whole: its tickets shift with the hub, except ones the user pinned.
+   * whole: its tickets shift with the hub.
    */
   private packMaps(hubs: SimNode[]): void {
     if (hubs.length === 0) return
@@ -730,7 +729,7 @@ export class GraphCanvas {
     }
     for (const node of this.simNodes.values()) {
       const delta = node.data.mapId !== null ? shift.get(node.data.mapId) : undefined
-      if (!delta || this.pinned.has(node.id)) continue
+      if (!delta) continue
       node.x = (node.x ?? 0) + delta[0]
       node.y = (node.y ?? 0) + delta[1]
       node.vx = node.vy = 0
@@ -1013,22 +1012,13 @@ export class GraphCanvas {
             : data.closed && !this.options?.vividCompleted
               ? R_CLOSED
               : R_OPEN
-      if (data.kind === 'map') {
-        // Hubs are free; only one being dragged right now is held.
-        if (this.gesture?.node !== node) {
-          node.fx = null
-          node.fy = null
-        }
-      } else if (this.pinned.has(data.id)) {
-        node.fx = node.fx ?? node.x
-        node.fy = node.fy ?? node.y
-      } else {
+      // Nodes are free; only one being dragged right now is held.
+      if (this.gesture?.node !== node) {
         node.fx = null
         node.fy = null
       }
       next.set(data.id, node)
     })
-    for (const id of this.pinned) if (!next.has(id)) this.pinned.delete(id)
     for (const id of [...this.fading.keys()]) if (!next.has(id)) this.fading.delete(id)
     for (const id of [...this.growing.keys()]) if (!next.has(id)) this.growing.delete(id)
     this.freshHubs = fresh
@@ -1303,7 +1293,6 @@ export class GraphCanvas {
         this.attachNodeHandlers(fresh, node)
         el = fresh
       }
-      el.classList.toggle('wf-gnode-pinned', this.pinned.has(data.id))
       if (entering.has(data.id)) el.classList.add('wf-gnode-enter')
       const pulse = pulses.get(data.id)
       if (pulse) this.addPulse(el, node, pulse)
@@ -1329,7 +1318,7 @@ export class GraphCanvas {
   }
 
   /**
-   * A node's markup, without event handlers, pin state or pulse: those are applied
+   * A node's markup, without event handlers or pulse: those are applied
    * separately so the markup alone says whether an existing element is still current.
    */
   private buildNode(node: SimNode): SVGGElement {
@@ -1619,18 +1608,13 @@ export class GraphCanvas {
       this.gesture = null
       svg.classList.remove('is-dragging')
       if (gesture.node && gesture.moved) {
+        // A node is forced where the user put it, then let go: gravity, the edges and
+        // repulsion take over from there.
         const node = gesture.node
-        if (node.data.kind === 'map') {
-          // A hub is forced where the user put it, then let go: gravity, the edges and
-          // repulsion take over from there.
-          node.fx = null
-          node.fy = null
-          node.vx = 0
-          node.vy = 0
-        } else {
-          this.pinned.add(node.id)
-          this.nodeEls.get(node.id)?.classList.add('wf-gnode-pinned')
-        }
+        node.fx = null
+        node.fy = null
+        node.vx = 0
+        node.vy = 0
         this.sim.alphaTarget(this.baseTarget())
       } else if (gesture.node && !cancelled) {
         this.activate(gesture.node)
@@ -1678,32 +1662,9 @@ export class GraphCanvas {
         },
       })
     }
-    if (this.pinned.size > 0) items.push('separator')
-    if (this.pinned.has(node.id)) {
-      items.push({ label: 'Unpin', icon: 'pin-off-outline', action: () => this.unpin([node.id]) })
-    }
-    if (this.pinned.size > 0) {
-      items.push({
-        label: 'Unpin all',
-        icon: 'pin-off-outline',
-        action: () => this.unpin([...this.pinned]),
-      })
-    }
     options.onNodeMenu(event, items)
   }
 
-  /** Release dragged tickets. */
-  private unpin(ids: string[]): void {
-    for (const id of ids) {
-      this.pinned.delete(id)
-      this.nodeEls.get(id)?.classList.remove('wf-gnode-pinned')
-      const node = this.simNodes.get(id)
-      if (!node || node.data.kind === 'map') continue
-      node.fx = null
-      node.fy = null
-    }
-    this.heat(HEAT_RESHAPE)
-  }
 }
 
 function edgeClass(link: GraphLink, nodes: Map<string, SimNode>): string {

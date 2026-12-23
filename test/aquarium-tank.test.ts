@@ -56,7 +56,7 @@ test('hitting a wall removes the outward speed only, so a node slides along it',
   assert.equal(back.vx, 4)
 })
 
-test('pinned nodes are held inside the view too', () => {
+test('held (dragged) nodes are kept inside the view too', () => {
   const a: TankNode = { x: 1100, y: 100, vx: 0, vy: 0, fx: 1100, fy: 100 }
   confineToFrame([a], frame, () => dot)
   assert.equal(a.fx, 1000 - 10 - TANK_PAD)

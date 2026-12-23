@@ -5,7 +5,7 @@
  * The aquarium's camera never moves on its own (only the user pans and zooms it), so the view is the
  * tank. After every simulation step each node is put back inside the view, whole: its dot and its label
  * stay on screen. A node pushed against a wall loses its outward speed, so it slides along the wall
- * instead of piling up; pinned nodes are held inside too. The walls move with the view: panning or
+ * instead of piling up; a node being dragged is held inside too. The walls move with the view: panning or
  * zooming in carries whatever is on the wall's side along with it.
  */
 

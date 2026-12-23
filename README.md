@@ -28,7 +28,7 @@ File, Add to Dock (or Share, Add to Home Screen on iOS).
   then. Click empty water to feed them; the camera only moves when you pan and zoom.
 
 Hover a ticket for a summary, click for details (rendered description, blockers, comments, copy
-`/wayfinder` command), right-click for copy/open/unpin. Drag a ticket to pin it; drag the background
+`/wayfinder` command), right-click for copy/open. Drag a node to nudge it; drag the background
 to pan, scroll to zoom, **Fit** to re-enable auto-fit.
 
 ## Keyboard shortcuts

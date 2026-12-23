@@ -112,7 +112,7 @@ test('a longer tail makes the hub push harder, up to a cap', () => {
   assert.equal(push(20), push(8))
 })
 
-test('a hub being dragged (pinned) is not steered', () => {
+test('a hub being dragged (held) is not steered', () => {
   const clock = { ms: 0 }
   const hub = node('m', true, 'm')
   hub.fx = 0

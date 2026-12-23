@@ -840,9 +840,6 @@
   stroke-width: 1.2;
   stroke-dasharray: 2 2;
 }
-.wf-gnode-pinned .wf-gnode-dot {
-  stroke: var(--text-muted);
-}
 /* Node glow, in every view: a gradient bloom behind each ticket and a translucent ring round each map
    hub, not drop-shadow filters, which repainted every moving node every frame. Hundreds of nodes
    crawled with them (about 1.6 fps at 1,000 nodes). The bloom is the ticket's halo circle, enlarged with the CSS r property and

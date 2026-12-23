@@ -121,7 +121,7 @@
           <p>
             Hover a node for a summary and click for details: the rendered description, blockers,
             comments and a button that copies the <code>/wayfinder</code> command for that ticket.
-            Right-click for copy, open and unpin. Drag a ticket to pin it, drag the background to
+            Right-click for copy and open. Drag a node to nudge it, drag the background to
             pan, scroll to zoom, and press <strong>Fit</strong> to bring everything back into view.
             Press <kbd>?</kbd> to open this dialog.
           </p>
