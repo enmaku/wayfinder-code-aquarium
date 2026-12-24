@@ -147,7 +147,6 @@ function trackClosedMaps(model: Model): void {
   )
   const celebrating =
     !view.showCompletedMaps &&
-    view.graphAnimate &&
     !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   if (celebrating) {
     for (const key of newlyCompleted(prevMapClosed, closed)) {
@@ -225,10 +224,9 @@ function render(): void {
     return
   }
   emptyText.value = ''
-  host.classList.toggle('wf-graph-still', !view.graphAnimate)
   graph.mount(host, visible.maps, visible.orphans, {
     hoverCards,
-    animate: view.graphAnimate,
+    animate: true,
     aquarium: view.mode === 'aquarium',
     vividCompleted: view.mode === 'aquarium' && view.completedMaps === 'only',
     deathCutoff: view.activeDeathCutoff(),
@@ -280,7 +278,6 @@ watch(
     view.mode,
     view.selectedMapKeys,
     view.completedMaps,
-    view.animateSetting,
     view.nodeLabels,
     view.deathEnabled,
     view.deathRange,

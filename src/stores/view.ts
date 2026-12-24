@@ -12,7 +12,6 @@ import {
 import type { MapTree } from '../domain/model'
 
 const MODE_KEY = 'wayfinder-view-mode'
-const GRAPH_ANIMATE_KEY = 'wayfinder-graph-animate'
 const HIDDEN_REPOS_KEY = 'wayfinder-hidden-repos'
 const SELECTED_MAP_KEY = 'wayfinder-selected-map'
 const SELECTED_MAPS_KEY = 'wayfinder-selected-maps'
@@ -82,7 +81,6 @@ export const useViewStore = defineStore('view', () => {
   /** Maps whose Resolved group has had its first-seen default applied. */
   const resolvedDefaulted = new Set<string>()
   const mode = ref<ViewMode>(parseViewMode(read(MODE_KEY)) ?? 'hybrid')
-  const animateSetting = ref(read(GRAPH_ANIMATE_KEY) !== 'false')
   const hiddenRepoNames = ref<string[]>(readHiddenRepos())
   const selectedMapKeys = ref<string[]>(readSelectedMaps())
   const completedMaps = ref<CompletedMapsMode>(
@@ -100,8 +98,6 @@ export const useViewStore = defineStore('view', () => {
   })
 
   const showCompletedMaps = computed(() => completedMaps.value !== 'hide')
-  /** The aquarium is always in motion; other modes follow the setting. */
-  const graphAnimate = computed(() => mode.value === 'aquarium' || animateSetting.value)
 
   function toggleCollapsed(key: string): void {
     if (!collapsed.delete(key)) collapsed.add(key)
@@ -119,10 +115,6 @@ export const useViewStore = defineStore('view', () => {
   function setMode(next: ViewMode): void {
     mode.value = next
     write(MODE_KEY, next)
-  }
-  function toggleAnimate(): void {
-    animateSetting.value = !animateSetting.value
-    write(GRAPH_ANIMATE_KEY, String(animateSetting.value))
   }
   function setSelectedMaps(keys: readonly string[]): void {
     selectedMapKeys.value = [...keys]
@@ -190,14 +182,11 @@ export const useViewStore = defineStore('view', () => {
     selectedMapKeys,
     completedMaps,
     showCompletedMaps,
-    graphAnimate,
-    animateSetting,
     nodeLabels,
     deathEnabled,
     deathRange,
     hiddenRepoNames,
     setMode,
-    toggleAnimate,
     setSelectedMaps,
     setCompletedMaps,
     applyDemoDefaults,

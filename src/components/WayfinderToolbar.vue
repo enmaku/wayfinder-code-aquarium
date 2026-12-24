@@ -131,23 +131,28 @@
       </q-btn>
     </q-btn-group>
 
-    <div
-      v-for="{ type, tally } in visibleTallies"
-      :key="type"
-      class="wf-stat"
-      :class="`wf-t-${type}`"
-      :aria-label="`${type}: ${tally.open} open of ${tally.total} total`"
+    <q-btn
+      flat
+      dense
+      class="wf-tb-btn wf-legend-btn"
+      aria-label="Show the color legend"
+      aria-haspopup="dialog"
+      @click="legendOpen = true"
     >
-      <span class="wf-swatch" />
-      <span class="wf-stat-num">{{ tally.open }}/{{ tally.total }}</span>
-      <span class="wf-stat-lbl">{{ statLabel(type) }}</span>
-      <q-tooltip>
-        {{ statLabel(type) }} tickets: {{ tally.open }} open of {{ tally.total }}
-      </q-tooltip>
-    </div>
+      <svg class="wf-legend-icon" viewBox="0 0 20 20" aria-hidden="true">
+        <circle class="wf-t-grilling" cx="3.5" cy="4.5" r="2.4" />
+        <circle class="wf-t-research" cx="3.5" cy="10" r="2.4" />
+        <circle class="wf-t-prototype" cx="3.5" cy="15.5" r="2.4" />
+        <rect x="8" y="3.5" width="10.5" height="2" rx="1" />
+        <rect x="8" y="9" width="10.5" height="2" rx="1" />
+        <rect x="8" y="14.5" width="10.5" height="2" rx="1" />
+      </svg>
+      <q-tooltip>What the node colors mean</q-tooltip>
+    </q-btn>
 
     <q-space />
 
+    <LegendDialog v-model="legendOpen" />
     <TimeFilterDialog
       v-model="timeOpen"
       :range="view.deathRange"
@@ -168,21 +173,6 @@
     >
       <q-tooltip>{{
         view.nodeLabels ? 'Hide issue numbers on fish' : 'Show issue numbers on fish'
-      }}</q-tooltip>
-    </q-btn>
-    <q-btn
-      v-else
-      flat
-      dense
-      icon="mdi-waves"
-      class="wf-tb-btn wf-anim-toggle"
-      :class="{ 'is-filtering': view.animateSetting }"
-      :aria-label="view.animateSetting ? 'Turn graph animation off' : 'Turn graph animation on'"
-      :aria-pressed="String(view.animateSetting)"
-      @click="view.toggleAnimate()"
-    >
-      <q-tooltip>{{
-        view.animateSetting ? 'Turn graph animation off' : 'Turn graph animation on'
       }}</q-tooltip>
     </q-btn>
 
@@ -312,18 +302,6 @@
     >
       <q-tooltip>Settings</q-tooltip>
     </q-btn>
-
-    <q-btn
-      flat
-      dense
-      round
-      icon="mdi-information-outline"
-      class="wf-tb-btn"
-      aria-label="About Wayfinder Aquarium"
-      @click="view.aboutOpen = true"
-    >
-      <q-tooltip>About Wayfinder Aquarium</q-tooltip>
-    </q-btn>
   </div>
 </template>
 
@@ -335,6 +313,7 @@ import type { CompletedMapsMode, ViewMode } from '../domain/view-state'
 import { useViewStore } from '../stores/view'
 import { useWayfinderStore } from '../stores/wayfinder'
 import fishMark from '../assets/fish-mark.svg'
+import LegendDialog from './LegendDialog.vue'
 import TimeFilterDialog from './TimeFilterDialog.vue'
 
 defineOptions({ name: 'WayfinderToolbar' })
@@ -344,6 +323,7 @@ const view = useViewStore()
 const { text: syncText, stale: syncStale } = useSyncSummary()
 
 const timeOpen = ref(false)
+const legendOpen = ref(false)
 const aquarium = computed(() => view.mode === 'aquarium')
 
 const modes: { mode: ViewMode; label: string; icon: string }[] = [
@@ -366,18 +346,6 @@ const model = computed(() => {
     ),
   )
 })
-
-/** The toolbar's word for a ticket type. */
-function statLabel(type: string): string {
-  return type === 'map' ? 'maps' : type === 'impl' ? 'implement' : type
-}
-
-const visibleTallies = computed(() =>
-  model.value.tallies.filter(
-    // Spec/impl only appear once a repo has specs under its maps.
-    ({ type, tally }) => !((type === 'spec' || type === 'impl') && tally.total === 0),
-  ),
-)
 
 const mapChoices = computed(() => {
   const maps = model.value.maps
