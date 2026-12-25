@@ -171,14 +171,14 @@ export class GitHubClient {
     return issues
   }
 
-  async subIssues(issueNumber: number): Promise<number[] | null> {
-    const issues: number[] = []
+  async subIssues(issueNumber: number): Promise<SubIssueRef[] | null> {
+    const issues: SubIssueRef[] = []
     for (let page = 1; page <= 10; page++) {
       const res = await this.get(`/issues/${issueNumber}/sub_issues?per_page=100&page=${page}`)
       if (res.status === 404) return null
       if (res.status !== 200) return null
-      const batch = res.json as { number: number }[]
-      issues.push(...batch.map((i) => i.number))
+      const batch = res.json as Record<string, unknown>[]
+      issues.push(...batch.map((i) => ({ number: i.number as number, ...blockerCountOf(i) })))
       if (batch.length < 100) break
     }
     return issues
@@ -213,10 +213,35 @@ export class GitHubClient {
   }
 }
 
+export interface SubIssueRef {
+  number: number
+  blocker_count?: number
+}
+
 export interface IssueComment {
   author: string
   createdAt: string
   body: string
+}
+
+/** The blocker count GitHub includes in every issue payload, or nothing if it is missing. */
+function blockerCountOf(raw: Record<string, unknown>): { blocker_count?: number } {
+  const summary = raw.issue_dependencies_summary as
+    { total_blocked_by?: unknown } | null | undefined
+  const count = summary?.total_blocked_by
+  return typeof count === 'number' ? { blocker_count: count } : {}
+}
+
+/**
+ * Whether a ticket's cached edges must be re-fetched. Adding or removing a blocker
+ * does not move the issue's `updated_at`, so its blocker count is compared as well.
+ * Entries cached without a count are compared by the number of edges they hold.
+ * Swapping one blocker for another keeps the count: only a full sync catches that.
+ */
+function depsAreStale(entry: DepEntry | undefined, issue: RawIssue): boolean {
+  if (!entry || entry.unverified || entry.updatedAt !== issue.updated_at) return true
+  if (issue.blocker_count === undefined) return false
+  return issue.blocker_count !== (entry.blockerCount ?? entry.blockedBy.length)
 }
 
 function toRawIssue(raw: Record<string, unknown>): RawIssue {
@@ -230,6 +255,7 @@ function toRawIssue(raw: Record<string, unknown>): RawIssue {
     html_url: raw.html_url as string,
     updated_at: raw.updated_at as string,
     closed_at: (raw.closed_at as string | null | undefined) ?? null,
+    ...blockerCountOf(raw),
   }
 }
 
@@ -259,15 +285,16 @@ async function collectSubIssues(
       }
       continue
     }
-    for (const child of children) parents[String(child)] = parent.number
+    for (const child of children) parents[String(child.number)] = parent.number
   }
   return failures
 }
 
 /**
  * Fetch a full snapshot. Dependency lookups are the expensive part (one
- * request per ticket), so entries are reused from `prev` when the issue's
- * updated_at hasn't moved — unless `full` forces a re-fetch of everything.
+ * request per ticket), so entries are reused from `prev` when neither the issue's
+ * updated_at nor its blocker count has moved (see `depsAreStale`) — unless `full`
+ * forces a re-fetch of everything.
  */
 export async function fetchSnapshot(
   gh: GitHubClient,
@@ -312,7 +339,7 @@ export async function fetchSnapshot(
   const deps: Record<string, DepEntry> = {}
   const stale = targets.filter((i) => {
     const prevDep = prev?.deps[String(i.number)]
-    if (!full && prevDep && !prevDep.unverified && prevDep.updatedAt === i.updated_at) {
+    if (!full && prevDep && !depsAreStale(prevDep, i)) {
       deps[String(i.number)] = prevDep
       return false
     }
@@ -356,7 +383,11 @@ async function refreshDeps(
       deps[key] =
         blockedBy === null
           ? { ...(prevDeps[key] ?? { updatedAt: '', blockedBy: [] }), unverified: true }
-          : { updatedAt: issue.updated_at, blockedBy }
+          : {
+              updatedAt: issue.updated_at,
+              blockedBy,
+              ...(issue.blocker_count === undefined ? {} : { blockerCount: issue.blocker_count }),
+            }
     }
   })
   await Promise.all(workers)
@@ -393,7 +424,8 @@ const VISIBLE_MAX_PAGES = 10
  * A cheap sync of only what is on screen. One listing of the issues changed
  * since the last complete sync (all merged in: they cost nothing extra), then
  * sub-issues for the maps on screen and their specs, then blockers for on-screen
- * tickets whose `updated_at` moved. Off-screen tickets keep their cached edges
+ * tickets whose `updated_at` or blocker count moved. The counts come with the
+ * sub-issues, since `since` does not list a ticket for a changed blocker. Off-screen tickets keep their cached edges
  * until the next complete sync; a new one is recorded as unverified.
  *
  * Returns null when it cannot stand in for a complete sync (no cursor yet, or
@@ -414,7 +446,7 @@ export async function fetchVisible(
   // newest-first listing would have put them.
   const updates = new Map(changed.issues.map((issue) => [issue.number, issue]))
   const known = new Set(prev.issues.map((issue) => issue.number))
-  const issues = [
+  let issues = [
     ...changed.issues.filter((issue) => !known.has(issue.number)),
     ...prev.issues.map((issue) => updates.get(issue.number) ?? issue),
   ]
@@ -424,11 +456,12 @@ export async function fetchVisible(
     issues.filter((i) => wayfinderType(i.labels) === 'map').map((i) => i.number),
   )
   const shownMaps = scope.maps.filter((n) => mapNumbers.has(n))
-  const mapFailures = await replaceSubIssues(gh, shownMaps, parents)
+  const blockerCounts = new Map<number, number>()
+  const mapFailures = await replaceSubIssues(gh, shownMaps, parents, blockerCounts)
   const shownMapSet = new Set(shownMaps)
   const specs = specNumbers(issues, parents)
   const shownSpecs = [...specs].filter((n) => shownMapSet.has(parents[String(n)]))
-  const specFailures = await replaceSubIssues(gh, shownSpecs, parents)
+  const specFailures = await replaceSubIssues(gh, shownSpecs, parents, blockerCounts)
   if (mapFailures > 0) {
     onWarning?.(
       `Couldn't refresh sub-issues for ${mapFailures} map(s) — tree structure may be stale`,
@@ -439,6 +472,13 @@ export async function fetchVisible(
       `Couldn't refresh sub-issues for ${specFailures} spec(s) — implementation tickets may be stale`,
     )
   }
+
+  issues = issues.map((issue) => {
+    const count = blockerCounts.get(issue.number)
+    return count === undefined || count === issue.blocker_count
+      ? issue
+      : { ...issue, blocker_count: count }
+  })
 
   // On screen: what the view listed, plus anything now under a shown map or spec
   // (a ticket created since the last render, by sub-issue or "Part of #N").
@@ -461,9 +501,7 @@ export async function fetchVisible(
       if (!prevDep) deps[key] = { updatedAt: '', blockedBy: [], unverified: true }
       continue
     }
-    if (!prevDep || prevDep.unverified || prevDep.updatedAt !== issue.updated_at) {
-      stale.push(issue)
-    }
+    if (depsAreStale(prevDep, issue)) stale.push(issue)
   }
   await refreshDeps(gh, stale, prev.deps, deps, onWarning)
 
@@ -472,13 +510,14 @@ export async function fetchVisible(
 
 /**
  * Re-read each parent's native sub-issues into `parents`, replacing the
- * children recorded for it before. A parent whose lookup fails keeps its old
+ * children recorded for it before, and note the children's blocker counts. A parent whose lookup fails keeps its old
  * children. Returns the number of failures.
  */
 async function replaceSubIssues(
   gh: GitHubClient,
   parentNumbers: number[],
   parents: Record<string, number>,
+  blockerCounts: Map<number, number>,
 ): Promise<number> {
   let failures = 0
   for (const parent of parentNumbers) {
@@ -490,7 +529,10 @@ async function replaceSubIssues(
     for (const [child, recorded] of Object.entries(parents)) {
       if (recorded === parent) delete parents[child]
     }
-    for (const child of children) parents[String(child)] = parent
+    for (const child of children) {
+      parents[String(child.number)] = parent
+      if (child.blocker_count !== undefined) blockerCounts.set(child.number, child.blocker_count)
+    }
   }
   return failures
 }

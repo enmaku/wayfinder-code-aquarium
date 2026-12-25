@@ -105,7 +105,7 @@ test('blockedBy, subIssues, and comments paginate independently', async () => {
   assert.equal(blockers?.length, 101)
   assert.deepEqual(blockers?.[0], { number: 1, state: 'open', repo: 'other/repo' })
   assert.deepEqual(blockers?.at(-1), { number: 101, state: 'closed' })
-  assert.equal((await gh.subIssues(7))?.at(-1), 201)
+  assert.equal((await gh.subIssues(7))?.at(-1)?.number, 201)
   const comments = await gh.comments(7)
   assert.equal(comments.length, 101)
   assert.deepEqual(comments.at(-1), {
@@ -679,4 +679,138 @@ test('fetchVisible gives up when there is no cursor or too many changes', async 
   )
   assert.equal(overflow, null)
   assert.equal(pages, 10)
+})
+
+/** The part of GitHub's issue payload that counts blockers. */
+function withBlockers(count: number): Record<string, unknown> {
+  return { issue_dependencies_summary: { blocked_by: count, total_blocked_by: count } }
+}
+
+/**
+ * A visible sync of map 7 (tickets 41 and 42) in which no issue's updated_at moved.
+ * `counts` are the blocker counts GitHub reports, `blockers` what a lookup returns.
+ */
+async function syncUnchanged(
+  prev: Snapshot,
+  counts: Record<number, number>,
+  blockers: Record<number, number[]> = {},
+): Promise<{ snap: Snapshot; lookups: number[] }> {
+  const lookups: number[] = []
+  const snap = await fetchVisible(
+    client(async (url) => {
+      if (url.includes('/issues?')) return response(200, [])
+      if (url.includes('/issues/7/sub_issues')) {
+        return response(
+          200,
+          [41, 42].map((number) => ({ number, ...withBlockers(counts[number]) })),
+        )
+      }
+      const dep = url.match(/issues\/(\d+)\/dependencies\/blocked_by/)
+      if (dep) {
+        const number = Number(dep[1])
+        lookups.push(number)
+        return response(
+          200,
+          (blockers[number] ?? []).map((n) => ({ number: n, state: 'open' })),
+        )
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    }),
+    prev,
+    { maps: [7], tickets: [41, 42] },
+  )
+  assert.ok(snap)
+  return { snap, lookups }
+}
+
+test('fetchVisible picks up a blocker added without moving updated_at', async () => {
+  const { snap, lookups } = await syncUnchanged(visiblePrev(), { 41: 1, 42: 1 }, { 41: [50] })
+
+  assert.deepEqual(lookups, [41])
+  assert.deepEqual(snap.deps['41'].blockedBy, [{ number: 50, state: 'open' }])
+  assert.deepEqual(snap.deps['42'].blockedBy, [{ number: 41 }])
+
+  const next = await syncUnchanged(snap, { 41: 1, 42: 1 })
+  assert.deepEqual(next.lookups, [])
+})
+
+test('fetchVisible picks up a blocker removed without moving updated_at', async () => {
+  const { snap, lookups } = await syncUnchanged(visiblePrev(), { 41: 0, 42: 0 })
+
+  assert.deepEqual(lookups, [42])
+  assert.deepEqual(snap.deps['42'].blockedBy, [])
+})
+
+test('fetchVisible makes no blocker lookups when the counts are unchanged', async () => {
+  const { lookups } = await syncUnchanged(visiblePrev(), { 41: 0, 42: 1 })
+  assert.deepEqual(lookups, [])
+})
+
+test('a count that disagrees with the blockers GitHub returns is not looked up every sync', async () => {
+  // For example, a blocker in a repo the token cannot read.
+  const first = await syncUnchanged(visiblePrev(), { 41: 2, 42: 1 }, { 41: [50] })
+  assert.deepEqual(first.lookups, [41])
+
+  const second = await syncUnchanged(first.snap, { 41: 2, 42: 1 }, { 41: [50] })
+  assert.deepEqual(second.lookups, [])
+})
+
+test('fetchVisible follows blocker counts on impl tickets under a shown spec', async () => {
+  const lookups: string[] = []
+  const snap = await fetchVisible(
+    client(async (url) => {
+      if (url.includes('/issues?')) return response(200, [])
+      if (url.includes('/issues/7/sub_issues')) return response(200, [{ number: 9 }])
+      if (url.includes('/issues/9/sub_issues')) {
+        return response(200, [{ number: 20, ...withBlockers(1) }])
+      }
+      if (url.includes('/issues/20/dependencies/blocked_by')) {
+        lookups.push(url)
+        return response(200, [{ number: 21, state: 'open' }])
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    }),
+    visiblePrev({
+      issues: [issue(7, ['wayfinder:map']), issue(9, []), issue(20, [])],
+      deps: {
+        '9': { updatedAt: '2026-01-01T00:00:00Z', blockedBy: [] },
+        '20': { updatedAt: '2026-01-01T00:00:00Z', blockedBy: [] },
+      },
+      parents: { '9': 7, '20': 9 },
+    }),
+    { maps: [7], tickets: [9, 20] },
+  )
+
+  assert.equal(lookups.length, 1)
+  assert.deepEqual(snap?.deps['20'].blockedBy, [{ number: 21, state: 'open' }])
+})
+
+test('fetchSnapshot re-fetches edges when only the blocker count moved', async () => {
+  const lookups: string[] = []
+  const snap = await fetchSnapshot(
+    client(async (url) => {
+      if (url.includes('/issues?')) {
+        return response(200, [
+          { ...rawIssue(41), ...withBlockers(0) },
+          { ...rawIssue(42), ...withBlockers(2) },
+        ])
+      }
+      if (url.includes('/issues/42/dependencies/blocked_by')) {
+        lookups.push(url)
+        return response(200, [
+          { number: 41, state: 'open' },
+          { number: 50, state: 'open' },
+        ])
+      }
+      throw new Error(`Unexpected request: ${url}`)
+    }),
+    visiblePrev(),
+    false,
+  )
+
+  assert.equal(lookups.length, 1)
+  assert.deepEqual(
+    snap.deps['42'].blockedBy.map((b) => b.number),
+    [41, 50],
+  )
 })

@@ -33,6 +33,8 @@ export interface RawIssue {
   updated_at: string
   /** When the issue was closed; absent on open issues and on snapshots cached before this field. */
   closed_at?: string | null
+  /** GitHub's count of this issue's blockers, open and closed; absent when it wasn't reported. */
+  blocker_count?: number
 }
 
 export interface BlockerRef {
@@ -44,6 +46,8 @@ export interface BlockerRef {
 export interface DepEntry {
   updatedAt: string
   blockedBy: BlockerRef[]
+  /** The issue's `blocker_count` when these edges were fetched; absent if it wasn't known. */
+  blockerCount?: number
   unverified?: true
 }
 
