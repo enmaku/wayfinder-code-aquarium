@@ -49,6 +49,8 @@ const SVG_NS = 'http://www.w3.org/2000/svg'
 const WAVE_AMP = 1.6
 const R_MAP = 20
 const R_OPEN = 9
+/** A claimed (assigned) open ticket: larger, so it still reads big with the person glyph on it. */
+const R_CLAIMED = 12
 const R_CLOSED = 5
 /** A dead (past the death cutoff) node: smaller than any other ticket. */
 const R_DEAD = 3
@@ -400,6 +402,8 @@ export class GraphCanvas {
       this.forceNextLayout = true
     }
     host.classList.toggle('wf-hide-node-labels', !!options.aquarium && !options.nodeLabels)
+    // Work mode drops the decorative glow round completed nodes (see wayfinder.css).
+    host.classList.toggle('wf-graph-work', !options.aquarium)
     const graph = buildGraph(maps, orphans)
     this.targetMaps = new Map(
       graph.nodes.flatMap((node) => (node.kind === 'map' && node.map ? [[node.id, node.map]] : [])),
@@ -1011,7 +1015,9 @@ export class GraphCanvas {
             ? R_DEAD
             : data.closed && !this.options?.vividCompleted
               ? R_CLOSED
-              : R_OPEN
+              : isClaimed(data)
+                ? R_CLAIMED
+                : R_OPEN
       // Nodes are free; only one being dragged right now is held.
       if (this.gesture?.node !== node) {
         node.fx = null
@@ -1332,6 +1338,7 @@ export class GraphCanvas {
     if (!data.closed || options.vividCompleted) classes.push('wf-gnode-open')
     if (data.closed && options.vividCompleted) classes.push('wf-gnode-vivid')
     if (ticket && isDead(ticket, options.deathCutoff)) classes.push('wf-gnode-dead')
+    if (isClaimed(data)) classes.push('wf-gnode-assigned')
     if (ticket && !data.closed && (ticket.openBlockers.length > 0 || ticket.unverified)) {
       classes.push('wf-gnode-blocked')
     }
@@ -1358,7 +1365,7 @@ export class GraphCanvas {
       svgEl(g, 'circle', 'wf-gnode-halo').setAttribute('r', String(node.r + 3))
     }
     svgEl(g, 'circle', 'wf-gnode-dot').setAttribute('r', String(node.r))
-    if (ticket && !data.closed && ticket.issue.assignees.length > 0) {
+    if (isClaimed(data)) {
       const size = node.r * 1.3
       const icon = svgEl(g, 'svg', 'wf-gnode-claimed')
       icon.setAttribute('viewBox', '0 0 24 24')
@@ -1682,8 +1689,9 @@ function edgeClass(link: GraphLink, nodes: Map<string, SimNode>): string {
   return classes.join(' ')
 }
 
-/** Ticket types and food colors that get a soft bloom: one radial gradient each. */
+/** Ticket types, claimed tickets and food colors that get a soft bloom: one radial gradient each. */
 const BLOOM_TYPES = [
+  'claimed',
   'grilling',
   'research',
   'prototype',
@@ -1703,6 +1711,20 @@ const BLOOM_STOPS: [number, number][] = [
   [70, 0.09],
   [100, 0],
 ]
+/** Claimed tickets get a brighter halo: most of a bloom's strength sits hidden under the dot. */
+const CLAIMED_BLOOM_STOPS: [number, number][] = [
+  [0, 0.85],
+  [35, 0.45],
+  [55, 0.22],
+  [75, 0.08],
+  [90, 0.02],
+  [100, 0],
+]
+
+/** An open ticket someone is assigned to: drawn larger, with a person glyph. */
+function isClaimed(data: GraphNode): boolean {
+  return !!data.ticket && !data.closed && data.ticket.issue.assignees.length > 0
+}
 
 /** The glow is a gradient fill, not a CSS filter: filters on moving nodes repaint every frame. */
 function appendBloomDefs(svg: SVGSVGElement): void {
@@ -1710,7 +1732,7 @@ function appendBloomDefs(svg: SVGSVGElement): void {
   for (const type of BLOOM_TYPES) {
     const gradient = svgEl(defs, 'radialGradient', `wf-bloom-${type}`)
     gradient.setAttribute('id', `wf-bloom-${type}`)
-    for (const [offset, opacity] of BLOOM_STOPS) {
+    for (const [offset, opacity] of type === 'claimed' ? CLAIMED_BLOOM_STOPS : BLOOM_STOPS) {
       const stop = document.createElementNS(SVG_NS, 'stop')
       stop.setAttribute('offset', `${offset}%`)
       stop.setAttribute('stop-opacity', String(opacity))

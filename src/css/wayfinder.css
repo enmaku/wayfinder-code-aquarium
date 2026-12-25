@@ -842,6 +842,11 @@
 .wf-graph-svg .wf-t-impl .wf-gnode-halo {
   fill: url(#wf-bloom-impl);
 }
+/* Claimed tickets glow warm white, like a halo, whatever their type. */
+.wf-graph-svg .wf-gnode-assigned .wf-gnode-halo {
+  r: 34px;
+  fill: url(#wf-bloom-claimed);
+}
 .wf-graph-svg .wf-gnode-frontier .wf-gnode-halo {
   r: 38px;
   stroke: none;
@@ -850,6 +855,16 @@
 .wf-graph-svg .wf-gnode-blocked .wf-gnode-halo {
   r: 14px;
   stroke: color-mix(in srgb, var(--tc) 60%, transparent);
+}
+/* Work mode: completed nodes lose their glow ring and bloom, so their smaller size reads plainly
+   next to open nodes. The aquarium keeps its decorative look. */
+.wf-graph-work .wf-graph-svg .wf-gnode-closed .wf-gnode-dot {
+  stroke: var(--background-primary);
+  stroke-width: 1.5;
+}
+.wf-graph-work .wf-graph-svg .wf-gnode-closed .wf-gnode-halo {
+  fill: none;
+  stroke: none;
 }
 .wf-graph-svg .wf-gnode-map.wf-gnode-open .wf-gnode-dot {
   paint-order: stroke;
@@ -861,6 +876,9 @@
   stroke-width: 2;
 }
 /* Gradient stop colors come from the theme: stops can't read a node's --tc. */
+.wf-bloom-claimed stop {
+  stop-color: #fff3c8;
+}
 .wf-bloom-grilling stop {
   stop-color: var(--wf-grilling);
 }
@@ -887,7 +905,12 @@
 .wf-bloom-food3 stop {
   stop-color: var(--wf-hitl);
 }
-/* claimed (assigned) open ticket: a user glyph on the dot */
+/* claimed (assigned) open ticket: a larger dot (R_CLAIMED) with a user glyph on it. No dark
+   outline: without a frontier ring to cover it, the outline read as a black ring that made the
+   node look smaller. */
+.wf-gnode-assigned .wf-gnode-dot {
+  stroke: none;
+}
 .wf-gnode-claimed {
   fill: var(--background-primary);
   pointer-events: none;

@@ -71,8 +71,8 @@
               unknown as "no blockers").
             </li>
             <li>
-              <strong>Completed nodes shrink</strong> and dim, keeping only a faint halo in their
-              color. They stay on the graph so you can see what each map got done.
+              <strong>Completed nodes shrink</strong> and dim (in the Aquarium they keep a faint
+              halo in their color). They stay on the graph so you can see what each map got done.
             </li>
             <li>
               <strong>The Aquarium has its own glow rules when only completed maps are
