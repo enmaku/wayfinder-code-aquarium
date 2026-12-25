@@ -842,10 +842,32 @@
 .wf-graph-svg .wf-t-impl .wf-gnode-halo {
   fill: url(#wf-bloom-impl);
 }
-/* Claimed tickets glow warm white, like a halo, whatever their type. */
+/* Claimed tickets glow warm white, like a halo, lightly tinted with their type color. The glow is
+   its own circle (.wf-gnode-glow), so the halo circle only carries the dashed ring when the ticket
+   is blocked. */
+.wf-gnode-glow {
+  pointer-events: none;
+}
+.wf-graph-svg .wf-t-grilling .wf-gnode-glow {
+  fill: url(#wf-bloom-claimed-grilling);
+}
+.wf-graph-svg .wf-t-research .wf-gnode-glow {
+  fill: url(#wf-bloom-claimed-research);
+}
+.wf-graph-svg .wf-t-prototype .wf-gnode-glow {
+  fill: url(#wf-bloom-claimed-prototype);
+}
+.wf-graph-svg .wf-t-task .wf-gnode-glow {
+  fill: url(#wf-bloom-claimed-task);
+}
+.wf-graph-svg .wf-t-spec .wf-gnode-glow {
+  fill: url(#wf-bloom-claimed-spec);
+}
+.wf-graph-svg .wf-t-impl .wf-gnode-glow {
+  fill: url(#wf-bloom-claimed-impl);
+}
 .wf-graph-svg .wf-gnode-assigned .wf-gnode-halo {
-  r: 34px;
-  fill: url(#wf-bloom-claimed);
+  fill: none;
 }
 .wf-graph-svg .wf-gnode-frontier .wf-gnode-halo {
   r: 38px;
@@ -855,6 +877,10 @@
 .wf-graph-svg .wf-gnode-blocked .wf-gnode-halo {
   r: 14px;
   stroke: color-mix(in srgb, var(--tc) 60%, transparent);
+}
+/* The claimed dot is larger (R_CLAIMED), so its blocked ring sits further out. */
+.wf-graph-svg .wf-gnode-assigned.wf-gnode-blocked .wf-gnode-halo {
+  r: 17px;
 }
 /* Work mode: completed nodes lose their glow ring and bloom, so their smaller size reads plainly
    next to open nodes. The aquarium keeps its decorative look. */
@@ -876,8 +902,23 @@
   stroke-width: 2;
 }
 /* Gradient stop colors come from the theme: stops can't read a node's --tc. */
-.wf-bloom-claimed stop {
-  stop-color: #fff3c8;
+.wf-bloom-claimed-grilling stop {
+  stop-color: color-mix(in srgb, #fff3c8 75%, var(--wf-grilling));
+}
+.wf-bloom-claimed-research stop {
+  stop-color: color-mix(in srgb, #fff3c8 75%, var(--wf-research));
+}
+.wf-bloom-claimed-prototype stop {
+  stop-color: color-mix(in srgb, #fff3c8 75%, var(--wf-prototype));
+}
+.wf-bloom-claimed-task stop {
+  stop-color: color-mix(in srgb, #fff3c8 75%, var(--wf-task));
+}
+.wf-bloom-claimed-spec stop {
+  stop-color: color-mix(in srgb, #fff3c8 75%, var(--wf-spec));
+}
+.wf-bloom-claimed-impl stop {
+  stop-color: color-mix(in srgb, #fff3c8 75%, var(--wf-impl));
 }
 .wf-bloom-grilling stop {
   stop-color: var(--wf-grilling);

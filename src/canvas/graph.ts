@@ -51,6 +51,8 @@ const R_MAP = 20
 const R_OPEN = 9
 /** A claimed (assigned) open ticket: larger, so it still reads big with the person glyph on it. */
 const R_CLAIMED = 12
+/** Radius of a claimed ticket's warm-white glow. */
+const CLAIMED_GLOW_R = 34
 const R_CLOSED = 5
 /** A dead (past the death cutoff) node: smaller than any other ticket. */
 const R_DEAD = 3
@@ -1361,6 +1363,8 @@ export class GraphCanvas {
       progress.setAttribute('stroke-dasharray', `${circumference * pct} ${circumference}`)
       progress.setAttribute('transform', 'rotate(-90)')
     }
+    // A claimed ticket's warm glow is its own circle, so a blocked one keeps its dashed halo ring too.
+    if (isClaimed(data)) svgEl(g, 'circle', 'wf-gnode-glow').setAttribute('r', String(CLAIMED_GLOW_R))
     if (ticket?.frontier || data.kind === 'ticket') {
       svgEl(g, 'circle', 'wf-gnode-halo').setAttribute('r', String(node.r + 3))
     }
@@ -1689,9 +1693,14 @@ function edgeClass(link: GraphLink, nodes: Map<string, SimNode>): string {
   return classes.join(' ')
 }
 
-/** Ticket types, claimed tickets and food colors that get a soft bloom: one radial gradient each. */
+/** Ticket types, claimed tickets (per type) and food colors that get a soft bloom: one radial gradient each. */
 const BLOOM_TYPES = [
-  'claimed',
+  'claimed-grilling',
+  'claimed-research',
+  'claimed-prototype',
+  'claimed-task',
+  'claimed-spec',
+  'claimed-impl',
   'grilling',
   'research',
   'prototype',
@@ -1732,7 +1741,7 @@ function appendBloomDefs(svg: SVGSVGElement): void {
   for (const type of BLOOM_TYPES) {
     const gradient = svgEl(defs, 'radialGradient', `wf-bloom-${type}`)
     gradient.setAttribute('id', `wf-bloom-${type}`)
-    for (const [offset, opacity] of type === 'claimed' ? CLAIMED_BLOOM_STOPS : BLOOM_STOPS) {
+    for (const [offset, opacity] of type.startsWith('claimed-') ? CLAIMED_BLOOM_STOPS : BLOOM_STOPS) {
       const stop = document.createElementNS(SVG_NS, 'stop')
       stop.setAttribute('offset', `${offset}%`)
       stop.setAttribute('stop-opacity', String(opacity))
